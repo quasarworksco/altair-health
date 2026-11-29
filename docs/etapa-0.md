@@ -43,7 +43,7 @@ Códigos de verificación, avisos y recordatorios · segundo paso de acceso · p
 
 ## Pendientes reales
 - La parte pública ya está en Supabase (ver `supabase/README.md`): directorio, página pública, turnos libres, reserva atómica sin solapes y enlace de gestión. El resto (cuentas, fichas, documentos, agenda del personal) sigue en el navegador hasta la Etapa 1.
-- Antes de crear cuentas: separar Altair del disparador de cuentas de LinkShop o usar un proyecto propio.
+- Cuentas: listo el ajuste para que las cuentas de Altair (metadato `app: 'altair'`) no creen perfil en LinkShop. Falta construir el acceso real (Etapa 1).
 - Base de datos: Supabase (Postgres con RLS). Por decidir: proyecto propio o compartido, almacenamiento privado de archivos y PDF en servidor.
 - Decisiones externas: documentos de verificación profesional, fuente del catálogo (INHRR), formato legal del récipe y firma electrónica, políticas de conservación y copias, proveedor de pagos, moneda y precio.
 - Revisión con asesoría local antes de usar datos de pacientes reales.

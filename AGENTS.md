@@ -1,5 +1,7 @@
 # Altair health · sitio web de DGP Global Group
 
+> **¿Sigues el trabajo de otra sesión?** Empieza por `docs/CONTINUAR.md` (estado, siguiente paso y reglas). La guía completa del producto está en `docs/guia-producto.md`.
+
 Este repositorio es el sitio web de **Altair health**. Lo publica GitHub Pages desde la rama `main` en **altairhealth.dgp-link.com**.
 
 Estas instrucciones valen para Codex, Claude o cualquier asistente. Lee también `CONTEXTO-DGP.md`: explica quién es DGP Global Group, sus servicios y cómo prefiere trabajar el dueño. Respóndele en español sencillo.

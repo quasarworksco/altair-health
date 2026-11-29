@@ -10,10 +10,15 @@ Léelo junto con `AGENTS.md`, `CONTEXTO-DGP.md`, `PRODUCT.md`, `DESIGN.md`, `sup
 - **Pruebas:** 36 comprobaciones de Playwright (reservas contra Supabase, permisos, publicación, descargas). Después de probar, borrar las citas de prueba (`nombre`/`contacto` con «prueba»).
 
 ## Siguiente paso: Etapa 1
-Cuentas reales en Supabase Auth (médico, asistente, paciente) con `app: 'altair'`, tabla `altair_miembros`, y pasar fichas, consultas, documentos y la agenda del personal del navegador a las tablas `altair_*` (las políticas RLS por pertenencia ya existen). Ver la Etapa 1 de la guía en el primer mensaje del proyecto (copiada en `PRODUCT.md`).
+Cuentas reales en Supabase Auth (médico, asistente, paciente) con `app: 'altair'`, tabla `altair_miembros`, y pasar fichas, consultas, documentos y la agenda del personal del navegador a las tablas `altair_*` (las políticas RLS por pertenencia ya existen). Plan paso a paso en `docs/etapa-1-plan.md`. La guía completa del producto, con todas las etapas, está en `docs/guia-producto.md`.
 
 ## Pendientes del dueño
 Correo, WhatsApp y redes de Altair Health · forma de cobro · documentos de verificación profesional · fuente del catálogo de medicamentos · formato legal del récipe.
 
 ## Mensaje para empezar en la otra cuenta
-> Lee `docs/CONTINUAR.md` y los archivos que menciona. Seguimos con la Etapa 1 de Altair Health: cuentas reales en Supabase (proyecto dgp-linkshop, tablas `altair_*`, cuentas con `app: 'altair'`). No toques nada de LinkShop. Al terminar, prueba, une a `main` y publica.
+> Lee `docs/CONTINUAR.md`, `docs/etapa-1-plan.md` y los archivos que mencionan. Seguimos con la Etapa 1 de Altair Health: cuentas reales en Supabase (proyecto dgp-linkshop, tablas `altair_*`, cuentas con `app: 'altair'`). No toques nada de LinkShop. Al terminar, prueba, une a `main` y publica.
+
+## Qué necesita la otra cuenta de Claude
+1. Acceso de GitHub al repositorio `quasarworksco/altair-health`.
+2. El conector de Supabase con acceso al proyecto `dgp-linkshop`.
+3. (Opcional) Un entorno de nube con Chromium para las pruebas de Playwright: viene incluido en Claude Code en la web.

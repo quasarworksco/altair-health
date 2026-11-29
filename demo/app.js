@@ -303,17 +303,70 @@
   });
 
   /* ---------- Página pública ---------- */
+  /* ---------- Capa pública: Supabase con respaldo local ---------- */
   function consPorSlug(slug) { return S().consultorios.filter(function (c) { return c.slug === slug; })[0]; }
+  var NUBE = window.AltairNube || null, nube = { pag: {}, disp: {}, cita: {}, caida: false, pend: {} };
+  function usaNube() { return !!NUBE && !nube.caida; }
+  function caer(e) { if (window.console) console.warn('Supabase no respondió; se usan datos locales.', e); nube.caida = true; render(); }
+  function pedir(clave, prom, guardar) {
+    if (nube.pend[clave]) return; nube.pend[clave] = true;
+    prom.then(function (r) { delete nube.pend[clave]; guardar(r); render(); }, function (e) { delete nube.pend[clave]; caer(e); });
+  }
+  function textoHorario(hs) {
+    var NOM = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'], por = {};
+    (hs || []).forEach(function (h) { (por[h.dia] = por[h.dia] || []).push(D.hora12(h.desde) + ' a ' + D.hora12(h.hasta)); });
+    var grupos = [];
+    for (var d = 1; d <= 7; d++) { var k = d % 7, t = (por[k] || []).join(' y '); if (!t) continue; var g = grupos[grupos.length - 1]; if (g && g.t === t && g.hasta === (k + 6) % 7) g.hasta = k; else grupos.push({ desde: k, hasta: k, t: t }); }
+    return grupos.map(function (g) { var n = NOM[g.desde] + (g.hasta !== g.desde ? ' a ' + NOM[g.hasta] : ''); return n.charAt(0).toUpperCase() + n.slice(1) + ', ' + g.t; }).join('<br>');
+  }
+  var P = {
+    fuente: function (slug) {
+      if (usaNube()) {
+        var r = nube.pag[slug];
+        if (r === undefined) { pedir('pag:' + slug, NUBE.pagina(slug), function (x) { nube.pag[slug] = x || null; }); return { estado: 'cargando' }; }
+        if (!r) return { estado: 'no' };
+        var loc = consPorSlug(slug);
+        return { estado: 'ok', nube: true, campos: r.campos, c: { id: 'nube:' + slug, slug: slug, portal: loc ? loc.id : 'c1', profesional: r.profesional || r.nombre, nombre: r.nombre, especialidad: r.especialidad, credenciales: r.credenciales, descripcion: r.descripcion, direccion: r.direccion, telefono: r.telefono, correo: r.correo,
+          servicios: (r.servicios || []).map(function (s) { return { id: s.id, nombre: s.nombre, min: s.minutos }; }), horarioTexto: textoHorario(r.horario), feriados: r.feriados || [], plazo: r.reglas && r.reglas.plazo_cancelacion_h } };
+      }
+      var c = consPorSlug(slug), pag = c && S().pagina[c.id];
+      if (!c || !pag || !pag.publicada) return { estado: 'no' };
+      var cc = Object.assign({}, c, { portal: c.id, servicios: S().agenda.servicios.filter(function (s) { return s.publico; }), horarioTexto: 'Lunes a jueves, 8:00 a. m. a 12:00 m. y 2:00 a 5:00 p. m.<br>Viernes, 8:00 a. m. a 12:00 m.', feriados: S().agenda.feriados, plazo: S().agenda.plazoCancelacionH });
+      return { estado: 'ok', campos: pag.campos, c: cc };
+    },
+    mapa: function (slug, svc) {
+      var k = slug + '|' + svc;
+      if (nube.disp[k] === undefined) { pedir('disp:' + k, NUBE.disponibilidad(slug, svc, null, 14), function (x) { nube.disp[k] = x || {}; }); return null; }
+      return nube.disp[k];
+    },
+    olvidar: function (slug) { Object.keys(nube.disp).forEach(function (k) { if (k.indexOf(slug + '|') === 0) delete nube.disp[k]; }); },
+    libres: function (slug, svc, f) {
+      if (usaNube()) { var m = P.mapa(slug, svc); return m ? (m[f] || []) : null; }
+      var c = consPorSlug(slug); return D.disponibles(c.id, f, svc);
+    },
+    proximos: function (slug, svc, desde, n) {
+      if (usaNube()) {
+        var m = P.mapa(slug, svc); if (!m) return null; var out = [];
+        Object.keys(m).sort().forEach(function (f) { if (f >= desde) m[f].forEach(function (h) { if (out.length < n) out.push({ fecha: f, hora: h }); }); });
+        return out;
+      }
+      return D.proximosDisponibles(consPorSlug(slug).id, desde, svc, n);
+    },
+    feriado: function (src, f) { return (src.c.feriados || []).filter(function (x) { return x.fecha === f; })[0] || null; },
+    servicio: function (src, id) { return src.c.servicios.filter(function (s) { return s.id === id; })[0] || src.c.servicios[0]; }
+  };
+  function cargandoHtml(t) { return '<main class="publica" id="contenido" style="max-width:640px"><div class="caja"><div class="vacio-estado" aria-live="polite">' + ico('reloj') + '<h1 tabindex="-1" style="font-size:20px">' + (t || 'Cargando…') + '</h1><p>Consultando la agenda en línea.</p></div></div></main>'; }
+
   function bloquePublico(c, campos) {
-    var h = '';
+    var h = '', servicios = c.servicios || S().agenda.servicios.filter(function (s) { return s.publico; });
     if (campos.descripcion && c.descripcion) h += '<div class="pub-sec"><h2>Sobre la consulta</h2><p>' + esc(c.descripcion) + '</p></div>';
-    if (campos.servicios) h += '<div class="pub-sec"><h2>Servicios</h2><p>' + S().agenda.servicios.filter(function (s) { return s.publico; }).map(function (s) { return esc(s.nombre) + ' <span class="texto-2">(' + s.min + ' min)</span>'; }).join('<br>') + '</p></div>';
+    if (campos.servicios) h += '<div class="pub-sec"><h2>Servicios</h2><p>' + servicios.map(function (s) { return esc(s.nombre) + ' <span class="texto-2">(' + s.min + ' min)</span>'; }).join('<br>') + '</p></div>';
     if (campos.ubicacion && c.direccion) h += '<div class="pub-sec"><h2>Ubicación</h2><p>' + esc(c.direccion) + '</p></div>';
     var cont = [];
     if (campos.telefono && c.telefono) cont.push('<a href="tel:' + esc(c.telefono.replace(/\D/g, '')) + '">' + esc(c.telefono) + '</a> <span class="texto-2">(ficticio)</span>');
     if (campos.correo && c.correo) cont.push(esc(c.correo));
     if (cont.length) h += '<div class="pub-sec"><h2>Contacto</h2><p>' + cont.join('<br>') + '</p></div>';
-    h += '<div class="pub-sec"><h2>Horario</h2><p>Lunes a jueves, 8:00 a. m. a 12:00 m. y 2:00 a 5:00 p. m.<br>Viernes, 8:00 a. m. a 12:00 m.<br><span class="texto-2">Hora de Venezuela.</span></p></div>';
+    h += '<div class="pub-sec"><h2>Horario</h2><p>' + (c.horarioTexto || 'Lunes a jueves, 8:00 a. m. a 12:00 m. y 2:00 a 5:00 p. m.<br>Viernes, 8:00 a. m. a 12:00 m.') + '<br><span class="texto-2">Hora de Venezuela.</span></p></div>';
     return h;
   }
   function placaPublica(c, campos) {
@@ -321,52 +374,58 @@
       '<div><h1 tabindex="-1">' + esc(campos.nombre ? c.profesional : c.nombre) + '</h1>' + (campos.especialidad ? '<div class="esp">' + esc(c.especialidad) + '</div>' : '') + (campos.credenciales ? '<div class="cred">' + esc(c.credenciales) + '</div>' : '') + '</div></div>';
   }
   function proximosHtml(c) {
-    var prox = D.proximosDisponibles(c.id, D.hoy(), 'control', 6);
+    var prox = P.proximos(c.slug, 'control', D.hoy(), 6);
+    if (prox === null) return '<p class="texto-2">Cargando turnos…</p>';
     if (!prox.length) return '<p class="texto-2">No hay horarios disponibles en los próximos días.</p>';
     return '<div class="horas" style="grid-template-columns:repeat(2,minmax(0,1fr))">' + prox.map(function (x) {
-      return '<a class="hora-btn" style="text-decoration:none;font-size:14px" href="#/p/' + c.slug + '/reservar?s=control&f=' + x.fecha + '&h=' + x.hora + '">' + D.DIAS_C[D.diaSemana(x.fecha)] + ' ' + Number(x.fecha.slice(8)) + ' · ' + D.hora12(x.hora).replace(' a. m.', ' am').replace(' p. m.', ' pm') + '</a>'; }).join('') + '</div>';
+      return '<a class="hora-btn" style="text-decoration:none;font-size:14px" href="#/p/' + c.slug + '/reservar?s=control&f=' + x.fecha + '&h=' + x.hora + '">' + D.DIAS_C[D.diaSemana(x.fecha)] + ' ' + Number(x.fecha.slice(8)) + ' · ' + hc(x.hora) + '</a>'; }).join('') + '</div>';
   }
+  function sello(src) { return src.nube ? '<span class="piloto libre" title="Turnos calculados en el servidor">En línea</span>' : '<span class="piloto">Datos locales</span>'; }
   ruta('p/:slug', function (slug) {
-    var c = consPorSlug(slug), pag = c && S().pagina[c.id];
-    if (!c || !pag || !pag.publicada) return { titulo: 'Página no disponible', html: '<main class="publica" id="contenido">' + vacio('oculto', 'Esta página no está publicada', 'El médico la ocultó o todavía la está preparando.', '<a class="btn sec" href="#/">Volver</a>', 'h1') + '</main>' };
-    var cmp = pag.campos;
+    var src = P.fuente(slug);
+    if (src.estado === 'cargando') return { titulo: 'Cargando', html: cargandoHtml('Cargando la página…') };
+    if (src.estado === 'no') return { titulo: 'Página no disponible', html: '<main class="publica" id="contenido">' + vacio('oculto', 'Esta página no está publicada', 'El médico la ocultó o todavía la está preparando.', '<a class="btn sec" href="#/">Volver</a>', 'h1') + '</main>' };
+    var c = src.c, cmp = src.campos;
     return { titulo: c.profesional, html: '<main class="publica" id="contenido">' +
-      '<div class="pub-top"><a class="marca" href="#/">' + logo() + '</a><div class="acc"><a class="btn sec chico" href="#/acceso?tipo=paciente&c=' + c.id + '">Entrar al portal</a><a class="btn chico" href="#/p/' + slug + '/reservar">Agendar cita</a></div></div>' +
+      '<div class="pub-top"><a class="marca" href="#/">' + logo() + '</a><div class="acc"><a class="btn sec chico" href="#/acceso?tipo=paciente&c=' + c.portal + '">Entrar al portal</a><a class="btn chico" href="#/p/' + slug + '/reservar">Agendar cita</a></div></div>' +
       placaPublica(c, cmp) +
       '<div class="pub-grid"><div class="caja caja-cuerpo">' + bloquePublico(c, cmp) + '</div>' +
-      '<div class="caja reserva-lateral"><div class="caja-cab"><h2>Próximos turnos libres</h2><span class="piloto libre">Hora de Caracas</span></div><div class="caja-cuerpo">' + proximosHtml(c) +
-      '<a class="btn ancho" style="margin-top:14px" href="#/p/' + slug + '/reservar">Agendar cita</a><p class="texto-2 chico" style="margin:12px 0 0">Reservar no crea una cuenta clínica. Tus documentos se ven en el portal cuando el consultorio te invite.</p></div></div></div>' +
+      '<div class="caja reserva-lateral"><div class="caja-cab"><h2>Próximos turnos libres</h2>' + sello(src) + '</div><div class="caja-cuerpo">' + proximosHtml(c) +
+      '<a class="btn ancho" style="margin-top:14px" href="#/p/' + slug + '/reservar">Agendar cita</a><p class="texto-2 chico" style="margin:12px 0 0">Hora de Caracas. Reservar no crea una cuenta clínica. Tus documentos se ven en el portal cuando el consultorio te invite.</p></div></div></div>' +
       '<p class="texto-2 chico" style="margin-top:28px">Página de muestra con datos ficticios · Hecha con Altair Health</p>' +
-      '</main><div class="barra-acciones"><a class="btn sec" href="#/acceso?tipo=paciente&c=' + c.id + '">Entrar al portal</a><a class="btn" href="#/p/' + slug + '/reservar">Agendar cita</a></div>' + htmlGuia(true) };
+      '</main><div class="barra-acciones"><a class="btn sec" href="#/acceso?tipo=paciente&c=' + c.portal + '">Entrar al portal</a><a class="btn" href="#/p/' + slug + '/reservar">Agendar cita</a></div>' + htmlGuia(true) };
   });
 
   /* ---------- Reserva ---------- */
   var reserva = null;
-  function nuevaReserva(c, qs) {
-    return { c: c.id, paso: qs.f && qs.h ? 4 : 1, servicio: qs.s || 'control', fecha: qs.f || null, hora: qs.h || null, nombre: '', contacto: '', codigo: null, intentos: 0, clave: null, alternativas: null, resultado: null };
+  function nuevaReserva(slug, qs) {
+    return { slug: slug, paso: qs.f && qs.h ? 4 : 1, servicio: qs.s || 'control', fecha: qs.f || null, hora: qs.h || null, nombre: '', contacto: '', codigo: null, intentos: 0, clave: null, alternativas: null, resultado: null, enviando: false };
   }
   ruta('p/:slug/reservar', function (slug, qs) {
-    var c = consPorSlug(slug), pag = c && S().pagina[c.id];
-    if (!c || !pag || !pag.publicada) return '<main class="publica" id="contenido">' + vacio('oculto', 'Esta página no está publicada', 'No se pueden reservar turnos por ahora.', '', 'h1') + '</main>';
-    if (!reserva || reserva.c !== c.id || entrando) reserva = nuevaReserva(c, qs);
-    var R = reserva, pac = pacienteSesion();
-    if (pac && pac.consultorio === c.id) { R.nombre = nombreP(pac); R.contacto = pac.telefono || pac.correo; }
-    var svc = D.servicio(c.id, R.servicio);
+    var src = P.fuente(slug);
+    if (src.estado === 'cargando') return { titulo: 'Cargando', html: cargandoHtml() };
+    if (src.estado === 'no') return '<main class="publica" id="contenido">' + vacio('oculto', 'Esta página no está publicada', 'No se pueden reservar turnos por ahora.', '', 'h1') + '</main>';
+    var c = src.c;
+    if (!reserva || reserva.slug !== slug || entrando) reserva = nuevaReserva(slug, qs);
+    var R = reserva, pac = pacienteSesion(), propioPac = pac && pac.consultorio === c.portal && !src.nube;
+    if (propioPac) { R.nombre = nombreP(pac); R.contacto = pac.telefono || pac.correo; }
+    var svc = P.servicio(src, R.servicio);
     var pasosN = 5, h = '';
     var barra = '<ol class="pasos" aria-label="Paso ' + Math.min(R.paso, pasosN) + ' de ' + pasosN + '">' + [1, 2, 3, 4, 5].map(function (i) { return '<li class="' + (i < R.paso ? 'hecho' : i === R.paso ? 'actual' : '') + '"></li>'; }).join('') + '</ol>';
 
     if (R.paso === 1) {
       h = '<h2 style="margin:0 0 14px;font-size:20px">¿Qué tipo de consulta?</h2><form data-form="res-servicio" class="pila">' +
-        S().agenda.servicios.filter(function (s) { return s.publico; }).map(function (s) { return '<label class="opcion"><input type="radio" name="servicio" value="' + s.id + '"' + (s.id === R.servicio ? ' checked' : '') + '><span><span class="t">' + esc(s.nombre) + '</span><span class="s">' + s.min + ' minutos</span></span></label>'; }).join('') +
+        c.servicios.map(function (s) { return '<label class="opcion"><input type="radio" name="servicio" value="' + s.id + '"' + (s.id === R.servicio ? ' checked' : '') + '><span><span class="t">' + esc(s.nombre) + '</span><span class="s">' + s.min + ' minutos</span></span></label>'; }).join('') +
         '<button class="btn" type="submit">Elegir fecha</button></form>';
     } else if (R.paso === 2 || R.paso === 3) {
       var dias = [], f = D.hoy();
       for (var i = 0; i < 14; i++, f = D.sumarDias(f, 1)) dias.push(f);
-      if (!R.fecha) { R.fecha = dias.filter(function (x) { return D.disponibles(c.id, x, R.servicio).length; })[0] || D.hoy(); }
-      var libres = D.disponibles(c.id, R.fecha, R.servicio), fer = D.feriado(R.fecha);
+      if (P.libres(slug, R.servicio, D.hoy()) === null) return { titulo: 'Agendar cita', html: cargandoHtml('Buscando turnos libres…') };
+      if (!R.fecha) { R.fecha = dias.filter(function (x) { return P.libres(slug, R.servicio, x).length; })[0] || D.hoy(); }
+      var libres = P.libres(slug, R.servicio, R.fecha) || [], fer = P.feriado(src, R.fecha);
       h = '<h2 style="margin:0 0 4px;font-size:20px">Elige fecha y hora</h2><p class="texto-2" style="margin:0 0 14px">' + esc(svc.nombre) + ' · ' + svc.min + ' min · hora de Venezuela</p>' +
         '<div class="dias" role="group" aria-label="Fechas">' + dias.map(function (x) {
-          var n = D.disponibles(c.id, x, R.servicio).length;
+          var n = (P.libres(slug, R.servicio, x) || []).length;
           return '<button type="button" class="dia-btn" data-a="res-fecha" data-f="' + x + '" aria-pressed="' + (x === R.fecha) + '"><small>' + D.DIAS_C[D.diaSemana(x)] + '</small><b>' + Number(x.slice(8)) + '</b><span class="' + (n ? '' : 'no') + '">' + (n ? n + ' libres' : 'Sin cupo') + '</span></button>';
         }).join('') + '</div>' +
         '<h3 class="cap" style="font-size:15.5px;margin:18px 0 10px">' + D.fechaLarga(R.fecha) + '</h3>' +
@@ -374,8 +433,8 @@
           : '<div class="caja caja-cuerpo" style="text-align:center"><b style="display:block;font-size:17px">No hay horarios disponibles</b><p class="texto-2" style="margin:6px 0 14px">' + (fer ? 'Feriado: ' + esc(fer.nombre) + '. ' : '') + 'Prueba con otra fecha.</p><button class="btn sec" type="button" data-a="res-otra-fecha">Buscar otra fecha</button></div>') +
         '<div style="display:flex;gap:10px;margin-top:20px"><button class="btn sec" type="button" data-a="res-paso" data-n="1">Atrás</button>' + (R.hora && libres.indexOf(R.hora) >= 0 ? '<button class="btn" type="button" data-a="res-paso" data-n="4" style="flex:1">Continuar con ' + D.hora12(R.hora) + '</button>' : '') + '</div>';
     } else if (R.paso === 4) {
-      var resumen = '<div class="placa" style="padding:14px 16px;margin-bottom:16px"><span class="grabado" style="font-size:15px;display:block">' + esc(svc.nombre) + '</span><span class="num" class="cap" style="color:#3f5265;font-size:14.5px">' + D.fechaLarga(R.fecha) + ' · ' + D.hora12(R.hora) + '</span></div>';
-      if (pac && pac.consultorio === c.id) {
+      var resumen = '<div class="placa" style="padding:14px 16px;margin-bottom:16px"><span class="grabado" style="font-size:15px;display:block">' + esc(svc.nombre) + '</span><span class="num cap" style="color:#3f5265;font-size:14.5px">' + D.fechaLarga(R.fecha) + ' · ' + D.hora12(R.hora) + '</span></div>';
+      if (propioPac) {
         h = '<h2 style="margin:0 0 14px;font-size:20px">Confirma tu cita</h2>' + resumen + '<p>Reservas como <b>' + esc(nombreP(pac)) + '</b> desde tu cuenta.</p><button class="btn ancho" type="button" data-a="res-confirmar">Confirmar cita</button>';
       } else {
         h = '<h2 style="margin:0 0 14px;font-size:20px">Tus datos</h2>' + resumen +
@@ -388,12 +447,14 @@
         simulado('No se envía ningún mensaje. Tu código es <b class="num">' + R.codigo + '</b>.') +
         '<form data-form="res-codigo" class="rejilla-form" style="margin-top:14px" novalidate><label class="campo"><span>Código</span><input name="codigo" class="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required></label>' +
         (R.intentos ? '<p class="msg-error" style="color:var(--anul);font-weight:600;margin:0">Código incorrecto. Te quedan ' + (5 - R.intentos) + ' intentos.</p>' : '') +
-        '<button class="btn" type="submit" data-clave="' + R.clave + '">Confirmar cita</button></form>' +
+        (R.error ? '<p class="msg-error" style="color:var(--anul);font-weight:600;margin:0">' + esc(R.error) + '</p>' : '') +
+        '<button class="btn' + (R.enviando ? ' cargando' : '') + '" type="submit">' + (R.enviando ? 'Confirmando…' : 'Confirmar cita') + '</button></form>' +
         '<details style="margin-top:22px" class="caja caja-cuerpo"><summary style="cursor:pointer;font-weight:600">Pruebas del prototipo</summary><p class="texto-2 chico">Simula que otra persona confirma este mismo turno mientras completas el formulario. Al confirmar verás alternativas.</p><button class="btn sec chico" type="button" data-a="res-ocupar">Otra persona toma este turno</button></details>';
     } else if (R.paso === 6) {
-      var ci = R.resultado;
+      var ci = R.resultado, s2 = P.servicio(src, ci.servicio);
       h = '<div style="text-align:center;padding:8px 0 4px"><span class="piloto libre" style="font-size:14px">Cita confirmada</span><h2 style="font-size:24px;margin:14px 0 4px">Te esperamos</h2><p class="texto-2" style="margin:0">Guarda este enlace para cancelar o reprogramar.</p></div>' +
-        '<div class="placa" style="padding:16px;margin:18px 0"><span class="grabado" style="font-size:15px;display:block">' + esc(D.servicio(c.id, ci.servicio).nombre) + ' · ' + esc(c.profesional) + '</span><span class="num" class="cap" style="color:#3f5265">' + D.fechaLarga(ci.fecha) + ' · ' + D.hora12(ci.hora) + '</span><br><span style="color:#3f5265;font-size:14px">' + esc(c.direccion) + '</span></div>' +
+        '<div class="placa" style="padding:16px;margin:18px 0"><span class="grabado" style="font-size:15px;display:block">' + esc(s2.nombre) + ' · ' + esc(c.profesional) + '</span><span class="num cap" style="color:#3f5265">' + D.fechaLarga(ci.fecha) + ' · ' + D.hora12(ci.hora) + '</span>' + (c.direccion ? '<br><span style="color:#3f5265;font-size:14px">' + esc(c.direccion) + '</span>' : '') + '</div>' +
+        (src.nube ? nota('libre', '<b>Guardada en la agenda en línea.</b> El servidor comprobó el turno y lo reservó sin choques.') + '<div style="height:12px"></div>' : '') +
         simulado('Se enviaría a ' + esc(ci.contacto) + ': «Tu cita del ' + D.fechaCorta(ci.fecha) + ' a las ' + D.hora12(ci.hora) + ' está confirmada. Gestiónala aquí: [enlace]». Sin datos clínicos. Un día antes llegaría un recordatorio.') +
         '<div class="pila" style="margin-top:16px"><a class="btn" href="#/gestion/' + ci.token + '">' + ico('enlace') + 'Abrir enlace de gestión</a><a class="btn sec" href="#/p/' + slug + '">Volver a la página</a></div>' +
         '<p class="texto-2 chico" style="margin-top:16px">Esta reserva no te da acceso al portal clínico. El consultorio vincula tu cita a tu ficha cuando llegues.</p>';
@@ -403,38 +464,51 @@
         (R.alternativas.length ? '<div class="horas">' + R.alternativas.map(function (x) { return '<button type="button" class="hora-btn" data-a="res-alt" data-f="' + x.fecha + '" data-h="' + x.hora + '">' + D.DIAS_C[D.diaSemana(x.fecha)] + ' ' + Number(x.fecha.slice(8)) + ' · ' + hc(x.hora) + '</button>'; }).join('') + '</div>' : '<p>No hay horarios disponibles.</p>') +
         '<button class="btn sec" style="margin-top:14px" type="button" data-a="res-paso" data-n="2">Ver todas las fechas</button>';
     }
-    var guiaR = esc(c.profesional);
     return { titulo: 'Agendar cita', html: '<main class="publica" id="contenido" style="max-width:640px">' +
-      '<a class="volver" href="#/p/' + slug + '">' + ico('atras') + guiaR + '</a><div class="pag-cab"><div><h1 tabindex="-1">Agendar cita</h1></div></div>' + (R.paso <= 5 ? barra : '') +
+      '<a class="volver" href="#/p/' + slug + '">' + ico('atras') + esc(c.profesional) + '</a><div class="pag-cab"><div><h1 tabindex="-1">Agendar cita</h1></div>' + sello(src) + '</div>' + (R.paso <= 5 ? barra : '') +
       '<div class="caja caja-cuerpo">' + h + '</div>' +
-      (R.paso === 4 && !(pac && pac.consultorio === c.id) ? '<div style="margin-top:16px">' + transparencia('Tu nombre, tu contacto y la cita.', 'Solo el personal del consultorio.', 'Nunca. La web no muestra quién ocupa los turnos.') + '</div>' : '') +
+      (R.paso === 4 && !propioPac ? '<div style="margin-top:16px">' + transparencia('Tu nombre, tu contacto y la cita.', 'Solo el personal del consultorio.', 'Nunca. La web no muestra quién ocupa los turnos.') + '</div>' : '') +
       '</main>' + htmlGuia(true) };
   });
 
   /* ---------- Gestión de cita (enlace verificado) ---------- */
   var reprog = null;
+  function esTokenNube(t) { return t.length >= 16 && t.indexOf('GES-') !== 0; }
+  function citaGestion(token) {
+    if (!esTokenNube(token) || !usaNube()) {
+      var ci = S().citas.filter(function (x) { return x.token === token; })[0]; if (!ci) return { estado: 'no' };
+      var c = por('consultorios', ci.consultorio), svc = D.servicio(c.id, ci.servicio);
+      return { estado: 'ok', local: true, id: ci.id, slug: c.slug, profesional: c.profesional, servicio: ci.servicio, servicioNombre: svc.nombre, fecha: ci.fecha, hora: ci.hora, est: ci.estado, historial: ci.historial, plazo: S().agenda.plazoCancelacionH };
+    }
+    var r = nube.cita[token];
+    if (r === undefined) { pedir('cita:' + token, NUBE.cita(token), function (x) { nube.cita[token] = x || null; }); return { estado: 'cargando' }; }
+    if (!r) return { estado: 'no' };
+    return { estado: 'ok', local: false, id: token, slug: r.slug, profesional: r.profesional, servicio: r.servicio_id, servicioNombre: r.servicio, fecha: r.fecha, hora: r.hora, est: r.estado, historial: r.historial || [], plazo: r.plazo_cancelacion_h, puedeCancelar: r.puede_cancelar };
+  }
   ruta('gestion/:token', function (token) {
-    var ci = S().citas.filter(function (x) { return x.token === token; })[0];
-    if (!ci) return '<main class="publica" id="contenido" style="max-width:640px">' + vacio('candado', 'Enlace no válido', 'Este enlace de gestión no existe o ya no sirve.', '', 'h1') + '</main>';
-    var c = por('consultorios', ci.consultorio), svc = D.servicio(c.id, ci.servicio);
-    var estado = { confirmada: ['Confirmada', 'libre'], cancelada: ['Cancelada', 'anul'], atendida: ['Atendida', 'libre'], inasistencia: ['Inasistencia', 'anul'] }[ci.estado];
-    var h = '<div class="placa" style="padding:16px;margin-bottom:16px"><span class="grabado" style="font-size:15px;display:block">' + esc(svc.nombre) + ' · ' + esc(c.profesional) + '</span><span class="num" class="cap" style="color:#3f5265">' + D.fechaLarga(ci.fecha) + ' · ' + D.hora12(ci.hora) + '</span></div>' +
+    var g = citaGestion(token);
+    if (g.estado === 'cargando') return { titulo: 'Cargando', html: cargandoHtml('Buscando tu cita…') };
+    if (g.estado === 'no') return '<main class="publica" id="contenido" style="max-width:640px">' + vacio('candado', 'Enlace no válido', 'Este enlace de gestión no existe o ya no sirve.', '', 'h1') + '</main>';
+    var estado = { confirmada: ['Confirmada', 'libre'], cancelada: ['Cancelada', 'anul'], atendida: ['Atendida', 'libre'], inasistencia: ['Inasistencia', 'anul'] }[g.est];
+    var h = '<div class="placa" style="padding:16px;margin-bottom:16px"><span class="grabado" style="font-size:15px;display:block">' + esc(g.servicioNombre) + ' · ' + esc(g.profesional) + '</span><span class="num cap" style="color:#3f5265">' + D.fechaLarga(g.fecha) + ' · ' + D.hora12(g.hora) + '</span></div>' +
       '<p><span class="piloto ' + estado[1] + '">' + estado[0] + '</span></p>';
-    if (ci.estado === 'confirmada') {
-      if (reprog && reprog.cita === ci.id) {
-        var libres = D.disponibles(c.id, reprog.fecha, ci.servicio, { excluir: ci.id }), dias = [], f = D.hoy();
+    if (g.est === 'confirmada') {
+      if (reprog && reprog.cita === g.id) {
+        var lib = function (x) { return g.local ? D.disponibles(por('citas', g.id) ? por('citas', g.id).consultorio : 'c1', x, g.servicio, { excluir: g.id }) : (P.libres(g.slug, g.servicio, x) || []); };
+        if (!g.local && P.libres(g.slug, g.servicio, D.hoy()) === null) return { titulo: 'Cargando', html: cargandoHtml('Buscando turnos libres…') };
+        var libres = lib(reprog.fecha), dias = [], f = D.hoy();
         for (var i = 0; i < 14; i++, f = D.sumarDias(f, 1)) dias.push(f);
         h += '<h2 style="font-size:18px;margin:18px 0 6px">Elige el nuevo horario</h2><p class="texto-2 chico" style="margin:0 0 12px">Tu turno actual se conserva hasta que el nuevo quede confirmado.</p>' +
-          '<div class="dias">' + dias.map(function (x) { var n = D.disponibles(c.id, x, ci.servicio, { excluir: ci.id }).length; return '<button type="button" class="dia-btn" data-a="rep-fecha" data-f="' + x + '" aria-pressed="' + (x === reprog.fecha) + '"><small>' + D.DIAS_C[D.diaSemana(x)] + '</small><b>' + Number(x.slice(8)) + '</b><span class="' + (n ? '' : 'no') + '">' + (n ? n + ' libres' : 'Sin cupo') + '</span></button>'; }).join('') + '</div>' +
-          (libres.length ? '<div class="horas" style="margin-top:12px">' + libres.map(function (x) { return '<button type="button" class="hora-btn" data-a="rep-hora" data-cita="' + ci.id + '" data-h="' + x + '">' + hc(x) + '</button>'; }).join('') + '</div>' : '<p style="margin-top:12px"><b>No hay horarios disponibles.</b> Prueba otra fecha.</p>') +
+          '<div class="dias">' + dias.map(function (x) { var n = lib(x).length; return '<button type="button" class="dia-btn" data-a="rep-fecha" data-f="' + x + '" aria-pressed="' + (x === reprog.fecha) + '"><small>' + D.DIAS_C[D.diaSemana(x)] + '</small><b>' + Number(x.slice(8)) + '</b><span class="' + (n ? '' : 'no') + '">' + (n ? n + ' libres' : 'Sin cupo') + '</span></button>'; }).join('') + '</div>' +
+          (libres.length ? '<div class="horas" style="margin-top:12px">' + libres.map(function (x) { return '<button type="button" class="hora-btn" data-a="rep-hora" data-cita="' + esc(g.id) + '" data-h="' + x + '">' + hc(x) + '</button>'; }).join('') + '</div>' : '<p style="margin-top:12px"><b>No hay horarios disponibles.</b> Prueba otra fecha.</p>') +
           '<button class="btn sec" style="margin-top:14px" type="button" data-a="rep-cancelar">Mantener mi turno actual</button>';
       } else {
-        h += '<div class="pila" style="margin-top:16px"><button class="btn" type="button" data-a="rep-iniciar" data-cita="' + ci.id + '">Reprogramar</button><button class="btn peligro" type="button" data-a="cita-cancelar-pub" data-cita="' + ci.id + '">Cancelar cita</button></div>' +
-          '<p class="texto-2 chico" style="margin-top:12px">Puedes cancelar hasta ' + S().agenda.plazoCancelacionH + ' horas antes. Después, escribe al consultorio.</p>';
+        h += '<div class="pila" style="margin-top:16px"><button class="btn" type="button" data-a="rep-iniciar" data-cita="' + esc(g.id) + '" data-f="' + g.fecha + '">Reprogramar</button><button class="btn peligro" type="button" data-a="cita-cancelar-pub" data-cita="' + esc(g.id) + '">Cancelar cita</button></div>' +
+          '<p class="texto-2 chico" style="margin-top:12px">Puedes cancelar hasta ' + g.plazo + ' horas antes. Después, escribe al consultorio.</p>';
       }
     }
-    h += '<h2 style="font-size:16px;margin:22px 0 8px">Historial</h2><ul class="lista caja">' + ci.historial.slice().reverse().map(function (x) { return '<li class="item"><span class="t" style="font-weight:500;font-size:14.5px">' + esc(x.texto) + '</span><span class="s">' + D.fechaHoraISO(x.fecha) + '</span></li>'; }).join('') + '</ul>';
-    return { titulo: 'Gestionar cita', html: '<main class="publica" id="contenido" style="max-width:640px"><a class="volver" href="#/p/' + c.slug + '">' + ico('atras') + esc(c.profesional) + '</a>' + cab('Tu cita', 'Enlace de gestión verificado. Solo muestra los datos mínimos de tu reserva.') + '<div class="caja caja-cuerpo">' + h + '</div></main>' + htmlGuia(true) };
+    h += '<h2 style="font-size:16px;margin:22px 0 8px">Historial</h2><ul class="lista caja">' + g.historial.slice().reverse().map(function (x) { return '<li class="item"><span class="t" style="font-weight:500;font-size:14.5px">' + esc(x.texto) + '</span>' + (x.fecha ? '<span class="s">' + D.fechaHoraISO(x.fecha) + '</span>' : '') + '</li>'; }).join('') + '</ul>';
+    return { titulo: 'Gestionar cita', html: '<main class="publica" id="contenido" style="max-width:640px"><a class="volver" href="#/p/' + g.slug + '">' + ico('atras') + esc(g.profesional) + '</a>' + cab('Tu cita', 'Enlace de gestión verificado. Solo muestra los datos mínimos de tu reserva.') + '<div class="caja caja-cuerpo">' + h + '</div></main>' + htmlGuia(true) };
   });
 
   /* ---------- Acceso ---------- */
@@ -682,8 +756,8 @@
   ACC['res-fecha'] = function (el) { reserva.fecha = el.dataset.f; reserva.hora = null; reserva.paso = 2; render(); };
   ACC['res-hora'] = function (el) { reserva.hora = el.dataset.h; reserva.paso = 3; render(); var b = q('[data-a="res-paso"][data-n="4"]'); if (b) b.focus(); };
   ACC['res-paso'] = function (el) { reserva.paso = Number(el.dataset.n); reserva.alternativas = null; render(); };
-  ACC['res-otra-fecha'] = function () { var p = D.proximosDisponibles(reserva.c, D.sumarDias(reserva.fecha, 1), reserva.servicio, 1)[0]; if (p) { reserva.fecha = p.fecha; reserva.hora = null; } else avisar('No hay horarios en los próximos días'); render(); };
-  ACC['res-alt'] = function (el) { reserva.fecha = el.dataset.f; reserva.hora = el.dataset.h; reserva.alternativas = null; reserva.paso = pacienteSesion() ? 4 : 5; render(); };
+  ACC['res-otra-fecha'] = function () { var p = (P.proximos(reserva.slug, reserva.servicio, D.sumarDias(reserva.fecha, 1), 1) || [])[0]; if (p) { reserva.fecha = p.fecha; reserva.hora = null; } else avisar('No hay horarios en los próximos días'); render(); };
+  ACC['res-alt'] = function (el) { reserva.fecha = el.dataset.f; reserva.hora = el.dataset.h; reserva.alternativas = null; reserva.paso = reserva.clave && !reserva.resultado && reserva.codigo ? 5 : 4; render(); };
   FORMS['res-datos'] = function (f, d) {
     var ok = true;
     qa('.campo', f).forEach(function (c) { c.classList.remove('error'); var m = q('.msg-error', c); if (m) m.remove(); });
@@ -692,10 +766,24 @@
     var esCorreo = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.contacto), esTel = d.contacto.replace(/\D/g, '').length >= 10;
     if (!esCorreo && !esTel) err('contacto', 'Escribe un teléfono de 11 dígitos o un correo válido.');
     if (!ok) return;
-    reserva.nombre = d.nombre; reserva.contacto = d.contacto; reserva.codigo = String(100000 + Math.floor(Math.random() * 899999)); reserva.intentos = 0; reserva.clave = D.id('idem'); reserva.paso = 5; render();
+    reserva.nombre = d.nombre; reserva.contacto = d.contacto; reserva.codigo = String(100000 + Math.floor(Math.random() * 899999)); reserva.intentos = 0; reserva.clave = D.id('idem') + D.id('k'); reserva.paso = 5; reserva.error = null; render();
   };
+  var ERRORES_RES = { limite: 'Ya tienes varias citas activas con este consultorio. Cancela una o escribe al consultorio.', contacto: 'Revisa tu teléfono o correo.', nombre: 'Revisa tu nombre.', consultorio: 'Este consultorio ya no recibe reservas en línea.' };
   function confirmarReserva(nombre, contacto, pacienteId) {
-    var r = D.reservar({ consultorio: reserva.c, fecha: reserva.fecha, hora: reserva.hora, servicio: reserva.servicio, nombre: nombre, contacto: contacto, pacienteId: pacienteId, clave: reserva.clave, origen: 'web' });
+    var slug = reserva.slug;
+    if (usaNube()) {
+      if (reserva.enviando) return;
+      reserva.enviando = true; reserva.error = null; render();
+      NUBE.reservar({ slug: slug, servicio: reserva.servicio, fecha: reserva.fecha, hora: reserva.hora, nombre: nombre, contacto: contacto, clave: reserva.clave }).then(function (r) {
+        reserva.enviando = false; P.olvidar(slug);
+        if (!r.ok) { if (r.error === 'ocupado') reserva.alternativas = r.alternativas || []; else reserva.error = ERRORES_RES[r.error] || 'No se pudo reservar. Intenta de nuevo.'; return render(); }
+        if (r.repetida) avisar('Ya habías confirmado esta cita. No se creó otra.');
+        reserva.resultado = { fecha: r.fecha, hora: r.hora, servicio: reserva.servicio, token: r.token, contacto: contacto }; reserva.paso = 6; render();
+      }, function () { reserva.enviando = false; reserva.error = 'Sin conexión con la agenda. Revisa tu internet e intenta de nuevo.'; render(); });
+      return;
+    }
+    var c = consPorSlug(slug);
+    var r = D.reservar({ consultorio: c.id, fecha: reserva.fecha, hora: reserva.hora, servicio: reserva.servicio, nombre: nombre, contacto: contacto, pacienteId: pacienteId, clave: reserva.clave, origen: 'web' });
     if (!r.ok) { reserva.alternativas = r.alternativas; render(); return; }
     if (r.repetida) avisar('Ya habías confirmado esta cita. No se creó otra.');
     reserva.resultado = r.cita; reserva.paso = 6; render();
@@ -705,22 +793,44 @@
     if (d.codigo !== reserva.codigo) { reserva.intentos++; if (reserva.intentos >= 5) { reserva.paso = 4; reserva.intentos = 0; avisar('Demasiados intentos. Pide un código nuevo.'); } render(); return; }
     confirmarReserva(reserva.nombre, reserva.contacto, null);
   };
-  ACC['res-confirmar'] = function () { var p = pacienteSesion(); if (!reserva.clave) reserva.clave = D.id('idem'); confirmarReserva(nombreP(p), p.telefono || p.correo, p.id); };
+  ACC['res-confirmar'] = function () { var p = pacienteSesion(); if (!reserva.clave) reserva.clave = D.id('idem') + D.id('k'); confirmarReserva(nombreP(p), p.telefono || p.correo, p.id); };
   ACC['res-ocupar'] = function () {
-    D.reservar({ consultorio: reserva.c, fecha: reserva.fecha, hora: reserva.hora, servicio: reserva.servicio, nombre: 'Otro visitante (prueba)', contacto: 'oculto', origen: 'web', clave: D.id('otro'), actor: 'Otro visitante (prueba)' });
+    if (usaNube()) {
+      NUBE.reservar({ slug: reserva.slug, servicio: reserva.servicio, fecha: reserva.fecha, hora: reserva.hora, nombre: 'Otro visitante (prueba)', contacto: 'prueba' + Math.floor(Math.random() * 1e6) + '@ejemplo.test', clave: D.id('otro') + D.id('k') })
+        .then(function () { P.olvidar(reserva.slug); avisar('Otra persona confirmó ese turno. Ahora toca Confirmar cita.'); });
+      return;
+    }
+    D.reservar({ consultorio: consPorSlug(reserva.slug).id, fecha: reserva.fecha, hora: reserva.hora, servicio: reserva.servicio, nombre: 'Otro visitante (prueba)', contacto: 'oculto', origen: 'web', clave: D.id('otro'), actor: 'Otro visitante (prueba)' });
     avisar('Otra persona confirmó ese turno. Ahora toca Confirmar cita.');
   };
   /* Gestión */
-  ACC['rep-iniciar'] = function (el) { var ci = S().citas.filter(function (x) { return x.id === el.dataset.cita; })[0]; reprog = { cita: ci.id, fecha: ci.fecha }; render(); };
+  ACC['rep-iniciar'] = function (el) { reprog = { cita: el.dataset.cita, fecha: el.dataset.f }; render(); };
   ACC['rep-fecha'] = function (el) { reprog.fecha = el.dataset.f; render(); };
   ACC['rep-cancelar'] = function () { reprog = null; render(); };
   ACC['rep-hora'] = function (el) {
-    var r = D.reprogramar(el.dataset.cita, reprog.fecha, el.dataset.h, actor());
+    var id = el.dataset.cita;
+    if (esTokenNube(id) && usaNube()) {
+      var g = citaGestion(id);
+      NUBE.reprogramar(id, reprog.fecha, el.dataset.h).then(function (r) {
+        P.olvidar(g.slug); delete nube.cita[id];
+        if (!r.ok) { avisar('Ese horario ya no está libre. Elige otro.'); return render(); }
+        reprog = null; avisar('Cita reprogramada. El turno anterior quedó libre.'); render();
+      }, function () { avisar('Sin conexión. Tu turno actual se mantiene.'); });
+      return;
+    }
+    var r = D.reprogramar(id, reprog.fecha, el.dataset.h, actor());
     if (!r.ok) { avisar(r.error || 'Ese horario ya no está libre. Elige otro.'); return render(); }
     reprog = null; avisar('Cita reprogramada. El turno anterior quedó libre.'); render();
   };
   ACC['cita-cancelar-pub'] = function (el) {
-    dialogo({ titulo: 'Cancelar la cita', texto: 'El horario vuelve a quedar disponible para otras personas.', confirmar: 'Cancelar cita', peligro: true, alAceptar: function () { var r = D.cancelar(el.dataset.cita, actor()); if (!r.ok) avisar(r.error); else avisar('Cita cancelada'); render(); } });
+    var id = el.dataset.cita;
+    dialogo({ titulo: 'Cancelar la cita', texto: 'El horario vuelve a quedar disponible para otras personas.', confirmar: 'Cancelar cita', peligro: true, alAceptar: function () {
+      if (esTokenNube(id) && usaNube()) {
+        var g = citaGestion(id);
+        NUBE.cancelar(id).then(function (r) { P.olvidar(g.slug); delete nube.cita[id]; avisar(r.ok ? 'Cita cancelada' : r.error === 'plazo' ? 'El consultorio permite cancelar hasta ' + r.plazo_cancelacion_h + ' horas antes. Escribe al consultorio.' : 'La cita ya no está activa.'); render(); });
+        return;
+      }
+      var r = D.cancelar(id, actor()); if (!r.ok) avisar(r.error); else avisar('Cita cancelada'); render(); } });
   };
 
   /* PDF */

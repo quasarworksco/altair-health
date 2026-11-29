@@ -599,7 +599,7 @@
         }).join('') + '</ol>';
       var A = S().agenda;
       return { titulo: 'Agenda', html: X.cab('Agenda', 'Un cupo por franja · hora de Caracas. Las reservas web y manuales comparten el mismo calendario.', '<button class="btn sec" data-a="ag-bloquear" data-f="' + f + '">' + ico('bloquear') + 'Bloquear franja</button><button class="btn sec" data-a="ag-config">' + ico('lapiz') + 'Horario</button>') +
-        (sinFicha.length ? '<div style="margin-bottom:14px">' + X.nota('pend', '<b>' + sinFicha.length + ' cita' + (sinFicha.length > 1 ? 's' : '') + ' de la página pública sin ficha.</b> Vincúlalas a una ficha existente o registra al paciente cuando llegue.') + '</div>' : '') +
+        X.nota('', 'Las reservas que hacen los visitantes en la página pública se guardan en la agenda en línea (Supabase). Esta agenda del personal usa datos de demostración hasta que existan las cuentas del equipo (Etapa 1).') + '<div style="height:14px"></div>' + (sinFicha.length ? '<div style="margin-bottom:14px">' + X.nota('pend', '<b>' + sinFicha.length + ' cita' + (sinFicha.length > 1 ? 's' : '') + ' de la página pública sin ficha.</b> Vincúlalas a una ficha existente o registra al paciente cuando llegue.') + '</div>' : '') +
         '<div class="dias" role="group" aria-label="Días">' + dias.map(function (x) {
           var n = D.disponibles(c.id, x, 'control', { personal: true }).length, fe = D.feriado(x);
           return '<a class="dia-btn" href="#/m/agenda?f=' + x + '" aria-pressed="' + (x === f) + '"><small>' + D.DIAS_C[D.diaSemana(x)] + '</small><b>' + Number(x.slice(8)) + '</b><span class="' + (n ? '' : 'no') + '">' + (fe ? 'Feriado' : n ? n + ' libres' : 'Lleno') + '</span></a>'; }).join('') + '</div>' +

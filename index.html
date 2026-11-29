@@ -47,16 +47,30 @@
   .envoltura { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
 
   /* ---------- Primera vista ---------- */
-  .hero { position: relative; overflow: hidden; padding: calc(var(--header-h) + var(--trial) + 40px) 0 104px; }
-  .hero-in { position: relative; display: grid; gap: 44px; align-items: center; }
-  @media (min-width: 980px) { .hero-in { grid-template-columns: minmax(0, 1fr) minmax(0, 520px); gap: 64px; } .hero { padding-bottom: 150px; padding-top: calc(var(--header-h) + var(--trial) + 72px); } }
-  .astro { position: absolute; z-index: 0; right: -14vw; top: calc(var(--trial) + 40px); width: min(78vw, 880px); aspect-ratio: 1; color: #e4efed; opacity: .9; pointer-events: none;
+  .hero { position: relative; overflow: hidden; min-height: min(100svh, 940px); display: grid; align-content: center; padding: calc(var(--header-h) + var(--trial) + 48px) 0 120px; text-align: center; }
+  .hero-in { position: relative; display: grid; justify-items: center; }
+  .hero .acciones { justify-content: center; }
+  .puertas { list-style: none; margin: 56px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: min(100%, 680px); border-top: 1px solid var(--linea); }
+  .puertas li { padding: 18px 10px 0; display: grid; gap: 4px; justify-items: center; }
+  .puertas li + li { border-left: 1px solid var(--linea); }
+  .puertas .grabado { font-size: 14px; color: var(--tinta); letter-spacing: .1em; }
+  .puertas small { font-size: 13.5px; color: var(--tx3); }
+  @media (max-width: 520px) { .puertas { margin-top: 44px; } .puertas .grabado { font-size: 12px; letter-spacing: .06em; } .puertas small { font-size: 12.5px; } }
+  .bajar { position: absolute; left: 50%; bottom: 56px; width: 44px; height: 44px; margin-left: -22px; border-radius: 50%; display: grid; place-items: center; color: var(--tinta); border: 1px solid var(--linea); background: rgba(255,255,255,.6); transition: background var(--t-rapido) ease, transform var(--t-medio) var(--ease); animation: entra 900ms var(--ease) 700ms both; }
+  .bajar svg { width: 20px; height: 20px; animation: flota 2.4s var(--ease-io) 1.6s infinite; }
+  .bajar:hover { background: #fff; transform: translateY(2px); }
+  @keyframes flota { 0%, 100% { transform: translateY(-2px); } 50% { transform: translateY(3px); } }
+  @media (max-height: 700px), (max-width: 520px) { .bajar { display: none; } }
+  .agenda-sec { display: grid; gap: 48px; align-items: center; }
+  @media (min-width: 980px) { .agenda-sec { grid-template-columns: minmax(0, 1fr) minmax(0, 520px); gap: 72px; } }
+  .js .revela.riel:not(.visto) { transform: translateX(28px); }
+  .astro { position: absolute; z-index: 0; left: 50%; top: 50%; margin: calc(min(96vw, 1000px) / -2) 0 0 calc(min(96vw, 1000px) / -2); width: min(96vw, 1000px); aspect-ratio: 1; color: #e6f0ee; opacity: .75; pointer-events: none;
     transform: rotate(calc(var(--giro, 0) * 1deg)); will-change: transform; }
   .astro path { fill: currentColor; }
-  @media (max-width: 979px) { .astro { right: -40vw; top: 30%; width: 120vw; } }
-  .hero h1 { font-size: clamp(40px, 6.4vw, 74px); line-height: 1.02; color: var(--tinta); max-width: 13ch; }
+  @media (max-width: 700px) { .astro { width: 150vw; margin: -75vw 0 0 -75vw; } }
+  .hero h1 { font-size: clamp(42px, 7.2vw, 92px); line-height: 1; color: var(--tinta); max-width: 15ch; }
   .hero h1 em { font-style: normal; color: var(--libre); }
-  .hero .bajada { font-size: clamp(17px, 1.6vw, 19px); color: var(--tx2); max-width: 46ch; margin: 24px 0 0; line-height: 1.6; }
+  .hero .bajada { font-size: clamp(17px, 1.7vw, 20px); color: var(--tx2); max-width: 54ch; margin: 28px 0 0; line-height: 1.6; }
   .hero .acciones { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 32px; }
   .hero .nota { margin-top: 20px; font-size: 14px; color: var(--tx3); display: flex; gap: 8px; align-items: center; }
   .hero .nota svg { width: 16px; height: 16px; color: var(--libre); flex: none; }
@@ -308,6 +322,7 @@
     <a class="logo" href="./" aria-label="Altair Health, inicio"><img src="assets/logo/altair-health.svg" alt="Altair Health" width="165" height="32"></a>
     <nav aria-label="Secciones" id="nav">
       <span class="marcador" aria-hidden="true"></span>
+      <a href="#agenda">Agenda</a>
       <a href="#quien-ve">Quién ve qué</a>
       <a href="#un-dia">Un día de consulta</a>
       <a href="#recipe">Récipe</a>
@@ -322,29 +337,46 @@
   <section class="hero" aria-labelledby="h-hero">
     <svg class="astro" viewBox="0 0 60 60" aria-hidden="true"><use href="#estrella"/></svg>
     <div class="envoltura hero-in">
-      <div>
-        <h1 class="titular entra" id="h-hero" style="--i:0">Tu consultorio abierto en línea. Tu historia clínica, <em>bajo llave.</em></h1>
-        <p class="bajada entra" style="--i:1">Altair Health le da a cada médico una página pública para reservar citas, una historia clínica privada para su equipo y un portal donde el paciente descarga, con su cédula, solo lo que el médico publica.</p>
-        <div class="acciones entra" style="--i:2">
-          <a class="btn" href="demo/">
-            Probar el prototipo
-            <svg class="flecha" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-          </a>
-          <a class="btn sec" href="#precio">Ver precio</a>
-        </div>
-        <p class="nota entra" style="--i:3">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>
-          En español de Venezuela, con hora de Caracas y récipe para imprimir.
-        </p>
+      <h1 class="titular entra" id="h-hero" style="--i:0">Tu consultorio abierto en línea. Tu historia clínica, <em>bajo llave.</em></h1>
+      <p class="bajada entra" style="--i:1">Altair Health le da a cada médico una página pública para reservar citas, una historia clínica privada para su equipo y un portal donde el paciente descarga, con su cédula, solo lo que el médico publica.</p>
+      <div class="acciones entra" style="--i:2">
+        <a class="btn" href="demo/">
+          Probar el prototipo
+          <svg class="flecha" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+        <a class="btn sec" href="#precio">Ver precio</a>
       </div>
+      <ul class="puertas entra" style="--i:3" aria-label="Tres partes de Altair Health">
+        <li><span class="grabado">Página pública</span><small>Citas en línea</small></li>
+        <li><span class="grabado">Consultorio</span><small>Historia y récipes</small></li>
+        <li><span class="grabado">Portal</span><small>Descargas del paciente</small></li>
+      </ul>
+    </div>
+    <a class="bajar" href="#agenda" aria-label="Bajar a la agenda">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
+    </a>
+  </section>
 
-      <div class="tablero entra" style="--i:2" aria-labelledby="t-titulo">
+  <section id="agenda" class="lamina clara revela asienta" aria-labelledby="h-agenda">
+    <div class="envoltura agenda-sec">
+      <div>
+        <div class="sec-cab" style="margin-bottom:28px">
+          <h2 class="titular revela mascara" id="h-agenda">Tus pacientes reservan en tu página, sin llamar.</h2>
+          <p class="revela" style="--i:2">Cada médico tiene su página con los datos que decide mostrar y los turnos que el sistema calcula como libres, en hora de Caracas. Toca un horario del directorio para probar la reserva.</p>
+        </div>
+        <ul class="puntos">
+          <li class="revela" style="--i:2"><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>Confirma con un código</b> al teléfono o correo. Reservar no crea una cuenta clínica.</span></li>
+          <li class="revela" style="--i:3"><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>Sin choques:</b> si dos personas piden el mismo turno, solo una lo obtiene y la otra ve alternativas.</span></li>
+          <li class="revela" style="--i:4"><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>Tu agenda manda:</b> pausas, feriados, ausencias y reservas manuales desaparecen de la web.</span></li>
+        </ul>
+      </div>
+      <div class="tablero revela" style="--i:2" aria-labelledby="t-titulo">
         <div class="tablero-cab">
           <span class="grabado" id="t-titulo"><img src="assets/logo/altair-health-icono.svg" alt="" width="20" height="20">Directorio · Torre médica</span>
           <span class="reloj">Caracas <b data-hora-caracas>--:--</b></span>
         </div>
         <ol class="placas" id="placas">
-          <li class="abierta entra-riel" style="--i:0" data-c="c1">
+          <li class="abierta revela riel" style="--i:3" data-slug="dra-garcia">
             <button class="placa fila" type="button" aria-expanded="true" aria-controls="tn-c1">
               <span class="piso">4</span><span class="cons">4-B</span>
               <span><span class="nom grabado">Dra. Ana García</span><span class="esp">Medicina interna</span></span>
@@ -352,7 +384,7 @@
             </button>
             <div class="turnos" id="tn-c1"><div><div class="turnos-in"></div></div></div>
           </li>
-          <li class="entra-riel" style="--i:1" data-c="c2">
+          <li class="revela riel" style="--i:4" data-slug="dr-perez">
             <button class="placa fila" type="button" aria-expanded="false" aria-controls="tn-c2">
               <span class="piso">2</span><span class="cons">2-A</span>
               <span><span class="nom grabado">Dr. Luis Pérez</span><span class="esp">Medicina general</span></span>
@@ -360,7 +392,7 @@
             </button>
             <div class="turnos" id="tn-c2"><div><div class="turnos-in"></div></div></div>
           </li>
-          <li class="entra-riel" style="--i:2" data-c="c3">
+          <li class="revela riel" style="--i:5" data-slug="dra-rondon">
             <button class="placa fila" type="button" aria-expanded="false" aria-controls="tn-c3">
               <span class="piso">6</span><span class="cons">6-C</span>
               <span><span class="nom grabado">Dra. María Rondón</span><span class="esp">Medicina general</span></span>
@@ -377,7 +409,7 @@
     </div>
   </section>
 
-  <section id="quien-ve" class="lamina clara revela asienta" aria-labelledby="h-quien">
+  <section id="quien-ve" class="lamina muro revela asienta" aria-labelledby="h-quien">
     <div class="envoltura">
       <div class="sec-cab">
         <h2 class="titular revela mascara" id="h-quien">Cada persona ve lo suyo. Nada más.</h2>
@@ -598,6 +630,7 @@
   </div>
 </footer>
 
+<script src="assets/supabase.js"></script>
 <script src="demo/datos.js"></script>
 <script src="assets/animaciones.js"></script>
 <script>
@@ -651,33 +684,63 @@
     io2.observe(tec);
   }
 
-  /* Directorio del primer pantallazo */
+  /* Directorio: médicos y turnos libres desde Supabase (respaldo: datos locales del prototipo) */
+  var N = window.AltairNube, cacheDisp = {};
   function compacta(h) { return D.hora12(h).replace(' a. m.', ' am').replace(' p. m.', ' pm'); }
-  function pintar(li) {
-    var cid = li.getAttribute('data-c'), cont = li.querySelector('.turnos-in');
-    var c = D.S().consultorios.filter(function (x) { return x.id === cid; })[0];
-    var pag = D.S().pagina[cid];
-    if (!pag || !pag.publicada) { cont.innerHTML = '<p class="vacio">Página en preparación. Este médico todavía no publica su agenda.</p>'; return; }
-    var f = D.hoy(), libres = [];
-    for (var i = 0; i < 14 && !libres.length; i++) { libres = D.disponibles(cid, f, 'control'); if (!libres.length) f = D.sumarDias(f, 1); }
+  function htmlTurnos(slug, f, libres) {
     var cuando = f === D.hoy() ? 'hoy' : (f === D.sumarDias(D.hoy(), 1) ? 'mañana' : D.fechaLarga(f));
     var html = '<p>Turnos libres <b>' + cuando + '</b> · Control, 20 min</p>';
     if (!libres.length) html += '<p class="vacio">No hay horarios disponibles en los próximos días.</p>';
     else html += '<div class="slots">' + libres.slice(0, 6).map(function (h, k) {
-      return '<a class="slot" style="animation-delay:' + (k * 55 + 120) + 'ms" href="demo/#/p/' + c.slug + '/reservar?s=control&f=' + f + '&h=' + h + '" aria-label="Reservar ' + D.fechaLarga(f) + ' a las ' + D.hora12(h) + '">' + compacta(h) + '</a>';
+      return '<a class="slot" style="animation-delay:' + (k * 55 + 120) + 'ms" href="demo/#/p/' + slug + '/reservar?s=control&f=' + f + '&h=' + h + '" aria-label="Reservar ' + D.fechaLarga(f) + ' a las ' + D.hora12(h) + '">' + compacta(h) + '</a>';
     }).join('') + '</div>';
-    html += '<div class="turnos-acc"><a href="demo/#/p/' + c.slug + '">Ver su página</a><a href="demo/#/p/' + c.slug + '/reservar">Buscar otra fecha</a></div>';
-    cont.innerHTML = html;
+    return html + '<div class="turnos-acc"><a href="demo/#/p/' + slug + '">Ver su página</a><a href="demo/#/p/' + slug + '/reservar">Buscar otra fecha</a></div>';
   }
-  var lis = document.querySelectorAll('#placas > li');
-  lis.forEach(function (li) {
-    pintar(li);
-    li.querySelector('.fila').addEventListener('click', function () {
-      var abre = !li.classList.contains('abierta');
-      lis.forEach(function (o) { o.classList.remove('abierta'); o.querySelector('.fila').setAttribute('aria-expanded', 'false'); });
-      if (abre) { pintar(li); li.classList.add('abierta'); this.setAttribute('aria-expanded', 'true'); }
+  function local(li, slug) {
+    var c = D.S().consultorios.filter(function (x) { return x.slug === slug; })[0], cont = li.querySelector('.turnos-in');
+    var pag = c && D.S().pagina[c.id];
+    if (!pag || !pag.publicada) { cont.innerHTML = '<p class="vacio">Página en preparación. Este médico todavía no publica su agenda.</p>'; return; }
+    var f = D.hoy(), libres = [];
+    for (var i = 0; i < 14 && !libres.length; i++) { libres = D.disponibles(c.id, f, 'control'); if (!libres.length) f = D.sumarDias(f, 1); }
+    cont.innerHTML = htmlTurnos(slug, f, libres);
+  }
+  function pintar(li) {
+    var slug = li.getAttribute('data-slug'), cont = li.querySelector('.turnos-in');
+    if (!N || li.hasAttribute('data-local')) return local(li, slug);
+    function mostrar(m) {
+      var dias = Object.keys(m || {}).sort(), f = dias.filter(function (d) { return m[d].length; })[0];
+      cont.innerHTML = htmlTurnos(slug, f || D.hoy(), f ? m[f] : []);
+    }
+    if (cacheDisp[slug]) return mostrar(cacheDisp[slug]);
+    cont.innerHTML = '<p>Consultando turnos…</p>';
+    N.disponibilidad(slug, 'control', null, 14).then(function (m) { cacheDisp[slug] = m; mostrar(m); }, function () { local(li, slug); });
+  }
+  var placas = document.getElementById('placas');
+  function activar() {
+    var lis = placas.querySelectorAll(':scope > li');
+    lis.forEach(function (li) {
+      li.querySelector('.fila').addEventListener('click', function () {
+        var abre = !li.classList.contains('abierta');
+        lis.forEach(function (o) { o.classList.remove('abierta'); o.querySelector('.fila').setAttribute('aria-expanded', 'false'); });
+        if (abre) { pintar(li); li.classList.add('abierta'); this.setAttribute('aria-expanded', 'true'); }
+      });
     });
-  });
+    var ab = placas.querySelector('li.abierta'); if (ab) pintar(ab);
+  }
+  function esc(t) { return String(t || '').replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  if (N) {
+    N.directorio().then(function (lista) {
+      if (!lista || !lista.length) return activar();
+      placas.innerHTML = lista.map(function (m, i) {
+        return '<li class="' + (i === 0 ? 'abierta ' : '') + 'revela riel visto" style="--i:' + (i + 3) + '" data-slug="' + esc(m.slug) + '">' +
+          '<button class="placa fila" type="button" aria-expanded="' + (i === 0) + '" aria-controls="tn-' + i + '"><span class="piso">' + esc(m.piso) + '</span><span class="cons">' + esc(m.numero) + '</span>' +
+          '<span><span class="nom grabado">' + esc(m.nombre) + '</span><span class="esp">' + esc(m.especialidad) + '</span></span><span class="luz on" aria-hidden="true"></span></button>' +
+          '<div class="turnos" id="tn-' + i + '"><div><div class="turnos-in"></div></div></div></li>';
+      }).join('');
+      var pie = document.querySelector('.tablero-pie'); if (pie) pie.lastChild.textContent = ' Médicos de muestra con turnos en línea. Se ven solo las horas libres, nunca quién ocupa las demás.';
+      activar();
+    }, function () { placas.querySelectorAll('li').forEach(function (li) { li.setAttribute('data-local', ''); }); activar(); });
+  } else activar();
 })();
 </script>
 <!-- Aviso de periodo de prueba de DGP. Para quitarlo al activar el sitio: borra esta línea y assets/dgp-trial.js -->

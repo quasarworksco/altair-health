@@ -1,0 +1,651 @@
+/* Altair Health · aplicación real (Etapa 1).
+   Cuentas en Supabase Auth (proyecto dgp-linkshop) con app: 'altair'. Datos en tablas altair_* con RLS.
+   El servidor revisa en cada petición la sesión, el segundo paso, el consultorio y el permiso. */
+(function () {
+  'use strict';
+  var URL = 'https://oubyfnzvtbfhduiynqia.supabase.co';
+  var CLAVE = 'sb_publishable_uEdzJpKC1p55rT4MkWlPwQ_d5R8J5E1';
+  var SITIO = location.origin + location.pathname;
+  var sb = window.supabase.createClient(URL, CLAVE, { auth: { storageKey: 'altair-health-sesion', persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+  window.AltairSB = sb;
+  var app = document.getElementById('app');
+
+  /* ---------- Utilidades ---------- */
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function q(sel, r) { return (r || document).querySelector(sel); }
+  function avisar(t) { window.Altair.avisar(t); }
+  function ir(r) { if (location.hash === '#/' + r) render(); else location.hash = '#/' + r; }
+  function datosForm(f) { var o = {}; new FormData(f).forEach(function (v, k) { o[k] = typeof v === 'string' ? v.trim() : v; }); return o; }
+  function fecha(iso) { return iso ? new Date(iso).toLocaleString('es-VE', { timeZone: 'America/Caracas', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : ''; }
+  function soloFecha(iso) { return iso ? new Date(iso + (iso.length === 10 ? 'T12:00:00' : '')).toLocaleDateString('es-VE', { day: 'numeric', month: 'short', year: 'numeric' }) : ''; }
+  function cedulaTxt(t, n) { n = String(n || ''); return t + '-' + n.replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+  function digitos(s) { return String(s || '').replace(/\D/g, ''); }
+  function logo(inv) { return '<img class="logo-img" src="../assets/logo/altair-health' + (inv ? '-inverso' : '') + '.svg" alt="Altair Health" width="155" height="30">'; }
+  function iniciales(n) { return String(n || '').replace(/^(Dra?\.)\s*/i, '').split(/\s+/).slice(0, 2).map(function (x) { return x[0] || ''; }).join('').toUpperCase(); }
+  /* Mensajes del servidor en lenguaje claro */
+  function msg(e) {
+    var m = (e && (e.message || e.msg || e.error_description)) || String(e || 'Error');
+    var T = [[/Invalid login credentials/i, 'Correo o contraseña incorrectos.'], [/already registered|already been registered/i, 'Ya existe una cuenta con ese correo. Entra con tu contraseña.'],
+      [/Password should be at least/i, 'La contraseña debe tener al menos 8 caracteres.'], [/rate limit|too many/i, 'Demasiados intentos. Espera unos minutos y vuelve a probar.'],
+      [/Invalid TOTP|invalid.*code|expired.*code/i, 'El código no es válido. Revisa la hora del teléfono y escribe el código actual.'],
+      [/JWT|session.*not found|refresh_token/i, 'Tu sesión terminó. Entra de nuevo.'], [/Invitación usada/i, 'Esta invitación ya se usó. Pide una nueva al consultorio.'],
+      [/Invitación vencida/i, 'Esta invitación venció. Pide una nueva al consultorio.'], [/Invitación anulada/i, 'Esta invitación fue anulada.'], [/duplicate key.*cedula/i, 'Ya hay un paciente con esa cédula en el consultorio.']];
+    for (var i = 0; i < T.length; i++) if (T[i][0].test(m)) return T[i][1];
+    return m;
+  }
+  function correoPortal(slug, tipo, cedula) { return ('p.' + String(tipo).toUpperCase() + digitos(cedula) + '.' + slug + '@portal.altairhealth.dgp-link.com').toLowerCase(); }
+
+  var P = 'fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"';
+  var ICONOS = {
+    inicio: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-6h4v6"/>',
+    pacientes: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.8.7 3 2.5 3.5 5.2"/>',
+    buscar: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+    agenda: '<rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>',
+    equipo: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.2-6 8-6s7 2 8 6"/>',
+    bitacora: '<path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/>',
+    consultorio: '<path d="M4 21V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v16"/><path d="M2 21h20M9 7h6M12 4v6M9 21v-5h6v5"/>',
+    mas: '<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>',
+    nueva: '<path d="M12 5v14M5 12h14"/>', flecha: '<path d="M5 12h14M13 6l6 6-6 6"/>', atras: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
+    check: '<path d="M20 6 9 17l-5-5"/>', info: '<circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/>',
+    alerta: '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/>',
+    candado: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+    enviar: '<path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7Z"/>', escudo: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/>',
+    salir: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>', lapiz: '<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/>',
+    archivo: '<path d="M21 8v13H3V8M1 3h22v5H1zM10 12h4"/>', enlace: '<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
+    docs: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
+    usuario: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.2-6 8-6s7 2 8 6"/>', reloj: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'
+  };
+  function ico(n) { return '<svg viewBox="0 0 24 24" ' + P + ' aria-hidden="true">' + (ICONOS[n] || '') + '</svg>'; }
+  function nota(tipo, html) { return '<div class="nota ' + (tipo || '') + '">' + ico(tipo === 'pend' || tipo === 'anul' ? 'alerta' : tipo === 'libre' ? 'check' : 'info') + '<div>' + html + '</div></div>'; }
+  function cab(t, sub, acc, volver) {
+    return (volver ? '<a class="volver" href="#/' + volver[0] + '">' + ico('atras') + esc(volver[1]) + '</a>' : '') +
+      '<div class="pag-cab"><div><h1 tabindex="-1">' + t + '</h1>' + (sub ? '<p>' + sub + '</p>' : '') + '</div>' + (acc ? '<div class="acciones">' + acc + '</div>' : '') + '</div>';
+  }
+  function vacio(i, t, x, extra) { return '<div class="vacio-estado">' + ico(i) + '<h3>' + t + '</h3><p>' + x + '</p>' + (extra || '') + '</div>'; }
+  function piloto(t, c) { return '<span class="piloto ' + (c || '') + '">' + esc(t) + '</span>'; }
+  function error(e) { return '<p class="msg-error" role="alert" style="color:var(--anul);font-weight:600;margin:0">' + esc(msg(e)) + '</p>'; }
+  function interruptor(n, t, s, on, des) { return '<label class="interruptor' + (des ? ' deshab' : '') + '"><span><span class="t">' + t + '</span>' + (s ? '<span class="s">' + s + '</span>' : '') + '</span><input type="checkbox" name="' + n + '"' + (on ? ' checked' : '') + (des ? ' disabled' : '') + '><span class="riel" aria-hidden="true"></span></label>'; }
+  function enlaceCopia(url) { return '<div class="enlace-copia"><input readonly value="' + esc(url) + '" aria-label="Enlace de invitación" data-enlace><button class="btn sec chico" type="button" data-a="copiar">Copiar</button></div>'; }
+
+  function dialogo(o) {
+    var dl = document.createElement('dialog'); dl.className = 'modal';
+    dl.innerHTML = '<form method="dialog"><div class="modal-cab"><h2>' + o.titulo + '</h2>' + (o.texto ? '<p>' + o.texto + '</p>' : '') + '</div>' +
+      (o.cuerpo ? '<div class="modal-cuerpo">' + o.cuerpo + '</div>' : '<div style="height:16px"></div>') + '<div class="modal-err" style="padding:0 22px"></div>' +
+      '<div class="modal-pie"><button class="btn sec" value="cancelar" type="submit" formnovalidate>' + (o.cancelar || 'Cancelar') + '</button>' + (o.confirmar === false ? '' : '<button class="btn ' + (o.peligro ? 'peligro' : '') + '" value="ok" type="submit">' + (o.confirmar || 'Confirmar') + '</button>') + '</div></form>';
+    document.body.appendChild(dl);
+    var f = dl.querySelector('form');
+    f.addEventListener('submit', function (ev) {
+      if (!ev.submitter || ev.submitter.value !== 'ok') return;
+      ev.preventDefault();
+      if (!f.checkValidity()) { f.reportValidity(); return; }
+      ev.submitter.disabled = true;
+      Promise.resolve(o.alAceptar ? o.alAceptar(datosForm(f), f) : null).then(function (r) { if (r !== false) dl.close(); }, function (e) {
+        ev.submitter.disabled = false; q('.modal-err', dl).innerHTML = error(e) + '<div style="height:10px"></div>'; });
+    });
+    dl.addEventListener('close', function () { dl.remove(); });
+    dl.showModal();
+    if (o.despues) o.despues(dl);
+  }
+
+  /* ---------- Sesión ---------- */
+  var cuenta = null, aviso = null;
+  function falla(r) { if (r.error) throw r.error; return r.data; }
+  function rpc(n, a) { return sb.rpc(n, a || {}).then(falla); }
+  function cargarCuenta() { return sb.auth.getSession().then(function (s) { if (!s.data.session) { cuenta = null; return null; } return rpc('altair_mi_cuenta').then(function (c) {
+      /* El servidor dice si esta sesión sigue viva: si el médico la cerró, se sale aquí mismo. */
+      if (!c.sesion) return sb.auth.signOut({ scope: 'local' }).catch(function () {}).then(function () { cuenta = null; aviso = 'Tu sesión fue cerrada. Entra de nuevo.'; return null; });
+      cuenta = c; return c; }); }, function () { cuenta = null; return null; }); }
+  function miembro() { return cuenta && (cuenta.miembros || []).filter(function (m) { return m.activo; })[0] || null; }
+  function esMedico() { var m = miembro(); return !!(m && m.rol === 'medico'); }
+  function puede(p) { var m = miembro(); return !!(m && (m.rol === 'medico' || (m.permisos && m.permisos[p]))); }
+  function esPersonal() { return !!miembro() || (cuenta && cuenta.admin); }
+  function nivel() { return sb.auth.mfa.getAuthenticatorAssuranceLevel().then(falla); }
+  sb.auth.onAuthStateChange(function (ev) {
+    if (ev === 'PASSWORD_RECOVERY') { setTimeout(function () { ir('nueva-clave'); }, 0); }
+    if (ev === 'SIGNED_OUT') { cuenta = null; }
+  });
+  function salir(texto) { return sb.auth.signOut({ scope: 'local' }).catch(function () {}).then(function () { cuenta = null; aviso = texto || null; ir('acceso'); }); }
+
+  /* Destino según la cuenta: el servidor decide qué puede abrir; esto solo elige la pantalla. */
+  function destino() {
+    if (!cuenta) return 'acceso';
+    if (cuenta.paciente && !(cuenta.miembros || []).length) return 'portal';
+    if (miembro() || cuenta.admin) return cuenta.aal === 'aal2' ? (miembro() ? 'm' : 'admin') : 'dos-pasos';
+    if ((cuenta.miembros || []).length) return 'sin-acceso';
+    return 'registro?paso=2';
+  }
+
+  /* ---------- Estructuras ---------- */
+  function shell(sec, contenido) {
+    var m = miembro(), c = m ? m.consultorio : null;
+    var links = [];
+    if (m) {
+      links.push(['m', 'inicio', 'Escritorio', 'escritorio']);
+      if (puede('pacientes') || puede('agenda') || puede('clinico')) links.push(['m/pacientes', 'pacientes', 'Pacientes', 'pacientes']);
+      if (esMedico()) links.push(['m/consultorio', 'consultorio', 'Consultorio', 'consultorio'], ['m/equipo', 'equipo', 'Equipo', 'equipo'], ['m/bitacora', 'bitacora', 'Bitácora', 'bitacora']);
+    }
+    if (cuenta && cuenta.admin) links.push(['admin', 'escudo', 'Verificación', 'admin']);
+    links.push(['cuenta', 'usuario', 'Mi cuenta', 'cuenta']);
+    var lat = '<aside class="lateral" aria-label="Menú"><a class="marca" href="#/">' + logo(true) + '</a>' +
+      (c ? '<div class="placa cons-placa"><span class="grabado">' + esc(c.nombre) + '</span><small>' + esc(c.especialidad || '') + '</small></div>' : '') +
+      '<nav>' + links.map(function (l) { return '<a href="#/' + l[0] + '"' + (sec === l[3] ? ' aria-current="page"' : '') + '>' + ico(l[1]) + l[2] + '</a>'; }).join('') + '</nav>' +
+      '<div class="usuario"><b>' + esc((m && m.nombre) || cuenta.correo) + '</b><span>' + (m ? (m.rol === 'medico' ? 'Médico' : 'Asistente') : 'Soporte') + ' · dos pasos activos</span><div style="margin-top:10px"><button class="btn chico fantasma" style="color:var(--tinta-tx2);padding:0" data-a="salir">' + ico('salir') + 'Cerrar sesión</button></div></div></aside>';
+    var inf = links.slice(0, 4); if (links.length > 4) inf = inf.slice(0, 3).concat([['cuenta', 'mas', 'Más', 'mas']]);
+    var nav = '<nav class="nav-inf' + (inf.length === 3 ? ' n3' : '') + '" aria-label="Menú">' + inf.map(function (l) { return '<a href="#/' + (l[3] === 'mas' ? 'mas' : l[0]) + '"' + (sec === l[3] ? ' aria-current="page"' : '') + '>' + ico(l[1]) + l[2] + '</a>'; }).join('') + '</nav>';
+    var top = '<div class="top-movil"><a class="marca" href="#/">' + logo() + '</a><small>' + esc(c ? c.nombre : 'Soporte Altair') + '<br>' + esc(((m && m.nombre) || '').split(' ').slice(0, 2).join(' ')) + '</small></div>';
+    var av = c && c.verificacion !== 'verificado' ? '<div style="margin-bottom:18px">' + (c.verificacion === 'rechazado'
+      ? nota('anul', '<b>Verificación rechazada.</b> ' + esc(c.nota_verificacion || 'Revisa tus datos profesionales y escríbenos.'))
+      : nota('pend', '<b>Verificación profesional pendiente.</b> Mientras soporte revisa tus credenciales puedes configurar todo, pero tu página no se publica.')) + '</div>' : '';
+    return '<div class="shell">' + lat + '<main class="principal" id="contenido"><div class="principal-in">' + top + av + contenido + '</div></main>' + nav + '</div>';
+  }
+  function suelta(contenido, ancho) {
+    return '<main class="publica" id="contenido" style="max-width:' + (ancho || 480) + 'px"><a class="marca" href="#/" style="color:var(--tinta);margin-bottom:24px">' + logo() + '</a>' + contenido +
+      '<p class="texto-2 chico" style="margin-top:32px">© ' + new Date().getFullYear() + ' Altair Health · Diseñado por <a href="https://dgpglobalgroup.com" target="_blank" rel="noopener">DGP Global Group</a></p></main>';
+  }
+  function bloqueo(t, x) { return '<div class="bloqueo-pantalla caja"><div class="vacio-estado">' + ico('candado') + '<h1 tabindex="-1" style="font-size:20px">' + t + '</h1><p>' + x + '</p><a class="btn sec" href="#/">Volver al inicio</a></div></div>'; }
+  function esqueleto(n) { var h = ''; for (var i = 0; i < (n || 3); i++) h += '<div class="esqueleto"></div>'; return h; }
+
+  /* ---------- Rutas ---------- */
+  var RUTAS = [], ACC = {}, FORMS = {};
+  function ruta(p, fn) { RUTAS.push({ re: new RegExp('^' + p.replace(/:[a-z]+/g, '([^/]+)') + '$'), fn: fn }); }
+  function parse() {
+    var h = location.hash.replace(/^#\/?/, ''); if (/^(access_token|error)=/.test(h)) h = '';
+    var i = h.indexOf('?'), path = i >= 0 ? h.slice(0, i) : h, qs = {};
+    if (i >= 0) h.slice(i + 1).split('&').forEach(function (kv) { var a = kv.split('='); if (a[0]) qs[decodeURIComponent(a[0])] = decodeURIComponent(a[1] || ''); });
+    return { path: path.replace(/\/$/, ''), q: qs };
+  }
+  var ultima = '', turno = 0;
+  function pintar(o) {
+    app.innerHTML = o.html;
+    document.title = (o.titulo || 'Altair Health') + ' · Altair Health';
+    var r = parse().path;
+    if (r !== ultima) { window.scrollTo(0, 0); var h1 = q('h1', app); if (h1) h1.focus({ preventScroll: true }); }
+    ultima = r; window.Altair.observar(app); if (o.after) o.after();
+  }
+  function render() {
+    var r = parse(), mio = ++turno, fn = null, args = [];
+    for (var i = 0; i < RUTAS.length; i++) { var m = r.path.match(RUTAS[i].re); if (m) { fn = RUTAS[i].fn; args = m.slice(1).concat([r.q]); break; } }
+    if (!fn) { pintar({ html: suelta(bloqueo('Esta pantalla no existe', 'Revisa el enlace o vuelve al inicio.')) }); return; }
+    if (r.path !== ultima) app.setAttribute('aria-busy', 'true');
+    Promise.resolve().then(function () { return fn.apply(null, args); }).then(function (o) {
+      if (mio !== turno) return; app.removeAttribute('aria-busy'); if (o && o.ir) { ir(o.ir); return; } pintar(o);
+    }, function (e) {
+      if (mio !== turno) return; app.removeAttribute('aria-busy');
+      if (/JWT|sesión terminó|session/i.test(msg(e))) { salir('Tu sesión terminó. Entra de nuevo.'); return; }
+      pintar({ titulo: 'Error', html: suelta(bloqueo('No se pudo cargar', esc(msg(e)))) });
+    });
+  }
+  /* Guardia del personal: cuenta cargada, segundo paso y pertenencia. */
+  function personal(sec, permiso, fn) {
+    return cargarCuenta().then(function () {
+      if (!cuenta) return { ir: 'acceso' };
+      if (cuenta.aal !== 'aal2') return { ir: 'dos-pasos' };
+      var m = miembro();
+      if (permiso === 'admin') { if (!cuenta.admin) return { titulo: 'Sin permiso', html: shell(sec, bloqueo('No tienes permiso para esto', 'Esta sección es solo para soporte de Altair.')) }; }
+      else if (!m) return { ir: destino() };
+      else if (permiso && !(permiso === 'medico' ? esMedico() : [].concat(permiso).some(puede))) return { titulo: 'Sin permiso', html: shell(sec, bloqueo('No tienes permiso para esto', 'Tu perfil no puede abrir esta sección. Pídele acceso al médico del consultorio.')) };
+      return Promise.resolve(fn(m)).then(function (o) { o.html = shell(sec, o.html); return o; });
+    });
+  }
+
+  /* ---------- Inicio ---------- */
+  ruta('', function () { return cargarCuenta().then(function () { return { ir: destino() }; }); });
+
+  /* ---------- Acceso ---------- */
+  ruta('acceso', function (qs) {
+    var tipo = qs.tipo === 'paciente' ? 'paciente' : 'personal';
+    return (tipo === 'paciente' ? window.AltairNube.directorio().catch(function () { return []; }) : Promise.resolve([])).then(function (dir) {
+      var h, a = aviso; aviso = null;
+      if (tipo === 'personal') {
+        h = '<form data-form="acceso-personal" class="rejilla-form" novalidate>' +
+          '<label class="campo"><span>Correo</span><input name="correo" type="email" autocomplete="username" required value="' + esc(qs.correo || '') + '"></label>' +
+          '<label class="campo"><span>Contraseña</span><input name="clave" type="password" autocomplete="current-password" required></label><div data-err></div>' +
+          '<button class="btn" type="submit">Continuar</button><a class="btn fantasma" href="#/recuperar">Olvidé mi contraseña</a></form>';
+      } else {
+        var opciones = dir.map(function (d) { return [d.slug, d.nombre]; });
+        if (qs.c && !opciones.some(function (o) { return o[0] === qs.c; })) opciones.unshift([qs.c, qs.c]);
+        h = '<form data-form="acceso-paciente" class="rejilla-form" novalidate>' +
+          '<label class="campo"><span>Consultorio</span><select name="slug" required>' + (qs.c ? '' : '<option value="">Elige tu consultorio</option>') + opciones.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (o[0] === qs.c ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select></label>' +
+          '<div style="display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px"><label class="campo"><span>Tipo</span><select name="tipo"><option>V</option><option>E</option><option>P</option></select></label>' +
+          '<label class="campo"><span>Cédula</span><input name="cedula" inputmode="numeric" autocomplete="username" required></label></div>' +
+          '<label class="campo"><span>Contraseña</span><input name="clave" type="password" autocomplete="current-password" required></label><div data-err></div>' +
+          '<button class="btn" type="submit">Entrar al portal</button></form>' +
+          '<p class="texto-2 chico" style="margin:14px 0 0">¿Primera vez u olvidaste tu contraseña? Pide al consultorio una invitación: te llega un enlace de un solo uso para crear tu contraseña.</p>';
+      }
+      return { titulo: 'Entrar', html: suelta((a ? nota('pend', esc(a)) + '<div style="height:14px"></div>' : '') +
+        '<div class="pag-cab"><div><h1 tabindex="-1">Entrar</h1></div></div>' +
+        '<div class="pestanas" role="tablist"><a role="tab" href="#/acceso?tipo=personal" aria-selected="' + (tipo === 'personal') + '">Personal del consultorio</a><a role="tab" href="#/acceso?tipo=paciente' + (qs.c ? '&c=' + encodeURIComponent(qs.c) : '') + '" aria-selected="' + (tipo === 'paciente') + '">Paciente</a></div>' +
+        '<div class="caja caja-cuerpo">' + h + '</div>' +
+        (tipo === 'personal' ? '<p class="texto-2 chico" style="margin-top:16px">¿Eres médico y no tienes cuenta? <a href="#/registro">Registra tu consultorio</a>.</p>' : '')) };
+    });
+  });
+  FORMS['acceso-personal'] = function (f, d) {
+    return sb.auth.signInWithPassword({ email: d.correo, password: d.clave }).then(falla).then(cargarCuenta).then(function () {
+      if (!cuenta.altair) { return sb.auth.signOut({ scope: 'local' }).then(function () { throw new Error('Esta cuenta no es de Altair Health.'); }); }
+      ir(destino());
+    });
+  };
+  FORMS['acceso-paciente'] = function (f, d) {
+    if (!d.slug) throw new Error('Elige tu consultorio.');
+    return sb.auth.signInWithPassword({ email: correoPortal(d.slug, d.tipo, d.cedula), password: d.clave }).then(falla).then(cargarCuenta).then(function () { ir('portal'); });
+  };
+
+  /* ---------- Segundo paso (TOTP) obligatorio para el personal ---------- */
+  ruta('dos-pasos', function () {
+    return cargarCuenta().then(function () {
+      if (!cuenta) return { ir: 'acceso' };
+      if (cuenta.aal === 'aal2') return { ir: destino() };
+      return sb.auth.mfa.listFactors().then(falla).then(function (fs) {
+        var hecho = (fs.totp || []).filter(function (x) { return x.status === 'verified'; })[0];
+        if (hecho) return { titulo: 'Segundo paso', html: suelta('<div class="pag-cab"><div><h1 tabindex="-1">Segundo paso</h1><p>Escribe el código de 6 dígitos de tu aplicación de verificación.</p></div></div>' +
+          '<form class="caja caja-cuerpo rejilla-form" data-form="mfa-verificar" data-factor="' + hecho.id + '" novalidate><label class="campo"><span>Código</span><input name="codigo" class="codigo" inputmode="numeric" maxlength="6" autocomplete="one-time-code" required pattern="\\d{6}"></label><div data-err></div>' +
+          '<button class="btn" type="submit">Entrar</button><button class="btn fantasma" type="button" data-a="salir">Usar otra cuenta</button></form>') };
+        /* Limpia intentos de inscripción sin terminar y empieza uno nuevo */
+        var viejos = (fs.all || []).filter(function (x) { return x.status !== 'verified'; });
+        return Promise.all(viejos.map(function (x) { return sb.auth.mfa.unenroll({ factorId: x.id }); })).then(function () {
+          return sb.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'Altair ' + Date.now().toString(36) }).then(falla);
+        }).then(function (en) {
+          return { titulo: 'Activa el segundo paso', html: suelta('<div class="pag-cab"><div><h1 tabindex="-1">Activa el segundo paso</h1><p>Es obligatorio para médicos y asistentes. Protege las fichas aunque alguien conozca tu contraseña.</p></div></div>' +
+            '<form class="caja caja-cuerpo rejilla-form" data-form="mfa-verificar" data-factor="' + en.id + '" novalidate>' +
+            '<ol class="texto-2" style="margin:0;padding-left:20px;display:grid;gap:6px"><li>Abre Google Authenticator, Microsoft Authenticator o similar.</li><li>Escanea el código o escribe la clave.</li><li>Escribe el código de 6 dígitos que aparece.</li></ol>' +
+            '<div class="qr-2p"><img src="' + esc(en.totp.qr_code) + '" alt="Código QR para la aplicación de verificación" width="180" height="180"></div>' +
+            '<div><span class="texto-2 chico">Clave para escribir a mano</span><div class="secreto" data-secreto>' + esc(en.totp.secret) + '</div></div>' +
+            '<label class="campo"><span>Código de 6 dígitos</span><input name="codigo" class="codigo" inputmode="numeric" maxlength="6" autocomplete="one-time-code" required pattern="\\d{6}"></label><div data-err></div>' +
+            '<button class="btn" type="submit">Activar y entrar</button><button class="btn fantasma" type="button" data-a="salir">Salir</button></form>', 520) };
+        });
+      });
+    });
+  });
+  FORMS['mfa-verificar'] = function (f, d) {
+    return sb.auth.mfa.challengeAndVerify({ factorId: f.dataset.factor, code: d.codigo }).then(falla).then(cargarCuenta).then(function () { avisar('Segundo paso verificado'); ir(destino()); });
+  };
+
+  /* ---------- Recuperación de contraseña ---------- */
+  ruta('recuperar', function () {
+    return { titulo: 'Recuperar contraseña', html: suelta('<div class="pag-cab"><div><h1 tabindex="-1">Recuperar contraseña</h1><p>Te enviamos un enlace a tu correo. El segundo paso se sigue pidiendo después.</p></div></div>' +
+      '<form class="caja caja-cuerpo rejilla-form" data-form="recuperar" novalidate><label class="campo"><span>Correo</span><input name="correo" type="email" required autocomplete="username"></label><div data-err></div><button class="btn" type="submit">Enviar enlace</button><a class="btn fantasma" href="#/acceso">Volver</a></form>' +
+      '<p class="texto-2 chico" style="margin-top:14px">Los pacientes recuperan el acceso con una nueva invitación del consultorio.</p>') };
+  });
+  FORMS['recuperar'] = function (f, d) {
+    return sb.auth.resetPasswordForEmail(d.correo, { redirectTo: SITIO }).then(falla).then(function () {
+      f.innerHTML = nota('libre', 'Si el correo tiene cuenta, te llegará un enlace en unos minutos. Revisa también la carpeta de spam.');
+    });
+  };
+  ruta('nueva-clave', function () {
+    return sb.auth.getSession().then(function (s) {
+      if (!s.data.session) return { ir: 'recuperar' };
+      return { titulo: 'Nueva contraseña', html: suelta('<div class="pag-cab"><div><h1 tabindex="-1">Nueva contraseña</h1></div></div><form class="caja caja-cuerpo rejilla-form" data-form="nueva-clave" novalidate>' +
+        '<label class="campo"><span>Nueva contraseña</span><input name="clave" type="password" minlength="8" required autocomplete="new-password"></label><div data-err></div><button class="btn" type="submit">Guardar</button></form>') };
+    });
+  });
+  FORMS['nueva-clave'] = function (f, d) {
+    return sb.auth.updateUser({ password: d.clave }).then(falla).then(function () { avisar('Contraseña actualizada'); return salir('Contraseña cambiada. Entra con la nueva.'); });
+  };
+
+  /* ---------- Registro de médico ---------- */
+  ruta('registro', function (qs) {
+    var paso2 = qs.paso === '2';
+    return cargarCuenta().then(function () {
+      if (cuenta && miembro()) return { ir: destino() };
+      if (paso2 && !cuenta) return { ir: 'registro' };
+      var pasos = '<ol class="pasos" aria-label="Paso ' + (paso2 ? 2 : 1) + ' de 3"><li class="' + (paso2 ? 'hecho' : 'actual') + '"></li><li class="' + (paso2 ? 'actual' : '') + '"></li><li></li></ol>';
+      var h = !paso2
+        ? '<form class="caja caja-cuerpo rejilla-form" data-form="registro-cuenta" novalidate>' +
+          '<label class="campo"><span>Nombre y apellido</span><input name="nombre" required autocomplete="name" placeholder="Dra. Ana García"></label>' +
+          '<label class="campo"><span>Correo</span><input name="correo" type="email" required autocomplete="email"></label>' +
+          '<label class="campo"><span>Contraseña</span><input name="clave" type="password" minlength="8" required autocomplete="new-password"><small class="texto-2">Mínimo 8 caracteres.</small></label><div data-err></div>' +
+          '<button class="btn" type="submit">Crear cuenta</button></form><p class="texto-2 chico" style="margin-top:14px">¿Ya tienes cuenta? <a href="#/acceso">Entra</a>.</p>'
+        : '<form class="caja caja-cuerpo rejilla-form" data-form="registro-consultorio" novalidate>' +
+          '<label class="campo"><span>Nombre profesional</span><input name="profesional" required value="' + esc(sessionStorage.getItem('altair-nombre') || '') + '" placeholder="Dra. Ana García"></label>' +
+          '<label class="campo"><span>Especialidad</span><input name="especialidad" required value="Medicina general"></label>' +
+          '<label class="campo"><span>Credenciales (M.P.P.S., C.M.)</span><input name="credenciales" placeholder="M.P.P.S. 00000 · C.M. 0000"><small class="texto-2">Soporte las verifica a mano antes de publicar tu página.</small></label>' +
+          '<label class="campo"><span>Nombre del consultorio (opcional)</span><input name="nombre"></label>' +
+          '<label class="campo"><span>Teléfono del consultorio (opcional)</span><input name="telefono" inputmode="tel"></label><div data-err></div>' +
+          '<button class="btn" type="submit">Crear consultorio</button></form>' +
+          '<p class="texto-2 chico" style="margin-top:14px">Plan piloto: USD 30 al mes por médico + USD 70 de instalación. No se cobra nada desde aquí.</p>';
+      return { titulo: 'Registro de médico', html: suelta('<div class="pag-cab"><div><h1 tabindex="-1">Registra tu consultorio</h1></div></div>' + pasos + h, 560) };
+    });
+  });
+  FORMS['registro-cuenta'] = function (f, d) {
+    return sb.auth.signUp({ email: d.correo, password: d.clave, options: { data: { app: 'altair', full_name: d.nombre } } }).then(falla).then(function (r) {
+      if (!r.session) throw new Error('Revisa tu correo para confirmar la cuenta y luego entra.');
+      sessionStorage.setItem('altair-nombre', d.nombre); ir('registro?paso=2');
+    });
+  };
+  FORMS['registro-consultorio'] = function (f, d) {
+    return rpc('altair_crear_consultorio', { p_profesional: d.profesional, p_especialidad: d.especialidad, p_credenciales: d.credenciales || null, p_nombre: d.nombre || null, p_telefono: d.telefono || null, p_correo: null, p_direccion: null })
+      .then(function () { avisar('Consultorio creado'); ir('dos-pasos'); });
+  };
+
+  /* ---------- Invitación de asistente ---------- */
+  function pantallaInv(token, tipo) {
+    return rpc('altair_ver_invitacion', { p_token: token }).then(function (inv) {
+      if (inv.estado !== 'ok' || inv.tipo !== tipo) {
+        var t = { usada: 'Esta invitación ya se usó', vencida: 'Esta invitación venció', anulada: 'Esta invitación fue anulada' }[inv.estado] || 'Invitación no válida';
+        return { titulo: t, html: suelta(bloqueo(t, 'Las invitaciones sirven una sola vez y vencen a las 48 horas. Pide una nueva al consultorio.')) };
+      }
+      return inv;
+    });
+  }
+  ruta('invitacion/:token', function (token) {
+    return pantallaInv(token, 'asistente').then(function (inv) {
+      if (inv.html) return inv;
+      return { titulo: 'Invitación', html: suelta('<div class="pag-cab"><div><h1 tabindex="-1">Únete a ' + esc(inv.consultorio) + '</h1><p>Invitación para <b>' + esc(inv.correo) + '</b>. Vence el ' + esc(fecha(inv.vence)) + '.</p></div></div>' +
+        '<form class="caja caja-cuerpo rejilla-form" data-form="aceptar-asistente" data-token="' + esc(token) + '" data-correo="' + esc(inv.correo) + '" novalidate>' +
+        '<label class="campo"><span>Tu nombre</span><input name="nombre" required autocomplete="name" value="' + esc(inv.nombre || '') + '"></label>' +
+        '<label class="campo"><span>Crea tu contraseña</span><input name="clave" type="password" minlength="8" required autocomplete="new-password"><small class="texto-2">Si ya tienes cuenta de Altair con este correo, escribe tu contraseña.</small></label><div data-err></div>' +
+        '<button class="btn" type="submit">Aceptar invitación</button></form>' +
+        '<p class="texto-2 chico" style="margin-top:14px">Después activarás el segundo paso con una aplicación de verificación.</p>') };
+    });
+  });
+  FORMS['aceptar-asistente'] = function (f, d) {
+    var correo = f.dataset.correo;
+    return sb.auth.signUp({ email: correo, password: d.clave, options: { data: { app: 'altair', full_name: d.nombre } } }).then(function (r) {
+      if (r.error && /already/i.test(r.error.message)) return sb.auth.signInWithPassword({ email: correo, password: d.clave }).then(falla);
+      return falla(r);
+    }).then(function () { return rpc('altair_aceptar_invitacion', { p_token: f.dataset.token }); }).then(function () { avisar('Invitación aceptada'); ir('dos-pasos'); });
+  };
+
+  /* ---------- Activación del portal del paciente ---------- */
+  ruta('activar/:token', function (token) {
+    return pantallaInv(token, 'paciente').then(function (inv) {
+      if (inv.html) return inv;
+      return { titulo: 'Activa tu portal', html: suelta('<div class="pag-cab"><div><h1 tabindex="-1">Hola, ' + esc(inv.nombre) + '</h1><p>Activa tu portal en <b>' + esc(inv.consultorio) + '</b>. La invitación sirve una vez y vence el ' + esc(fecha(inv.vence)) + '.</p></div></div>' +
+        '<form class="caja caja-cuerpo rejilla-form" data-form="activar-portal" data-token="' + esc(token) + '" data-slug="' + esc(inv.slug) + '" novalidate>' +
+        '<div style="display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px"><label class="campo"><span>Tipo</span><select name="tipo">' + ['V', 'E', 'P'].map(function (t) { return '<option' + (t === inv.tipo_doc ? ' selected' : '') + '>' + t + '</option>'; }).join('') + '</select></label>' +
+        '<label class="campo"><span>Tu cédula</span><input name="cedula" inputmode="numeric" required autocomplete="username"></label></div>' +
+        '<label class="campo"><span>Crea tu contraseña</span><input name="clave" type="password" minlength="8" required autocomplete="new-password"></label><div data-err></div>' +
+        '<button class="btn" type="submit">Activar mi portal</button></form>' +
+        '<p class="texto-2 chico" style="margin-top:14px">Luego entras con tu cédula y esta contraseña. En el portal solo ves lo que tu médico publica para ti.</p>') };
+    });
+  });
+  FORMS['activar-portal'] = function (f, d) {
+    var correo = correoPortal(f.dataset.slug, d.tipo, d.cedula);
+    return rpc('altair_comprobar_activacion', { p_token: f.dataset.token, p_tipo: d.tipo, p_cedula: d.cedula }).then(function (vale) {
+      if (!vale) throw new Error('La cédula no coincide con la invitación.');
+      return sb.auth.signUp({ email: correo, password: d.clave, options: { data: { app: 'altair' } } }).then(function (r) {
+      if (r.error && /already/i.test(r.error.message)) return sb.auth.signInWithPassword({ email: correo, password: d.clave }).then(falla);
+      return falla(r);
+    }); }).then(function () { return rpc('altair_activar_portal', { p_token: f.dataset.token, p_tipo: d.tipo, p_cedula: d.cedula }); })
+      .then(function () { avisar('Portal activado'); ir('portal'); }, function (e) { return sb.auth.signOut({ scope: 'local' }).then(function () { throw e; }); });
+  };
+
+  /* ---------- Portal del paciente ---------- */
+  ruta('portal', function () {
+    return cargarCuenta().then(function () {
+      if (!cuenta) return { ir: 'acceso?tipo=paciente' };
+      return rpc('altair_mi_portal').then(function (p) {
+        if (!p) return { titulo: 'Portal', html: suelta(bloqueo('Tu portal no está activo', 'El consultorio puede haber retirado el acceso. Pídele una nueva invitación.') + '<div style="text-align:center;margin-top:14px"><button class="btn fantasma" data-a="salir">Cerrar sesión</button></div>') };
+        var x = p.paciente, c = p.consultorio;
+        return { titulo: 'Mi portal', html: '<main class="publica" id="contenido" style="max-width:760px">' +
+          '<div class="pub-top"><a class="marca" href="#/portal">' + logo() + '</a><div class="acc"><button class="chip" data-a="salir">' + ico('salir') + 'Salir</button></div></div>' +
+          '<div class="placa ficha-placa"><div class="monograma">' + esc(iniciales(c.profesional)) + '</div><div><span class="grabado">' + esc(c.nombre) + '</span><div class="datos"><span>Hola, ' + esc(x.nombre) + '</span><span>C.I. <b>' + esc(cedulaTxt(x.tipo_doc, x.cedula)) + '</b></span></div></div></div>' +
+          '<div class="pila" style="margin-top:20px"><div class="caja"><div class="caja-cab"><h2>Mis documentos</h2></div>' + (p.documentos.length ? '<ul class="lista">' + p.documentos.map(function (d) { return '<li class="item"><span class="t">' + esc(d.titulo) + '</span><span class="s">Publicado ' + esc(fecha(d.publicado)) + '</span></li>'; }).join('') + '</ul>' : vacio('docs', 'Aún no hay documentos', 'Cuando tu médico publique un informe o resultado, aparecerá aquí.')) + '</div>' +
+          '<div class="caja"><div class="caja-cab"><h2>Mis citas</h2></div>' + (p.citas.length ? '<ul class="lista">' + p.citas.map(function (ci) { return '<li class="item"><span class="t">' + esc(ci.servicio || 'Cita') + '</span><span class="s">' + esc(fecha(ci.inicio)) + '</span><span class="d">' + piloto(ci.estado, ci.estado === 'confirmada' ? 'libre' : '') + '</span></li>'; }).join('') + '</ul>' : vacio('agenda', 'Sin citas enlazadas', 'Puedes reservar desde la página de tu médico.', c.slug ? '<a class="btn sec" href="../demo/#/p/' + esc(c.slug) + '">Ver la página</a>' : '')) + '</div></div>' +
+          '<div style="margin-top:20px"><button class="btn sec" data-a="salir" data-salir-portal>' + ico('salir') + 'Cerrar sesión</button></div>' +
+          '<p class="texto-2 chico" style="margin-top:32px">© ' + new Date().getFullYear() + ' Altair Health · Diseñado por <a href="https://dgpglobalgroup.com" target="_blank" rel="noopener">DGP Global Group</a></p></main>' };
+      });
+    });
+  });
+
+  /* ---------- Escritorio ---------- */
+  ruta('m', function () {
+    return personal('escritorio', null, function (m) {
+      var c = m.consultorio, cid = m.consultorio_id;
+      var pac = (puede('pacientes') || puede('agenda') || puede('clinico')) ? sb.from('altair_pacientes').select('id', { count: 'exact', head: true }).eq('consultorio_id', cid).eq('archivado', false) : Promise.resolve({ count: null });
+      var hoy = new Date(); hoy.setHours(0, 0, 0, 0); var man = new Date(hoy.getTime() + 864e5);
+      var citas = puede('agenda') ? sb.from('altair_citas').select('id,inicio,estado,nombre,servicio_id').eq('consultorio_id', cid).gte('inicio', hoy.toISOString()).lt('inicio', man.toISOString()).order('inicio') : Promise.resolve({ data: null });
+      return Promise.all([pac, citas]).then(function (r) {
+        var npac = r[0].count, cs = r[1].data;
+        var accesos = [];
+        if (puede('pacientes')) accesos.push(['m/pacientes/nuevo', 'nueva', 'Nuevo paciente', 'Ficha con identificación y contacto']);
+        if (puede('pacientes') || puede('agenda') || puede('clinico')) accesos.push(['m/pacientes', 'buscar', 'Buscar paciente', 'Por cédula o nombre']);
+        if (esMedico()) accesos.push(['m/equipo', 'equipo', 'Equipo', 'Invita a tu asistente y elige sus permisos']);
+        return { titulo: 'Escritorio', html: cab('Hola, ' + esc((m.nombre || '').split(' ').slice(0, 2).join(' ')), esc(c.nombre)) +
+          '<div class="prioridad">' + accesos.map(function (a) { return '<a class="accion-grande" href="#/' + a[0] + '">' + ico(a[1]) + '<span><b>' + a[2] + '</b><small>' + a[3] + '</small></span></a>'; }).join('') + '</div>' +
+          '<div class="cols">' +
+          (npac != null ? '<div class="caja caja-cuerpo"><span class="texto-2 chico">Pacientes activos</span><div style="font-size:34px;font-weight:800" class="num" data-contar="' + (npac || 0) + '">' + (npac || 0) + '</div></div>' : '') +
+          (cs ? '<div class="caja"><div class="caja-cab"><h2>Citas de hoy</h2></div>' + (cs.length ? '<ul class="lista">' + cs.map(function (x) { return '<li class="item"><span class="t">' + esc(x.nombre) + '</span><span class="s">' + esc(fecha(x.inicio)) + '</span><span class="d">' + piloto(x.estado, x.estado === 'confirmada' ? 'libre' : '') + '</span></li>'; }).join('') + '</ul>' : vacio('agenda', 'Sin citas hoy', 'Las reservas de tu página pública aparecen aquí.')) + '</div>' : '') +
+          '</div>' + '<div style="margin-top:18px">' + nota('', 'Consultas, documentos y la agenda completa siguen en el <a href="../demo/">prototipo</a> mientras se construyen las Etapas 2 a 5.') + '</div>',
+          after: function () { if (window.Altair.observarContadores) window.Altair.observarContadores(app); } };
+      });
+    });
+  });
+  ruta('mas', function () {
+    return personal('mas', null, function () {
+      var l = [['m/consultorio', 'consultorio', 'Consultorio', esMedico()], ['m/equipo', 'equipo', 'Equipo', esMedico()], ['m/bitacora', 'bitacora', 'Bitácora', esMedico()], ['admin', 'escudo', 'Verificación', cuenta.admin], ['cuenta', 'usuario', 'Mi cuenta', true]].filter(function (x) { return x[3]; });
+      return { titulo: 'Más', html: cab('Más') + '<ul class="lista caja">' + l.map(function (x) { return '<li><a class="item" href="#/' + x[0] + '"><span class="t">' + x[2] + '</span><span class="d">' + ico('flecha') + '</span></a></li>'; }).join('') + '</ul>' };
+    });
+  });
+
+  /* ---------- Pacientes ---------- */
+  var COLS = 'id,consultorio_id,tipo_doc,cedula,nombre,apellido,nacimiento,sexo,telefono,correo,archivado,portal,creado';
+  var PORTAL = { 'sin acceso': ['Sin portal', ''], invitado: ['Invitado', 'pend'], activo: ['Portal activo', 'libre'], revocado: ['Acceso revocado', 'anul'] };
+  ruta('m/pacientes', function (qs) {
+    return personal('pacientes', ['pacientes', 'agenda', 'clinico'], function (m) {
+      var arch = qs.f === 'archivados', t = (qs.q || '').trim();
+      var consulta = sb.from('altair_pacientes').select(COLS).eq('consultorio_id', m.consultorio_id).eq('archivado', arch).order('apellido').limit(100);
+      if (t) { var dg = digitos(t); consulta = dg.length >= 3 ? consulta.like('cedula', '%' + dg + '%') : consulta.or('nombre.ilike.%' + t.replace(/[,()%]/g, '') + '%,apellido.ilike.%' + t.replace(/[,()%]/g, '') + '%'); }
+      return consulta.then(falla).then(function (lista) {
+        return { titulo: 'Pacientes', html: cab('Pacientes', null, puede('pacientes') ? '<a class="btn" href="#/m/pacientes/nuevo">' + ico('nueva') + 'Nuevo paciente</a>' : '') +
+          '<form data-form="buscar" class="buscar-grande" role="search">' + ico('buscar') + '<label class="visually-hidden" for="bq">Buscar por cédula o nombre</label><input id="bq" name="q" value="' + esc(t) + '" placeholder="Cédula o nombre" autocomplete="off"><input type="hidden" name="f" value="' + (arch ? 'archivados' : '') + '"></form>' +
+          '<div class="chips" style="margin:14px 0"><a class="chip' + (!arch ? ' activo' : '') + '" href="#/m/pacientes">Activos</a><a class="chip' + (arch ? ' activo' : '') + '" href="#/m/pacientes?f=archivados">Archivados</a></div>' +
+          '<div class="caja">' + (lista.length ? '<ul class="lista">' + lista.map(function (p) { var e = PORTAL[p.portal] || [p.portal, '']; return '<li><a class="item" href="#/m/paciente/' + p.id + '"><span class="t">' + esc(p.apellido + ', ' + p.nombre) + '</span><span class="s num">C.I. ' + esc(cedulaTxt(p.tipo_doc, p.cedula)) + '</span><span class="d">' + piloto(e[0], e[1]) + ico('flecha') + '</span></a></li>'; }).join('') + '</ul>'
+            : vacio('pacientes', t ? 'Sin resultados' : (arch ? 'Sin fichas archivadas' : 'Aún no hay pacientes'), t ? 'Prueba con otra cédula o nombre.' : 'Registra la primera ficha del consultorio.', !t && !arch && puede('pacientes') ? '<a class="btn" href="#/m/pacientes/nuevo">Nuevo paciente</a>' : '')) + '</div>' };
+      });
+    });
+  });
+  FORMS['buscar'] = function (f, d) { ir('m/pacientes?q=' + encodeURIComponent(d.q) + (d.f ? '&f=' + d.f : '')); };
+  function formPaciente(p, cl, boton) {
+    p = p || {}; cl = cl || {};
+    return '<form class="caja caja-cuerpo rejilla-form" data-form="paciente" data-id="' + (p.id || '') + '" novalidate>' +
+      '<div style="display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px"><label class="campo"><span>Tipo</span><select name="tipo_doc">' + ['V', 'E', 'P'].map(function (t) { return '<option' + (t === p.tipo_doc ? ' selected' : '') + '>' + t + '</option>'; }).join('') + '</select></label>' +
+      '<label class="campo"><span>Cédula o pasaporte</span><input name="cedula" required inputmode="numeric" value="' + esc(p.cedula || '') + '"></label></div>' +
+      '<div class="rejilla-form dos"><label class="campo"><span>Nombre</span><input name="nombre" required value="' + esc(p.nombre || '') + '"></label><label class="campo"><span>Apellido</span><input name="apellido" required value="' + esc(p.apellido || '') + '"></label></div>' +
+      '<div class="rejilla-form dos"><label class="campo"><span>Nacimiento</span><input name="nacimiento" type="date" value="' + esc(p.nacimiento || '') + '"></label><label class="campo"><span>Sexo</span><select name="sexo"><option value="">Sin indicar</option>' + ['F', 'M'].map(function (s) { return '<option' + (s === p.sexo ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select></label></div>' +
+      '<div class="rejilla-form dos"><label class="campo"><span>Teléfono</span><input name="telefono" inputmode="tel" value="' + esc(p.telefono || '') + '"></label><label class="campo"><span>Correo</span><input name="correo" type="email" value="' + esc(p.correo || '') + '"></label></div>' +
+      (puede('clinico') ? '<label class="campo"><span>Antecedentes</span><textarea name="antecedentes">' + esc(cl.antecedentes || '') + '</textarea></label><label class="campo"><span>Alergias</span><input name="alergias" value="' + esc(cl.alergias || '') + '"></label><label class="campo"><span>Medicamentos habituales</span><input name="medicamentos" value="' + esc(cl.medicamentos || '') + '"></label>'
+        : nota('', 'Antecedentes, alergias y medicamentos los registra quien tiene permiso clínico.')) +
+      '<div data-err></div><button class="btn" type="submit">' + boton + '</button></form>';
+  }
+  ruta('m/pacientes/nuevo', function () {
+    return personal('pacientes', 'pacientes', function () { return { titulo: 'Nuevo paciente', html: cab('Nuevo paciente', 'La cédula identifica al paciente; el sistema usa además un identificador interno.', null, ['m/pacientes', 'Pacientes']) + formPaciente(null, null, 'Registrar paciente') }; });
+  });
+  FORMS['paciente'] = function (f, d) {
+    var m = miembro(), fila = { tipo_doc: d.tipo_doc, cedula: d.cedula, nombre: d.nombre, apellido: d.apellido, nacimiento: d.nacimiento || null, sexo: d.sexo || null, telefono: d.telefono || null, correo: d.correo || null };
+    if (!digitos(d.cedula)) throw new Error('Escribe la cédula con números.');
+    if (puede('clinico')) { fila.antecedentes = d.antecedentes || null; fila.alergias = d.alergias || null; fila.medicamentos = d.medicamentos || null; }
+    var op = f.dataset.id ? sb.from('altair_pacientes').update(fila).eq('id', f.dataset.id).select('id').single() : sb.from('altair_pacientes').insert(Object.assign({ consultorio_id: m.consultorio_id }, fila)).select('id').single();
+    return op.then(falla).then(function (r) { avisar(f.dataset.id ? 'Ficha corregida' : 'Paciente registrado'); ir('m/paciente/' + r.id); });
+  };
+  function cargarPaciente(id) {
+    return sb.from('altair_pacientes').select(COLS).eq('id', id).maybeSingle().then(falla).then(function (p) {
+      if (!p) return null; return (puede('clinico') ? rpc('altair_ficha_clinica', { p_id: id }) : Promise.resolve(null)).then(function (cl) { p.clinico = cl; return p; });
+    });
+  }
+  var noEsta = { titulo: 'No encontrado', html: bloqueo('No encontramos este registro en tu consultorio', 'El enlace puede ser de otro consultorio o el registro ya no existe. Cada consultorio solo abre sus propios pacientes.') };
+  ruta('m/paciente/:id', function (id) {
+    return personal('pacientes', ['pacientes', 'agenda', 'clinico'], function () {
+      return cargarPaciente(id).then(function (p) {
+        if (!p) return noEsta;
+        var e = PORTAL[p.portal] || [p.portal, ''], cl = p.clinico;
+        var acc = (puede('pacientes') ? '<a class="btn sec" href="#/m/paciente/' + p.id + '/editar">' + ico('lapiz') + 'Corregir datos</a>' : '');
+        var portal = '<div class="caja"><div class="caja-cab"><div><h2>Portal del paciente</h2><span class="texto-2 chico">Entra con su cédula y una contraseña propia.</span></div>' + piloto(e[0], e[1]) + '</div><div class="caja-cuerpo" style="display:flex;gap:8px;flex-wrap:wrap">' +
+          (esMedico() ? (p.archivado ? '<span class="texto-2 chico">Restaura la ficha para gestionar el portal.</span>' :
+            '<button class="btn sec chico" data-a="invitar-paciente" data-id="' + p.id + '" data-activo="' + (p.portal === 'activo' ? 1 : '') + '">' + ico('enviar') + (p.portal === 'activo' ? 'Reiniciar acceso' : p.portal === 'invitado' ? 'Nueva invitación' : 'Invitar al portal') + '</button>' +
+            (p.portal === 'activo' || p.portal === 'invitado' ? '<button class="btn peligro chico" data-a="revocar-portal" data-id="' + p.id + '">Revocar acceso</button>' : ''))
+            : '<span class="texto-2 chico">Solo el médico invita al portal o revoca el acceso.</span>') + '</div></div>';
+        return { titulo: p.nombre + ' ' + p.apellido, html: cab(esc(p.nombre + ' ' + p.apellido), '<span class="num">C.I. ' + esc(cedulaTxt(p.tipo_doc, p.cedula)) + '</span>' + (p.archivado ? ' · ' + piloto('Archivada', 'anul') : ''), acc, ['m/pacientes', 'Pacientes']) +
+          '<div class="pila"><div class="caja"><div class="caja-cab"><h2>Identificación y contacto</h2></div><dl class="caja-cuerpo" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:0">' +
+          [['Nacimiento', soloFecha(p.nacimiento)], ['Sexo', p.sexo], ['Teléfono', p.telefono], ['Correo', p.correo], ['Registrada', soloFecha(p.creado)]].map(function (x) { return '<div><dt class="texto-2 chico">' + x[0] + '</dt><dd style="margin:2px 0 0;font-weight:600">' + esc(x[1] || '—') + '</dd></div>'; }).join('') + '</dl></div>' +
+          (cl ? '<div class="caja"><div class="caja-cab"><h2>Antecedentes</h2><span class="vis">' + ico('candado') + 'Solo personal con permiso clínico</span></div><dl class="caja-cuerpo" style="display:grid;gap:12px;margin:0">' + [['Antecedentes', cl.antecedentes], ['Alergias', cl.alergias], ['Medicamentos habituales', cl.medicamentos]].map(function (x) { return '<div><dt class="texto-2 chico">' + x[0] + '</dt><dd style="margin:2px 0 0">' + esc(x[1] || 'Sin registrar') + '</dd></div>'; }).join('') + '</dl></div>'
+            : nota('', 'Los antecedentes son información clínica. Tu perfil no tiene permiso clínico.')) +
+          portal +
+          (puede('pacientes') ? '<div>' + (p.archivado ? '<button class="btn sec" data-a="archivar" data-id="' + p.id + '" data-v="">Restaurar ficha</button>' : '<button class="btn fantasma" data-a="archivar" data-id="' + p.id + '" data-v="1">' + ico('archivo') + 'Archivar ficha</button>') + '</div>' : '') + '</div>' };
+      });
+    });
+  });
+  ruta('m/paciente/:id/editar', function (id) {
+    return personal('pacientes', 'pacientes', function () {
+      return cargarPaciente(id).then(function (p) { if (!p) return noEsta; return { titulo: 'Corregir ficha', html: cab('Corregir datos', 'Los cambios quedan en la bitácora.', null, ['m/paciente/' + id, p.nombre + ' ' + p.apellido]) + formPaciente(p, p.clinico, 'Guardar cambios') }; });
+    });
+  });
+  ACC['archivar'] = function (el) {
+    var v = !!el.dataset.v;
+    dialogo({ titulo: v ? 'Archivar ficha' : 'Restaurar ficha', texto: v ? 'La ficha deja de aparecer en la lista de activos. No se borra nada y se puede restaurar.' : 'La ficha vuelve a la lista de activos.', confirmar: v ? 'Archivar' : 'Restaurar',
+      alAceptar: function () { return sb.from('altair_pacientes').update({ archivado: v }).eq('id', el.dataset.id).select('id').single().then(falla).then(function () { avisar(v ? 'Ficha archivada' : 'Ficha restaurada'); render(); }); } });
+  };
+  function mostrarInvitacion(titulo, url, texto) {
+    dialogo({ titulo: titulo, texto: texto, cuerpo: enlaceCopia(url) + nota('', 'Envía el enlace por WhatsApp o correo. Sirve una sola vez y vence en 48 horas.'), confirmar: false, cancelar: 'Listo' });
+  }
+  ACC['invitar-paciente'] = function (el) {
+    var activo = !!el.dataset.activo;
+    dialogo({ titulo: activo ? 'Reiniciar acceso al portal' : 'Invitar al portal', texto: activo ? 'Úsalo si el paciente olvidó su contraseña. Confirma su identidad antes: su acceso actual se cierra y crea una contraseña nueva con el enlace.' : 'Se genera un enlace de un solo uso. Anula cualquier invitación anterior.', confirmar: 'Crear enlace',
+      alAceptar: function () { return rpc('altair_invitar_paciente', { p_id: el.dataset.id }).then(function (r) { render(); setTimeout(function () { mostrarInvitacion('Enlace de activación', SITIO + '#/activar/' + r.token, 'El paciente crea su contraseña con su cédula.'); }, 50); }); } });
+  };
+  ACC['revocar-portal'] = function (el) {
+    dialogo({ titulo: 'Revocar acceso al portal', texto: 'El paciente ya no podrá entrar y sus sesiones abiertas dejan de funcionar. Queda en la bitácora.', confirmar: 'Revocar', peligro: true,
+      alAceptar: function () { return rpc('altair_revocar_portal', { p_id: el.dataset.id }).then(function () { avisar('Acceso al portal revocado'); render(); }); } });
+  };
+
+  /* ---------- Consultorio ---------- */
+  ruta('m/consultorio', function () {
+    return personal('consultorio', 'medico', function (m) {
+      return sb.from('altair_consultorios').select('*').eq('id', m.consultorio_id).single().then(falla).then(function (c) {
+        var campo = function (n, t, extra) { return '<label class="campo"><span>' + t + '</span><input name="' + n + '" value="' + esc(c[n] || '') + '"' + (extra || '') + '></label>'; };
+        return { titulo: 'Consultorio', html: cab('Datos del consultorio', 'Alimentan el membrete de tus documentos y tu página pública.') +
+          '<form class="caja caja-cuerpo rejilla-form" data-form="consultorio" novalidate>' + campo('profesional', 'Nombre profesional', ' required') + campo('especialidad', 'Especialidad', ' required') + campo('credenciales', 'Credenciales (M.P.P.S., C.M.)') +
+          campo('nombre', 'Nombre del consultorio', ' required') + campo('direccion', 'Dirección') + '<div class="rejilla-form dos">' + campo('piso', 'Piso') + campo('numero', 'Número') + '</div>' +
+          '<div class="rejilla-form dos">' + campo('telefono', 'Teléfono', ' inputmode="tel"') + campo('correo', 'Correo', ' type="email"') + '</div>' + campo('logo', 'Logo (enlace a la imagen)', ' type="url" placeholder="https://"') +
+          '<label class="campo"><span>Descripción</span><textarea name="descripcion">' + esc(c.descripcion || '') + '</textarea></label><div data-err></div><button class="btn" type="submit">Guardar</button></form>' +
+          '<p class="texto-2 chico" style="margin-top:12px">Dirección de tu página: <b>' + esc(c.slug) + '</b> · Verificación: <b>' + esc(c.verificacion) + '</b></p>' };
+      });
+    });
+  });
+  FORMS['consultorio'] = function (f, d) { return rpc('altair_editar_consultorio', { c: miembro().consultorio_id, d: d }).then(function () { avisar('Datos guardados'); render(); }); };
+
+  /* ---------- Equipo ---------- */
+  var PERMISOS = [['agenda', 'Agenda', 'Ver y manejar citas', 'adm'], ['pacientes', 'Pacientes', 'Registrar, corregir y archivar fichas', 'adm'], ['cargar', 'Cargar archivos', 'Subir resultados para revisión', 'adm'], ['preparar', 'Preparar borradores', 'Dejar documentos listos para aprobar', 'adm'], ['clinico', 'Leer historia clínica', 'Antecedentes, consultas y documentos', 'clin']];
+  ruta('m/equipo', function () {
+    return personal('equipo', 'medico', function (m) {
+      return rpc('altair_equipo', { c: m.consultorio_id }).then(function (eq) {
+        var asis = eq.miembros.filter(function (x) { return x.rol === 'asistente' && x.activo; }).length, pend = eq.invitaciones.filter(function (i) { return i.estado === 'ok'; }).length;
+        var lleno = asis + pend >= (eq.limite || 0);
+        return { titulo: 'Equipo', html: cab('Equipo', 'Cada persona entra con su propia cuenta y segundo paso. Los cambios de permisos aplican de inmediato, también en sesiones abiertas.', '<button class="btn" data-a="invitar-asistente"' + (lleno ? ' disabled' : '') + '>' + ico('enviar') + 'Invitar asistente</button>') +
+          '<p class="texto-2 chico" style="margin:-10px 0 16px">Tu plan incluye ' + (eq.limite || 0) + ' asistentes · en uso: ' + asis + (pend ? ' · invitaciones pendientes: ' + pend : '') + '.</p>' +
+          '<div class="pila">' + eq.miembros.map(function (u) {
+            var c = '<div class="caja-cab"><div><h2>' + esc(u.nombre || u.correo) + '</h2><span class="texto-2 chico">' + esc(u.correo || '') + ' · ' + (u.rol === 'medico' ? 'Médico' : 'Asistente') + ' · dos pasos ' + (u.dos_pasos ? 'activos' : 'pendientes') + ' · sesiones abiertas: ' + u.sesiones + '</span></div>' + (u.activo ? piloto('Activo', 'libre') : piloto('Sin acceso', 'anul')) + '</div>';
+            if (u.rol === 'medico') return '<div class="caja">' + c + '<div class="caja-cuerpo texto-2 chico">Todos los permisos. Solo el médico invita, gestiona el equipo y el portal de pacientes.</div></div>';
+            return '<form class="caja" data-form="permisos" data-user="' + u.user_id + '">' + c + '<div class="caja-cuerpo" style="padding-bottom:0"><b class="chico" style="text-transform:uppercase;letter-spacing:.06em;color:var(--tx3)">Permisos administrativos</b></div>' +
+              PERMISOS.filter(function (x) { return x[3] === 'adm'; }).map(function (x) { return interruptor(x[0], x[1], x[2], u.permisos[x[0]], !u.activo); }).join('') +
+              '<div class="caja-cuerpo" style="padding-bottom:0;border-top:1px solid var(--linea-2)"><b class="chico" style="text-transform:uppercase;letter-spacing:.06em;color:var(--tx3)">Permiso clínico</b></div>' +
+              PERMISOS.filter(function (x) { return x[3] === 'clin'; }).map(function (x) { return interruptor(x[0], x[1], x[2], u.permisos[x[0]], !u.activo); }).join('') +
+              '<div class="caja-cuerpo" style="border-top:1px solid var(--linea-2);display:flex;gap:8px;flex-wrap:wrap">' + (u.activo ? '<button class="btn sec chico" type="button" data-a="cerrar-sesiones" data-user="' + u.user_id + '" data-nombre="' + esc(u.nombre) + '">Cerrar sesiones abiertas</button><button class="btn peligro chico" type="button" data-a="acceso-miembro" data-user="' + u.user_id + '" data-nombre="' + esc(u.nombre) + '" data-v="">Revocar acceso</button>' : '<button class="btn sec chico" type="button" data-a="acceso-miembro" data-user="' + u.user_id + '" data-nombre="' + esc(u.nombre) + '" data-v="1">Restaurar acceso</button>') + '</div></form>';
+          }).join('') +
+          '<div class="caja"><div class="caja-cab"><h2>Invitaciones</h2></div>' + (eq.invitaciones.length ? '<ul class="lista">' + eq.invitaciones.map(function (i) {
+            var est = { ok: ['Pendiente', 'pend'], usada: ['Usada', ''], vencida: ['Vencida', 'anul'], anulada: ['Anulada', 'anul'] }[i.estado];
+            return '<li class="item apila"><span class="t">' + esc(i.correo) + '</span><span class="s">Vence ' + esc(fecha(i.vence)) + ' · un solo uso</span><span class="d">' + piloto(est[0], est[1]) + (i.estado === 'ok' ? '<button class="btn chico fantasma" data-a="anular-inv" data-id="' + i.id + '">Anular</button>' : '') + '</span></li>'; }).join('') + '</ul>' : vacio('enviar', 'Sin invitaciones', 'Invita a tu asistente con su correo.')) + '</div></div>' };
+      });
+    });
+  });
+  var colaPermisos = Promise.resolve();
+  document.addEventListener('change', function (ev) {
+    var f = ev.target.form; if (!f || f.dataset.form !== 'permisos') return;
+    var p = {}; PERMISOS.forEach(function (x) { p[x[0]] = !!f[x[0]].checked; });
+    var nombre = PERMISOS.filter(function (x) { return x[0] === ev.target.name; })[0][1];
+    /* En fila: si se tocan dos interruptores seguidos, el último estado es el que queda. */
+    colaPermisos = colaPermisos.catch(function () {}).then(function () { return rpc('altair_cambiar_permisos', { c: miembro().consultorio_id, p_user: f.dataset.user, p_permisos: p }); }).then(function () { avisar((ev.target.checked ? 'Permiso otorgado: ' : 'Permiso retirado: ') + nombre); }, function (e) { ev.target.checked = !ev.target.checked; avisar(msg(e)); });
+  });
+  ACC['invitar-asistente'] = function () {
+    dialogo({ titulo: 'Invitar asistente', texto: 'Se genera un enlace de un solo uso que vence en 48 horas. Solo sirve para el correo que escribas.',
+      cuerpo: '<label class="campo"><span>Correo de la asistente</span><input type="email" name="correo" required></label><label class="campo"><span>Nombre</span><input name="nombre"></label>' +
+        '<b class="chico" style="text-transform:uppercase;letter-spacing:.06em;color:var(--tx3)">Permisos iniciales</b>' + PERMISOS.map(function (x) { return interruptor(x[0], x[1], x[2], x[0] !== 'clinico'); }).join(''),
+      confirmar: 'Crear invitación',
+      alAceptar: function (d, f) {
+        var p = {}; PERMISOS.forEach(function (x) { p[x[0]] = !!f[x[0]].checked; });
+        return rpc('altair_invitar_asistente', { c: miembro().consultorio_id, p_correo: d.correo, p_nombre: d.nombre || null, p_permisos: p }).then(function (r) {
+          render(); setTimeout(function () { mostrarInvitacion('Invitación creada', SITIO + '#/invitacion/' + r.token, 'Envíale este enlace a ' + esc(d.correo) + '.'); }, 50);
+        });
+      } });
+  };
+  ACC['anular-inv'] = function (el) { rpc('altair_anular_invitacion', { p_id: el.dataset.id }).then(function () { avisar('Invitación anulada'); render(); }, function (e) { avisar(msg(e)); }); };
+  ACC['cerrar-sesiones'] = function (el) {
+    dialogo({ titulo: 'Cerrar sesiones de ' + esc(el.dataset.nombre), texto: 'Todas sus sesiones abiertas dejan de funcionar al instante. Deberá entrar de nuevo con contraseña y segundo paso.', confirmar: 'Cerrar sesiones',
+      alAceptar: function () { return rpc('altair_cerrar_sesiones', { c: miembro().consultorio_id, p_user: el.dataset.user }).then(function () { avisar('Sesiones cerradas'); render(); }); } });
+  };
+  ACC['acceso-miembro'] = function (el) {
+    var v = !!el.dataset.v;
+    dialogo({ titulo: (v ? 'Restaurar' : 'Revocar') + ' acceso de ' + esc(el.dataset.nombre), texto: v ? 'Podrá entrar de nuevo con sus permisos anteriores.' : 'No podrá entrar y sus sesiones abiertas dejan de funcionar. Lo que hizo queda en la bitácora.', confirmar: v ? 'Restaurar' : 'Revocar', peligro: !v,
+      alAceptar: function () { return rpc('altair_acceso_miembro', { c: miembro().consultorio_id, p_user: el.dataset.user, p_activo: v }).then(function () { avisar(v ? 'Acceso restaurado' : 'Acceso revocado'); render(); }); } });
+  };
+
+  /* ---------- Bitácora ---------- */
+  ruta('m/bitacora', function () {
+    return personal('bitacora', 'medico', function (m) {
+      return sb.from('altair_auditoria').select('fecha,actor,accion,recurso').eq('consultorio_id', m.consultorio_id).order('fecha', { ascending: false }).limit(200).then(falla).then(function (l) {
+        return { titulo: 'Bitácora', html: cab('Bitácora', 'Altas, cambios de permisos, invitaciones, revocaciones y accesos de soporte. No se puede editar.') +
+          '<div class="caja">' + (l.length ? '<ul class="lista">' + l.map(function (a) { return '<li class="item apila"><span class="t">' + esc(a.accion) + (a.recurso ? ' · ' + esc(a.recurso) : '') + '</span><span class="s">' + esc(a.actor) + ' · ' + esc(fecha(a.fecha)) + '</span></li>'; }).join('') + '</ul>' : vacio('bitacora', 'Sin registros', 'Aquí aparecerá cada cambio.')) + '</div>' };
+      });
+    });
+  });
+
+  /* ---------- Verificación profesional (soporte) ---------- */
+  ruta('admin', function () {
+    return personal('admin', 'admin', function () {
+      return rpc('altair_admin_consultorios').then(function (l) {
+        var E = { pendiente: ['Pendiente', 'pend'], verificado: ['Verificado', 'libre'], rechazado: ['Rechazado', 'anul'] };
+        return { titulo: 'Verificación', html: cab('Verificación profesional', 'Revisa las credenciales antes de aprobar. Sin aprobación no se publica la página del médico.') +
+          '<div class="pila">' + l.map(function (c) { return '<div class="caja"><div class="caja-cab"><div><h2>' + esc(c.profesional) + '</h2><span class="texto-2 chico">' + esc(c.especialidad) + ' · ' + esc(c.credenciales || 'sin credenciales') + ' · ' + esc(c.correo || 'sin médico enlazado') + '</span></div>' + piloto(E[c.verificacion][0], E[c.verificacion][1]) + '</div>' +
+            '<div class="caja-cuerpo" style="display:flex;gap:8px;flex-wrap:wrap">' + (c.nota ? '<span class="texto-2 chico" style="flex-basis:100%">Nota: ' + esc(c.nota) + '</span>' : '') +
+            (c.verificacion !== 'verificado' ? '<button class="btn libre chico" data-a="verificar" data-id="' + c.id + '" data-v="verificado" data-n="' + esc(c.profesional) + '">Aprobar</button>' : '') +
+            (c.verificacion !== 'rechazado' ? '<button class="btn peligro chico" data-a="verificar" data-id="' + c.id + '" data-v="rechazado" data-n="' + esc(c.profesional) + '">Rechazar</button>' : '') + '</div></div>'; }).join('') + '</div>' };
+      });
+    });
+  });
+  ACC['verificar'] = function (el) {
+    var ok = el.dataset.v === 'verificado';
+    dialogo({ titulo: (ok ? 'Aprobar a ' : 'Rechazar a ') + esc(el.dataset.n), cuerpo: '<label class="campo"><span>' + (ok ? 'Nota interna (opcional)' : 'Motivo (lo ve el médico)') + '</span><textarea name="nota"' + (ok ? '' : ' required') + '></textarea></label>', confirmar: ok ? 'Aprobar' : 'Rechazar', peligro: !ok,
+      alAceptar: function (d) { return rpc('altair_verificar', { c: el.dataset.id, p_estado: el.dataset.v, p_nota: d.nota || null }).then(function () { avisar('Verificación actualizada'); render(); }); } });
+  };
+
+  /* ---------- Mi cuenta ---------- */
+  ruta('cuenta', function () {
+    return personal('cuenta', null, function () {
+      return { titulo: 'Mi cuenta', html: cab('Mi cuenta') + '<div class="pila"><div class="caja caja-cuerpo"><span class="texto-2 chico">Correo</span><div style="font-weight:600">' + esc(cuenta.correo) + '</div></div>' +
+        '<div class="caja"><div class="caja-cab"><h2>Seguridad</h2></div><div class="caja-cuerpo" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sec" data-a="cambiar-clave">' + ico('candado') + 'Cambiar contraseña</button><button class="btn sec" data-a="salir-todo">' + ico('salir') + 'Cerrar todas mis sesiones</button></div></div>' +
+        '<div><button class="btn fantasma" data-a="salir">' + ico('salir') + 'Cerrar sesión</button></div></div>' };
+    });
+  });
+  ACC['cambiar-clave'] = function () {
+    dialogo({ titulo: 'Cambiar contraseña', cuerpo: '<label class="campo"><span>Nueva contraseña</span><input type="password" name="clave" minlength="8" required autocomplete="new-password"></label>', confirmar: 'Guardar',
+      alAceptar: function (d) { return sb.auth.updateUser({ password: d.clave }).then(falla).then(function () { avisar('Contraseña actualizada'); }); } });
+  };
+  ACC['salir-todo'] = function () { sb.auth.signOut({ scope: 'global' }).then(function () { cuenta = null; aviso = 'Cerraste todas tus sesiones.'; ir('acceso'); }); };
+  ruta('sin-acceso', function () {
+    return cargarCuenta().then(function () { return { titulo: 'Sin acceso', html: suelta(bloqueo('Tu acceso al consultorio está desactivado', 'El médico del consultorio retiró tu acceso. Si es un error, pídele que lo restaure.') + '<div style="text-align:center;margin-top:14px"><button class="btn fantasma" data-a="salir">Cerrar sesión</button></div>') }; });
+  });
+
+  /* ---------- Eventos ---------- */
+  ACC['salir'] = function () { salir(); };
+  ACC['copiar'] = function (el) {
+    var i = el.parentNode.querySelector('[data-enlace]'); i.select();
+    (navigator.clipboard ? navigator.clipboard.writeText(i.value) : Promise.reject()).then(function () { avisar('Enlace copiado'); }, function () { document.execCommand('copy'); avisar('Enlace copiado'); });
+  };
+  document.addEventListener('click', function (ev) {
+    var el = ev.target.closest('[data-a]'); if (!el || !ACC[el.dataset.a]) return;
+    ev.preventDefault(); ACC[el.dataset.a](el);
+  });
+  document.addEventListener('submit', function (ev) {
+    var f = ev.target; if (!f.dataset || !FORMS[f.dataset.form]) return;
+    ev.preventDefault();
+    if (!f.checkValidity()) { f.reportValidity(); return; }
+    var b = f.querySelector('button[type=submit]'), err = f.querySelector('[data-err]');
+    if (b) b.disabled = true; if (err) err.innerHTML = '';
+    Promise.resolve().then(function () { return FORMS[f.dataset.form](f, datosForm(f)); }).then(function () { if (b && document.body.contains(b)) b.disabled = false; }, function (e) {
+      if (b) b.disabled = false; if (err) err.innerHTML = error(e); else avisar(msg(e));
+    });
+  });
+  window.addEventListener('hashchange', render);
+  /* Espera a que supabase-js procese un enlace de recuperación en la dirección */
+  sb.auth.getSession().then(render, render);
+})();

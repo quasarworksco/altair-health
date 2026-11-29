@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Entrar · Altair Health</title>
+<meta name="description" content="Acceso de médicos, asistentes y pacientes a Altair Health.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b1a2a">
+<meta property="og:title" content="Altair Health">
+<meta property="og:description" content="Consultorio médico en línea: agenda, fichas y portal del paciente.">
+<meta property="og:image" content="https://altairhealth.dgp-link.com/assets/og.png">
+<link rel="icon" href="../assets/logo/altair-health-icono.svg" type="image/svg+xml">
+<link rel="icon" href="../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/estilos.css">
+<link rel="stylesheet" href="../demo/app.css">
+<style>
+  .app-real .shell { min-height: 100dvh; }
+  .app-real .caja-cab { flex-wrap: wrap; gap: 8px; }
+  .app-real .caja-cab > div, .app-real .item > * { min-width: 0; }
+  .app-real .caja-cab span, .app-real .item .t, .app-real .item .s, .app-real .usuario b { overflow-wrap: anywhere; }
+  .app-real .item .d { flex-wrap: wrap; }
+  .qr-2p { display: grid; place-items: center; background: #fff; border: 1px solid var(--linea); border-radius: 12px; padding: 14px; }
+  .qr-2p img { width: 180px; height: 180px; }
+  .secreto { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; word-break: break-all; background: var(--fondo-2, #f3f6f9); padding: 8px 10px; border-radius: 8px; }
+  .enlace-copia { display: flex; gap: 8px; } .enlace-copia input { flex: 1; min-width: 0; font-size: 13px; }
+  .cargando { padding: 60px 0; text-align: center; color: var(--tx2); }
+  .esqueleto { height: 64px; border-radius: 12px; background: linear-gradient(90deg, var(--linea-2, #eef2f6) 0%, #f7f9fb 50%, var(--linea-2, #eef2f6) 100%); background-size: 200% 100%; animation: brillo 1.2s ease-in-out infinite; margin-bottom: 12px; }
+  @keyframes brillo { to { background-position: -200% 0; } }
+  @media (prefers-reduced-motion: reduce) { .esqueleto { animation: none; } }
+</style>
+</head>
+<body class="app-real">
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+<div id="app" aria-live="off"><div class="cargando">Cargando…</div></div>
+<noscript><p style="padding:24px">Altair Health necesita JavaScript.</p></noscript>
+<script src="../assets/animaciones.js"></script>
+<script src="../assets/supabase.js"></script>
+<script src="../assets/vendor/supabase-2.45.4.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

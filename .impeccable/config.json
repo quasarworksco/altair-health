@@ -8,6 +8,24 @@
         "value": "plus jakarta sans",
         "createdAt": "2026-11-29T04:42:32.383Z",
         "reason": "brand commitment: el logo en assets/logo usa Plus Jakarta Sans (README de identidad)"
+      },
+      {
+        "rule": "repeated-container-text",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-11-29T04:44:15.834Z",
+        "reason": "falso positivo: etiquetas de rol de la tabla Quién ve qué, visibles solo en móvil donde se oculta la cabecera"
+      },
+      {
+        "rule": "nested-cards",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-11-29T04:44:15.843Z",
+        "reason": "falso positivo: las secciones .lamina son hojas de ancho completo de la página, no tarjetas"
       }
     ]
   }

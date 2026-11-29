@@ -19,6 +19,7 @@
   function edad(nac) { if (!nac) return ''; var a = nac.split('-').map(Number), h = D.hoy().split('-').map(Number); var e = h[0] - a[0]; if (h[1] < a[1] || (h[1] === a[1] && h[2] < a[2])) e--; return e; }
   function nombreP(p) { return p ? p.nombre + ' ' + p.apellido : ''; }
   function cedula(p) { return p ? p.tipoDoc + '-' + p.cedula : ''; }
+  function logo(inv) { return '<img class="logo-img" src="../assets/logo/altair-health' + (inv ? '-inverso' : '') + '.svg" alt="Altair Health" width="155" height="30">'; }
   function hc(h) { return D.hora12(h).replace(' a. m.', ' am').replace(' p. m.', ' pm'); }
   function iniciales(n) { return n.replace(/^(Dra?\.)\s*/i, '').split(/\s+/).slice(0, 2).map(function (x) { return x[0]; }).join('').toUpperCase(); }
 
@@ -232,14 +233,14 @@
     var u = usuario(), c = consultorio(), np = pendientes();
     var links = [['m', 'inicio', 'Escritorio', 'escritorio'], ['m/pacientes', 'pacientes', 'Pacientes', 'pacientes'], ['m/agenda', 'agenda', 'Agenda', 'agenda'], ['m/documentos', 'docs', 'Documentos', 'documentos']];
     if (esMedico()) links.push(['m/pagina', 'globo', 'Página pública', 'pagina'], ['m/equipo', 'equipo', 'Equipo', 'equipo'], ['m/facturacion', 'tarjeta', 'Plan y pagos', 'facturacion'], ['m/auditoria', 'bitacora', 'Bitácora', 'auditoria']);
-    var lat = '<aside class="lateral" aria-label="Menú del consultorio"><a class="marca" href="#/m">' + ico('estrella') + '<span>Altair <b>Health</b></span></a>' +
+    var lat = '<aside class="lateral" aria-label="Menú del consultorio"><a class="marca" href="#/m">' + logo(true) + '</a>' +
       '<div class="placa cons-placa"><span class="grabado">' + esc(c.nombre) + '</span><small>' + esc(c.especialidad) + ' · piso ' + esc(c.piso || '-') + '</small></div>' +
       '<nav>' + links.map(function (l) { return '<a href="#/' + l[0] + '"' + (seccion === l[3] ? ' aria-current="page"' : '') + '>' + ico(l[1]) + l[2] + (l[3] === 'documentos' && np ? '<span class="cuenta">' + np + '</span>' : '') + '</a>'; }).join('') + '</nav>' +
       '<div class="usuario"><b>' + esc(u.nombre) + '</b><span>' + (u.rol === 'medico' ? 'Médico' : 'Asistente') + ' · dos pasos activos</span><div style="margin-top:10px"><button class="btn chico fantasma" style="color:var(--tinta-tx2);padding:0" data-a="salir">' + ico('salir') + 'Cerrar sesión</button></div></div></aside>';
     var inf = '<nav class="nav-inf" aria-label="Menú">' + [['m', 'inicio', 'Inicio', 'escritorio'], ['m/pacientes', 'pacientes', 'Pacientes', 'pacientes'], ['m/agenda', 'agenda', 'Agenda', 'agenda'], ['m/documentos', 'docs', 'Documentos', 'documentos'], ['m/mas', 'mas', 'Más', 'mas']].map(function (l) {
       return '<a href="#/' + l[0] + '"' + (seccion === l[3] ? ' aria-current="page"' : '') + '>' + ico(l[1]) + l[2] + (l[3] === 'documentos' && np ? '<span class="cuenta">' + np + '</span>' : '') + '</a>';
     }).join('') + '</nav>';
-    var top = '<div class="top-movil"><a class="marca" href="#/m">' + ico('estrella') + '<span>Altair <b>Health</b></span></a><small>' + esc(c.nombre) + '<br>' + esc(u.nombre.split(' ').slice(0, 2).join(' ')) + '</small></div>';
+    var top = '<div class="top-movil"><a class="marca" href="#/m">' + logo() + '</a><small>' + esc(c.nombre) + '<br>' + esc(u.nombre.split(' ').slice(0, 2).join(' ')) + '</small></div>';
     var aviso = c.verificacion === 'pendiente' ? '<div style="margin-bottom:18px">' + nota('pend', '<b>Verificación profesional pendiente.</b> Mientras soporte revisa tus credenciales puedes configurar todo, pero no publicar tu página ni documentos al paciente.') + '</div>' : '';
     return '<div class="shell">' + lat + '<main class="principal" id="contenido"><div class="principal-in">' + top + aviso + contenido + '</div></main>' + inf + '</div>' + htmlGuia();
   }
@@ -282,7 +283,7 @@
   /* ---------- Lobby ---------- */
   ruta('', function () {
     return { titulo: 'Inicio del prototipo', html: '<main class="lobby" id="contenido">' +
-      '<a class="marca" href="../" style="color:var(--tinta);margin-bottom:28px">' + ico('estrella') + '<span>Altair <b>Health</b></span></a>' +
+      '<a class="marca" href="../" style="color:var(--tinta);margin-bottom:28px">' + logo() + '</a>' +
       '<h1 tabindex="-1">Recorre el consultorio digital.</h1>' +
       '<p class="bajada">Elige un recorrido. Una guía te acompaña y en cada paso te dice qué se guarda, quién lo ve y cuándo se publica. Todo es ficticio y se queda en este navegador: no se registran pacientes reales ni se cobra dinero.</p>' +
       '<ol class="recorridos">' + RECORRIDOS.map(function (r, i) {
@@ -330,7 +331,7 @@
     if (!c || !pag || !pag.publicada) return { titulo: 'Página no disponible', html: '<main class="publica" id="contenido">' + vacio('oculto', 'Esta página no está publicada', 'El médico la ocultó o todavía la está preparando.', '<a class="btn sec" href="#/">Volver</a>', 'h1') + '</main>' };
     var cmp = pag.campos;
     return { titulo: c.profesional, html: '<main class="publica" id="contenido">' +
-      '<div class="pub-top"><a class="marca" href="#/">' + ico('estrella') + '<span>Altair <b>Health</b></span></a><div class="acc"><a class="btn sec chico" href="#/acceso?tipo=paciente&c=' + c.id + '">Entrar al portal</a><a class="btn chico" href="#/p/' + slug + '/reservar">Agendar cita</a></div></div>' +
+      '<div class="pub-top"><a class="marca" href="#/">' + logo() + '</a><div class="acc"><a class="btn sec chico" href="#/acceso?tipo=paciente&c=' + c.id + '">Entrar al portal</a><a class="btn chico" href="#/p/' + slug + '/reservar">Agendar cita</a></div></div>' +
       placaPublica(c, cmp) +
       '<div class="pub-grid"><div class="caja caja-cuerpo">' + bloquePublico(c, cmp) + '</div>' +
       '<div class="caja reserva-lateral"><div class="caja-cab"><h2>Próximos turnos libres</h2><span class="piloto libre">Hora de Caracas</span></div><div class="caja-cuerpo">' + proximosHtml(c) +
@@ -468,7 +469,7 @@
     }
     if (bloqueado) h = nota('anul', '<b>Demasiados intentos.</b> El acceso queda en pausa unos minutos para proteger la cuenta. Puedes recuperar tu contraseña.') + '<div style="height:14px"></div>' + h;
     return { titulo: 'Entrar', html: '<main class="publica" id="contenido" style="max-width:480px">' +
-      '<a class="marca" href="#/" style="color:var(--tinta);margin-bottom:24px">' + ico('estrella') + '<span>Altair <b>Health</b></span></a>' +
+      '<a class="marca" href="#/" style="color:var(--tinta);margin-bottom:24px">' + logo() + '</a>' +
       '<div class="pag-cab"><div><h1 tabindex="-1">Entrar</h1></div></div>' +
       '<div class="pestanas" role="tablist"><a role="tab" href="#/acceso?tipo=personal" aria-selected="' + (tipo === 'personal') + '">Personal del consultorio</a><a role="tab" href="#/acceso?tipo=paciente&c=' + c.id + '" aria-selected="' + (tipo === 'paciente') + '">Paciente</a></div>' +
       '<div class="caja caja-cuerpo">' + h + '</div>' +
@@ -489,7 +490,7 @@
     if (est !== 'ok' || inv.tipo !== 'paciente') return { titulo: 'Invitación', html: invInvalida(est) };
     var p = por('pacientes', inv.pacienteId), c = por('consultorios', inv.consultorio);
     return { titulo: 'Activar cuenta', html: '<main class="publica" id="contenido" style="max-width:520px">' +
-      '<a class="marca" href="#/" style="color:var(--tinta);margin-bottom:24px">' + ico('estrella') + '<span>Altair <b>Health</b></span></a>' +
+      '<a class="marca" href="#/" style="color:var(--tinta);margin-bottom:24px">' + logo() + '</a>' +
       cab('Activa tu cuenta', 'Te invitó <b>' + esc(c.nombre) + '</b>. La invitación vence el ' + D.fechaHoraISO(inv.vence) + ' y sirve una sola vez.') +
       '<form class="caja caja-cuerpo rejilla-form" data-form="activar" data-token="' + esc(token) + '" novalidate>' +
       '<div style="display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px"><label class="campo"><span>Tipo</span><select name="tipoDoc"><option value="V">V</option><option value="E">E</option></select></label>' +
@@ -538,12 +539,12 @@
       '<label class="campo"><span>Logo (opcional)</span><input type="file" name="logo" accept=".png,.jpg,.jpeg"><small>Sin logo usamos tus iniciales.</small></label>' +
       '<div style="display:flex;gap:10px"><a class="btn sec" href="#/registro?paso=2">Atrás</a><button class="btn" type="submit" style="flex:1">Continuar</button></div></form>';
     if (paso === 4) h = '<h2 style="margin:0 0 14px;font-size:20px">Elige tu plan</h2><form data-form="reg" data-paso="4" class="pila" novalidate>' +
-      '<label class="opcion"><input type="radio" name="plan" value="piloto" checked><span><span class="t">Piloto mensual</span><span class="s">Precio y moneda por confirmar · ' + 2 + ' asistentes · 5 GB de archivos</span></span></label>' +
-      nota('libre', '<b>Entorno de prueba.</b> Este paso no cobra dinero ni pide datos de pago.') +
+      '<label class="opcion"><input type="radio" name="plan" value="piloto" checked><span><span class="t">Piloto mensual</span><span class="s">USD 30 al mes por médico · instalación y creación de tu consultorio USD 70, pago único</span></span></label>' +
+      nota('libre', '<b>Entorno de prueba.</b> En el producto aquí se pagan la instalación (USD 70) y el primer mes (USD 30). En la demo no se cobra ni se piden datos de pago.') +
       '<div style="display:flex;gap:10px"><a class="btn sec" href="#/registro?paso=3">Atrás</a><button class="btn" type="submit" style="flex:1">Crear mi consultorio</button></div></form>';
     var tr = [['Tu nombre, correo y contraseña cifrada.', 'Solo tú.', 'Nunca.'], ['Tus credenciales y el documento de verificación.', 'Tú y el equipo de verificación de Altair.', 'Solo los campos que elijas mostrar.'], ['Los datos de tu consultorio y su marca.', 'Tu equipo.', 'Cuando publiques tu página.'], ['El plan y su estado.', 'Tú.', 'Nunca.']][paso - 1];
     return { titulo: 'Registro', html: '<main class="publica" id="contenido" style="max-width:600px">' +
-      '<a class="marca" href="#/" style="color:var(--tinta);margin-bottom:24px">' + ico('estrella') + '<span>Altair <b>Health</b></span></a>' +
+      '<a class="marca" href="#/" style="color:var(--tinta);margin-bottom:24px">' + logo() + '</a>' +
       cab('Registra tu consultorio') + barra + '<div class="caja caja-cuerpo">' + h + '</div><div style="margin-top:16px">' + transparencia(tr[0], tr[1], tr[2]) + '</div></main>' + htmlGuia(true) };
   });
 
@@ -669,7 +670,7 @@
     S().consultorios.push({ id: cid, nombre: registro.consultorio, slug: slug, profesional: registro.nombre, especialidad: registro.especialidad || 'Medicina general', credenciales: 'M.P.P.S. ' + (registro.mpps || '') + ' · C.M. ' + (registro.cm || '') + ' (ficticio)', direccion: registro.direccion, piso: '3', numero: '3-D', telefono: registro.telefono, correo: registro.correo, descripcion: '', serviciosTexto: '', verificacion: 'pendiente', plan: 's-' + cid });
     S().usuarios.push({ id: uid, nombre: registro.nombre, rol: 'medico', consultorio: cid, correo: registro.correo, dosPasos: true, permisos: { clinico: true, admin: true }, activo: true, registrado: true });
     S().pagina[cid] = { publicada: false, campos: { nombre: true, especialidad: true, logo: true, descripcion: true, servicios: true, ubicacion: true, telefono: false, correo: false, credenciales: false } };
-    S().suscripciones.push({ id: 's-' + cid, consultorio: cid, plan: 'Piloto mensual', estado: 'activa', precio: null, moneda: 'Por definir', asistentes: 2, almacenamientoGB: 5, inicio: D.hoy(), renueva: D.sumarDias(D.hoy(), 30), historial: [{ fecha: D.ahoraISO(), evento: 'alta', detalle: 'Alta del plan piloto (simulada, sin cobro)' }] });
+    S().suscripciones.push({ id: 's-' + cid, consultorio: cid, plan: 'Piloto mensual', estado: 'activa', precio: 30, moneda: 'USD', instalacion: 70, asistentes: 2, almacenamientoGB: 5, inicio: D.hoy(), renueva: D.sumarDias(D.hoy(), 30), historial: [{ fecha: D.ahoraISO(), evento: 'alta', detalle: 'Alta del plan piloto: instalación USD 70 + primer mes USD 30 (simulado, sin cobro)' }] });
     D.auditar(registro.nombre, 'Registró consultorio', registro.consultorio, cid);
     entrar('usuario', uid); D.guardar(); registro = {};
     if (g && g.r.id === 'medico-alta') { S().guia.paso = 4; D.guardar(); }
@@ -752,7 +753,7 @@
     D: D, S: S, esc: esc, q: q, qa: qa, por: por, avisar: avisar, ir: ir, render: render, ruta: ruta, ico: ico, edad: edad, nombreP: nombreP, cedula: cedula, iniciales: iniciales,
     usuario: usuario, pacienteSesion: pacienteSesion, consultorio: consultorio, esMedico: esMedico, esAsistente: esAsistente, esPersonal: esPersonal, puede: puede, propio: propio, actor: actor, entrar: entrar,
     TIPOS: TIPOS, ESTADOS: ESTADOS, pilotoDoc: pilotoDoc, visDoc: visDoc, transparencia: transparencia, nota: nota, simulado: simulado, cab: cab, vacio: vacio, sinPermiso: sinPermiso, noEncontrado: noEncontrado, interruptor: interruptor,
-    dialogo: dialogo, shellPersonal: shellPersonal, placaPublica: placaPublica, bloquePublico: bloquePublico, htmlGuia: htmlGuia, guia: guia, ACC: ACC, FORMS: FORMS, CAMBIOS: CAMBIOS, datosForm: datosForm, invitacion: invitacion
+    dialogo: dialogo, shellPersonal: shellPersonal, placaPublica: placaPublica, bloquePublico: bloquePublico, htmlGuia: htmlGuia, guia: guia, ACC: ACC, logo: logo, FORMS: FORMS, CAMBIOS: CAMBIOS, datosForm: datosForm, invitacion: invitacion
   };
   window.AltairVistas = window.AltairVistas || {};
   document.addEventListener('DOMContentLoaded', render);

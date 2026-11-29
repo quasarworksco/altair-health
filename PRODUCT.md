@@ -39,17 +39,18 @@ Consultas presenciales; el médico documenta durante o después de la visita. Lo
 - Estados de documento: borrador, listo para imprimir, publicado, anulado, sustituido.
 - Récipe electrónico desactivado. Catálogo de medicamentos con datos de muestra hasta tener fuente revisada (referencia: INHRR).
 - Datos ficticios en desarrollo, pruebas y demos. Los botones de prueba no registran pacientes reales ni cobran.
-- Pendiente: precio y moneda del plan, proveedor de pagos, documentos de verificación profesional, políticas de conservación.
+- Plan piloto: USD 30 al mes por médico, más USD 70 de instalación y creación de la instancia (pago único). Confirmado por el dueño.
+- Pendiente: proveedor de pagos, documentos de verificación profesional, políticas de conservación.
 
 ## Brand Commitments
 
-- Nombre: Altair Health (en el repositorio aparece «Altair health»). Sin logo todavía: logotipo tipográfico hasta que llegue.
+- Nombre: Altair Health. Logo en `assets/logo/` (estrella de cuatro puntas de Altair; azul noche, verde petróleo, menta, blanco frío; Plus Jakarta Sans).
 - Estilo pedido: corporativo. Sin emojis, solo iconos SVG. Pie con «Diseñado por DGP Global Group».
 - Solo español.
 
 ## Evidence on Hand
 
-Ninguna: no hay clientes, testimonios, cifras ni precios reales. No inventarlos. Contacto (correo, WhatsApp, redes) sin definir: ocultar hasta tenerlo.
+No hay clientes, testimonios ni cifras reales. El único precio real es el del plan piloto. No inventarlos. Contacto (correo, WhatsApp, redes) sin definir: ocultar hasta tenerlo.
 
 ## Product Principles
 

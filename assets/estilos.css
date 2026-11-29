@@ -4,32 +4,32 @@
 
 :root {
   /* panel del directorio */
-  --tinta: #0f2236;
-  --tinta-2: #15304b;
-  --tinta-3: #1d3e5f;
-  --tinta-linea: rgba(214, 228, 240, .14);
-  --tinta-tx: #eef3f8;
-  --tinta-tx2: #a9bccf;
+  --tinta: #10263e;
+  --tinta-2: #16314f;
+  --tinta-3: #1f4466;
+  --tinta-linea: rgba(199, 232, 226, .14);
+  --tinta-tx: #f7fbfa;
+  --tinta-tx2: #a7bfc6;
 
   /* placas de aluminio */
-  --placa: #e8edf1;
-  --placa-2: #d7dee5;
-  --placa-borde: #c2ccd6;
-  --grabado: #22384e;
+  --placa: #e8f0ef;
+  --placa-2: #d6e2e1;
+  --placa-borde: #bfd0ce;
+  --grabado: #173a4a;
 
   /* muro claro */
-  --muro: #f4f6f8;
+  --muro: #f3f8f7;
   --papel: #ffffff;
-  --tx: #102033;
-  --tx2: #4a5b6d;
-  --tx3: #5c6d80;
-  --linea: #d6dde4;
-  --linea-2: #e5eaef;
+  --tx: #10263e;
+  --tx2: #445a69;
+  --tx3: #566b78;
+  --linea: #d3e1df;
+  --linea-2: #e4eeec;
 
   /* pilotos */
-  --libre: #11724b;
-  --libre-luz: #43d293;
-  --libre-fondo: #e3f4ec;
+  --libre: #087b76;
+  --libre-luz: #74e0cc;
+  --libre-fondo: #e7f6f3;
   --pend: #845404;
   --pend-luz: #f0b43c;
   --pend-fondo: #fbf0db;
@@ -39,10 +39,10 @@
   --info: #1f5f9e;
   --info-fondo: #e2edf8;
 
-  --foco: #2b7bd0;
+  --foco: #0a8f89;
 
   --f-placa: 'Archivo', 'Arial Narrow', system-ui, sans-serif;
-  --f-tx: 'Public Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --f-tx: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   --r-placa: 5px;
   --r-ctrl: 10px;
@@ -82,7 +82,7 @@ img, svg { display: block; max-width: 100%; }
 button, input, select, textarea { font: inherit; color: inherit; }
 a { color: var(--info); text-underline-offset: 3px; text-decoration-thickness: 1px; }
 a:hover { text-decoration-thickness: 2px; }
-::selection { background: #bcd7f2; color: var(--tinta); }
+::selection { background: #bfeee5; color: var(--tinta); }
 :focus-visible { outline: 2px solid var(--foco); outline-offset: 3px; border-radius: 4px; }
 input, textarea { caret-color: var(--foco); }
 html { scrollbar-color: #b6c2ce transparent; }
@@ -102,10 +102,9 @@ html { scrollbar-color: #b6c2ce transparent; }
 
 /* ---------- Tipografía ---------- */
 .titular {
-  font-family: var(--f-placa);
-  font-stretch: 88%;
-  font-weight: 700;
-  letter-spacing: -.02em;
+  font-family: var(--f-tx);
+  font-weight: 800;
+  letter-spacing: -.025em;
   line-height: 1.04;
   text-wrap: balance;
   margin: 0;
@@ -118,6 +117,7 @@ html { scrollbar-color: #b6c2ce transparent; }
   letter-spacing: .06em;
 }
 h1, h2, h3 { text-wrap: balance; }
+.titular .pt { margin-left: -.14em; }
 p { text-wrap: pretty; }
 
 /* ---------- Logotipo ---------- */
@@ -145,7 +145,7 @@ p { text-wrap: pretty; }
 .btn.fantasma { background: transparent; color: inherit; border-color: transparent; }
 .btn.fantasma:hover { background: rgba(16, 32, 51, .06); }
 .btn.libre { background: var(--libre); color: #fff; }
-.btn.libre:hover { background: #12714b; }
+.btn.libre:hover { background: #066a66; }
 .btn.peligro { background: var(--papel); color: var(--anul); border-color: #e3b9b5; }
 .btn.peligro:hover { background: var(--anul-fondo); }
 .btn.chico { min-height: 38px; padding: 0 14px; font-size: 14px; border-radius: 8px; }
@@ -161,7 +161,7 @@ p { text-wrap: pretty; }
 }
 .piloto::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #93a3b3; flex: none; }
 .piloto.libre { background: var(--libre-fondo); color: var(--libre); }
-.piloto.libre::before { background: var(--libre); box-shadow: 0 0 0 3px rgba(23, 134, 90, .16); }
+.piloto.libre::before { background: var(--libre); box-shadow: 0 0 0 3px rgba(8, 123, 118, .16); }
 .piloto.pend { background: var(--pend-fondo); color: var(--pend); }
 .piloto.pend::before { background: var(--pend-luz); box-shadow: 0 0 0 3px rgba(240, 180, 60, .22); }
 .piloto.anul { background: var(--anul-fondo); color: var(--anul); }
@@ -200,7 +200,7 @@ p { text-wrap: pretty; }
 }
 .campo textarea { min-height: 96px; resize: vertical; line-height: 1.5; }
 .entrada::placeholder, .campo input::placeholder, .campo textarea::placeholder { color: #7d8b99; }
-.entrada:focus, .campo input:focus, .campo select:focus, .campo textarea:focus { outline: none; border-color: var(--foco); box-shadow: 0 0 0 3px rgba(43, 123, 208, .18); }
+.entrada:focus, .campo input:focus, .campo select:focus, .campo textarea:focus { outline: none; border-color: var(--foco); box-shadow: 0 0 0 3px rgba(8, 123, 118, .18); }
 .campo.error input, .campo.error textarea { border-color: var(--anul); }
 .campo .msg-error { color: var(--anul); font-size: 13px; font-weight: 600; }
 
@@ -217,11 +217,20 @@ p { text-wrap: pretty; }
 @keyframes aviso-out { to { opacity: 0; transform: translateY(6px); } }
 
 /* ---------- Entradas al hacer scroll ---------- */
-.revela { transition: opacity 600ms var(--ease), transform 600ms var(--ease); }
-.js .revela:not(.visto) { opacity: 0; transform: translateY(18px); }
+.revela { transition: opacity 700ms var(--ease), transform 700ms var(--ease), clip-path 900ms var(--ease); transition-delay: calc(var(--i, 0) * 70ms); }
+.js .revela:not(.visto) { opacity: 0; transform: translateY(22px); }
+/* titulares: suben desde una máscara */
+.js .revela.mascara:not(.visto) { opacity: 1; transform: translateY(.35em); clip-path: inset(0 0 100% 0); }
+.revela.mascara { clip-path: inset(-.2em -.2em -.3em -.2em); }
+/* láminas: la sección entra como una hoja que se asienta */
+.js .revela.asienta:not(.visto) { opacity: 1; transform: translateY(48px) scale(.985); }
+
+/* Barra de avance de lectura */
+.progreso { position: fixed; z-index: 60; left: 0; right: 0; top: var(--trial); height: 2px; background: transparent; pointer-events: none; }
+.progreso i { display: block; height: 100%; background: var(--libre); transform-origin: 0 50%; transform: scaleX(var(--avance, 0)); }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
-  .js .revela:not(.visto) { opacity: 1; transform: none; }
+  .js .revela:not(.visto) { opacity: 1; transform: none; clip-path: none; }
 }

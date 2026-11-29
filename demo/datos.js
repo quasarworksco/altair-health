@@ -82,7 +82,7 @@
     var bloqueos = [{ id: 'bl-1', consultorio: 'c1', fecha: sumarDias(proxHabil, 1), desde: '10:00', hasta: '11:00', motivo: 'Reunión clínica' }];
 
     return {
-      version: 1,
+      version: 2,
       creado: ahoraISO(),
       consultorios: [
         { id: 'c1', nombre: 'Consultorio Dra. Ana García', slug: 'dra-garcia', profesional: 'Dra. Ana García', especialidad: 'Medicina interna', credenciales: 'M.P.P.S. 000.001 · C.M. 0001 (ficticio)', direccion: 'Torre Médica de Muestra, piso 4, consultorio 4-B. Caracas.', piso: '4', numero: '4-B', telefono: '0212-000-0000', correo: 'consultorio@ejemplo.test', descripcion: 'Atención de adultos: control de hipertensión, diabetes y chequeos preventivos. Consulta presencial con cita previa.', serviciosTexto: 'Primera consulta · Control · Revisión de resultados', verificacion: 'verificado', plan: 's1' },
@@ -147,8 +147,8 @@
         c3: { publicada: false, campos: { nombre: true, especialidad: true, logo: false, descripcion: false, servicios: false, ubicacion: true, telefono: false, correo: false, credenciales: false } }
       },
       suscripciones: [
-        { id: 's1', consultorio: 'c1', plan: 'Piloto mensual', estado: 'activa', precio: null, moneda: 'Por definir', asistentes: 2, almacenamientoGB: 5, inicio: diasAtras(40), renueva: sumarDias(H, 20), historial: [{ fecha: iso(diasAtras(40), '09:00'), evento: 'alta', detalle: 'Alta del plan piloto (simulada)' }, { fecha: iso(diasAtras(10), '09:00'), evento: 'renovacion', detalle: 'Renovación (simulada)' }] },
-        { id: 's2', consultorio: 'c2', plan: 'Piloto mensual', estado: 'gracia', precio: null, moneda: 'Por definir', asistentes: 2, almacenamientoGB: 5, inicio: diasAtras(70), renueva: sumarDias(H, 3), historial: [{ fecha: iso(diasAtras(2), '09:00'), evento: 'cobro_fallido', detalle: 'Cobro fallido (simulado). Período de gracia de 7 días.' }] }
+        { id: 's1', consultorio: 'c1', plan: 'Piloto mensual', estado: 'activa', precio: 30, moneda: 'USD', instalacion: 70, asistentes: 2, almacenamientoGB: 5, inicio: diasAtras(40), renueva: sumarDias(H, 20), historial: [{ fecha: iso(diasAtras(40), '09:00'), evento: 'alta', detalle: 'Alta del plan piloto (simulada)' }, { fecha: iso(diasAtras(10), '09:00'), evento: 'renovacion', detalle: 'Renovación (simulada)' }] },
+        { id: 's2', consultorio: 'c2', plan: 'Piloto mensual', estado: 'gracia', precio: 30, moneda: 'USD', instalacion: 70, asistentes: 2, almacenamientoGB: 5, inicio: diasAtras(70), renueva: sumarDias(H, 3), historial: [{ fecha: iso(diasAtras(2), '09:00'), evento: 'cobro_fallido', detalle: 'Cobro fallido (simulado). Período de gracia de 7 días.' }] }
       ],
       eventosPago: [],
       soporte: [{ id: 'so-1', consultorio: 'c1', asunto: 'No me llega el código de verificación', estado: 'abierto', fecha: iso(diasAtras(1), '16:00') }],
@@ -166,7 +166,7 @@
   var estado = null;
   function cargar() {
     try { estado = JSON.parse(localStorage.getItem(CLAVE)); } catch (e) { estado = null; }
-    if (!estado || estado.version !== 1) { estado = semilla(); guardar(); }
+    if (!estado || estado.version !== 2) { estado = semilla(); guardar(); }
     return estado;
   }
   function guardar() { try { localStorage.setItem(CLAVE, JSON.stringify(estado)); } catch (e) { /* modo privado */ } }

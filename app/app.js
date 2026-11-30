@@ -122,7 +122,9 @@
     if (m) {
       links.push(['m', 'inicio', 'Escritorio', 'escritorio']);
       if (puede('pacientes') || puede('agenda') || puede('clinico')) links.push(['m/pacientes', 'pacientes', 'Pacientes', 'pacientes']);
+      if (puede('agenda')) links.push(['m/agenda', 'agenda', 'Agenda', 'agenda']);
       if (puede('clinico') || puede('cargar') || puede('preparar')) links.push(['m/documentos', 'docs', 'Documentos', 'documentos']);
+      if (esMedico()) links.push(['m/pagina', 'enlace', 'Página pública', 'pagina']);
       if (esMedico()) links.push(['m/catalogo', 'docs', 'Catálogo', 'catalogo']);
       if (esMedico()) links.push(['m/consultorio', 'consultorio', 'Consultorio', 'consultorio'], ['m/equipo', 'equipo', 'Equipo', 'equipo'], ['m/bitacora', 'bitacora', 'Bitácora', 'bitacora']);
     }
@@ -399,7 +401,7 @@
           '<div class="pub-top"><a class="marca" href="#/portal">' + logo() + '</a><div class="acc"><button class="chip" data-a="salir">' + ico('salir') + 'Salir</button></div></div>' +
           '<div class="placa ficha-placa"><div class="monograma">' + esc(iniciales(c.profesional)) + '</div><div><span class="grabado">' + esc(c.nombre) + '</span><div class="datos"><span>Hola, ' + esc(x.nombre) + '</span><span>C.I. <b>' + esc(cedulaTxt(x.tipo_doc, x.cedula)) + '</b></span></div></div></div>' +
           '<div class="pila" style="margin-top:20px"><div class="caja"><div class="caja-cab"><h2>Mis documentos</h2></div>' + (p.documentos.length ? '<ul class="lista">' + p.documentos.map(function (d) { return '<li class="item"><span class="t">' + esc(d.titulo) + '</span><span class="s">' + esc(d.folio || CLASES[d.clase] || 'Documento') + ' · publicado ' + esc(fecha(d.publicado)) + '</span><span class="d">' + (d.ruta ? '<button class="btn chico" data-a="descargar" data-ruta="' + esc(d.ruta) + '" data-nombre="' + esc(d.titulo) + '">' + ico('docs') + 'Descargar</button>' : d.contenido ? '<button class="btn chico" data-a="descargar-emitido" data-id="' + d.id + '">' + ico('docs') + 'Descargar PDF</button>' : '') + '</span></li>'; }).join('') + '</ul>' : vacio('docs', 'Aún no hay documentos', 'Cuando tu médico publique un informe o resultado, aparecerá aquí.')) + '</div>' +
-          '<div class="caja"><div class="caja-cab"><h2>Mis citas</h2></div>' + (p.citas.length ? '<ul class="lista">' + p.citas.map(function (ci) { return '<li class="item"><span class="t">' + esc(ci.servicio || 'Cita') + '</span><span class="s">' + esc(fecha(ci.inicio)) + '</span><span class="d">' + piloto(ci.estado, ci.estado === 'confirmada' ? 'libre' : '') + '</span></li>'; }).join('') + '</ul>' : vacio('agenda', 'Sin citas enlazadas', 'Puedes reservar desde la página de tu médico.', c.slug ? '<a class="btn sec" href="../demo/#/p/' + esc(c.slug) + '">Ver la página</a>' : '')) + '</div></div>' +
+          '<div class="caja"><div class="caja-cab"><h2>Mis citas</h2></div>' + (p.citas.length ? '<ul class="lista">' + p.citas.map(function (ci) { return '<li class="item"><span class="t">' + esc(ci.servicio || 'Cita') + '</span><span class="s">' + esc(fecha(ci.inicio)) + '</span><span class="d">' + piloto(ci.estado, ci.estado === 'confirmada' ? 'libre' : '') + '</span></li>'; }).join('') + '</ul>' : vacio('agenda', 'Sin citas enlazadas', 'Puedes reservar desde la página de tu médico.', c.slug ? '<a class="btn sec" href="../medicos/#/p/' + esc(c.slug) + '">Ver la página</a>' : '')) + '</div></div>' +
           '<div style="margin-top:20px"><button class="btn sec" data-a="salir" data-salir-portal>' + ico('salir') + 'Cerrar sesión</button></div>' +
           '<p class="texto-2 chico" style="margin-top:32px">© ' + new Date().getFullYear() + ' Altair Health · Diseñado por <a href="https://dgpglobalgroup.com" target="_blank" rel="noopener">DGP Global Group</a></p></main>' };
       });
@@ -427,7 +429,7 @@
           '<div class="prioridad">' + accesos.map(function (a) { return '<a class="accion-grande" href="#/' + a[0] + '">' + ico(a[1]) + '<span><b>' + a[2] + '</b><small>' + a[3] + '</small></span></a>'; }).join('') + '</div>' +
           '<div class="cols">' +
           (npac != null ? '<div class="caja caja-cuerpo"><span class="texto-2 chico">Pacientes activos</span><div style="font-size:34px;font-weight:800" class="num" data-contar="' + (npac || 0) + '">' + (npac || 0) + '</div></div>' : '') +
-          (cs ? '<div class="caja"><div class="caja-cab"><h2>Citas de hoy</h2></div>' + (cs.length ? '<ul class="lista">' + cs.map(function (x) { return '<li class="item"><span class="t">' + esc(x.nombre) + '</span><span class="s">' + esc(fecha(x.inicio)) + '</span><span class="d">' + piloto(x.estado, x.estado === 'confirmada' ? 'libre' : '') + '</span></li>'; }).join('') + '</ul>' : vacio('agenda', 'Sin citas hoy', 'Las reservas de tu página pública aparecen aquí.')) + '</div>' : '') +
+          (cs ? '<div class="caja"><div class="caja-cab"><h2>Citas de hoy</h2><a class="texto-2 chico" href="#/m/agenda">Ver agenda</a></div>' + (cs.length ? '<ul class="lista">' + cs.map(function (x) { return '<li class="item"><span class="t">' + esc(x.nombre) + '</span><span class="s">' + esc(fecha(x.inicio)) + '</span><span class="d">' + piloto(x.estado, x.estado === 'confirmada' ? 'libre' : '') + '</span></li>'; }).join('') + '</ul>' : vacio('agenda', 'Sin citas hoy', 'Las reservas de tu página pública aparecen aquí.')) + '</div>' : '') +
           (bs ? '<div class="caja"><div class="caja-cab"><h2>Consultas sin cerrar</h2></div>' + (bs.length ? '<ul class="lista">' + bs.map(function (b) { return '<li><a class="item apila" href="#/m/consulta/' + b.id + '"><span class="t">' + esc((b.datos && b.datos.motivo) || 'Consulta sin motivo') + '</span><span class="s">Abierta ' + esc(fecha(b.creada)) + '</span><span class="d">' + piloto('Borrador', 'pend') + ico('flecha') + '</span></a></li>'; }).join('') + '</ul>' : '<div class="caja-cuerpo texto-2 chico">Todas tus consultas están cerradas.</div>') + '</div>' : '') +
           '</div>' + '<div style="margin-top:18px">' + nota('', 'Récipes en PDF y la agenda del personal se suman en las próximas etapas. Mientras tanto puedes verlos en el <a href="../demo/">prototipo</a>.') + '</div>',
           after: function () { if (window.Altair.observarContadores) window.Altair.observarContadores(app); } };
@@ -436,7 +438,7 @@
   });
   ruta('mas', function () {
     return personal('mas', null, function () {
-      var l = [['m/documentos', 'docs', 'Documentos', puede('clinico') || puede('cargar') || puede('preparar')], ['m/catalogo', 'docs', 'Catálogo de medicamentos', esMedico()], ['m/consultorio', 'consultorio', 'Consultorio', esMedico()], ['m/equipo', 'equipo', 'Equipo', esMedico()], ['m/bitacora', 'bitacora', 'Bitácora', esMedico()], ['admin', 'escudo', 'Verificación', cuenta.admin], ['cuenta', 'usuario', 'Mi cuenta', true]].filter(function (x) { return x[3]; });
+      var l = [['m/agenda', 'agenda', 'Agenda', puede('agenda')], ['m/agenda/ajustes', 'reloj', 'Horarios y servicios', puede('agenda')], ['m/pagina', 'enlace', 'Página pública', esMedico()], ['m/documentos', 'docs', 'Documentos', puede('clinico') || puede('cargar') || puede('preparar')], ['m/catalogo', 'docs', 'Catálogo de medicamentos', esMedico()], ['m/consultorio', 'consultorio', 'Consultorio', esMedico()], ['m/equipo', 'equipo', 'Equipo', esMedico()], ['m/bitacora', 'bitacora', 'Bitácora', esMedico()], ['admin', 'escudo', 'Verificación', cuenta.admin], ['cuenta', 'usuario', 'Mi cuenta', true]].filter(function (x) { return x[3]; });
       return { titulo: 'Más', html: cab('Más') + '<ul class="lista caja">' + l.map(function (x) { return '<li><a class="item" href="#/' + x[0] + '"><span class="t">' + x[2] + '</span><span class="d">' + ico('flecha') + '</span></a></li>'; }).join('') + '</ul>' };
     });
   });
@@ -1060,6 +1062,147 @@
     sb.from('altair_firmas').upsert(fila, { onConflict: 'consultorio_id' }).then(falla).then(function () { avisar('Quitado'); pintarFirmas(); }, function (e) { avisar(msg(e)); });
   };
 
+
+  /* ---------- Agenda del personal y página pública (Etapa 7) ---------- */
+  var DIAS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+  function hoyCaracas() { return new Date().toLocaleDateString('en-CA', { timeZone: 'America/Caracas' }); }
+  function sumarDias(f, n) { var d = new Date(f + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+  function hora12(h) { var p = String(h).split(':'), x = Number(p[0]); return ((x % 12) || 12) + ':' + p[1] + (x < 12 ? ' am' : ' pm'); }
+  var EST_CITA = { confirmada: ['Confirmada', 'libre'], atendida: ['Atendida', 'info'], inasistencia: ['Inasistencia', 'anul'], cancelada: ['Cancelada', ''] };
+  var agendaCfg = null;
+  ruta('m/agenda', function (qs) {
+    return personal('agenda', 'agenda', function (m) {
+      var f = /^\d{4}-\d{2}-\d{2}$/.test(qs.f || '') ? qs.f : hoyCaracas();
+      return Promise.all([rpc('altair_agenda_dia', { c: m.consultorio_id, p_fecha: f }), rpc('altair_config_agenda', { c: m.consultorio_id })]).then(function (r) {
+        var a = r[0], cfg = r[1]; agendaCfg = cfg;
+        var dia = DIAS[new Date(f + 'T12:00:00Z').getUTCDay()];
+        var items = a.citas.map(function (c) { return { t: c.hora, html: filaCita(c) }; }).concat(a.bloqueos.map(function (b) { return { t: b.desde, html: '<li class="item apila"><span class="t">' + esc(hora12(b.desde)) + '–' + esc(hora12(b.hasta)) + ' · Bloqueado' + (b.motivo ? ' · ' + esc(b.motivo) : '') + '</span><span class="s">No se ofrece en la página pública</span><span class="d">' + piloto('Bloqueo', 'anul') + '<button class="btn chico fantasma" data-a="desbloquear" data-id="' + b.id + '">Quitar</button></span></li>' }; })).sort(function (x, y) { return x.t < y.t ? -1 : 1; });
+        return { titulo: 'Agenda', html: cab('Agenda', dia + ' ' + esc(soloFecha(f)) + ' · hora de Venezuela' + (a.horario.length ? ' · atiende ' + a.horario.map(function (h) { return hora12(h.desde) + ' a ' + hora12(h.hasta); }).join(' y ') : ' · sin horario este día'), '<button class="btn" data-a="cita-manual" data-f="' + f + '">' + ico('nueva') + 'Nueva cita</button><button class="btn sec" data-a="bloquear" data-f="' + f + '">Bloquear horas</button>') +
+          '<div class="chips" style="margin-bottom:14px;align-items:center"><a class="chip" href="#/m/agenda?f=' + sumarDias(f, -1) + '">' + ico('atras') + 'Anterior</a><a class="chip' + (f === hoyCaracas() ? ' activo' : '') + '" href="#/m/agenda">Hoy</a><a class="chip" href="#/m/agenda?f=' + sumarDias(f, 1) + '">Siguiente</a>' +
+          '<form data-form="ir-fecha" style="display:flex;gap:6px;align-items:center"><label class="visually-hidden" for="fa">Fecha</label><input id="fa" type="date" name="f" value="' + f + '" class="entrada" style="min-height:38px;padding:6px 10px"><button class="btn sec chico" type="submit">Ir</button></form></div>' +
+          (a.feriado ? nota('pend', '<b>Feriado:</b> ' + esc(a.feriado) + '. La página pública no ofrece turnos este día.') : '') +
+          '<div class="caja" style="margin-top:12px">' + (items.length ? '<ul class="lista">' + items.map(function (x) { return x.html; }).join('') + '</ul>' : vacio('agenda', 'Sin citas este día', 'Las reservas de tu página y las que agendes aquí aparecen en esta lista.')) + '</div>' +
+          '<p style="margin-top:14px"><a class="enlace-sub" href="#/m/agenda/ajustes">Horarios, servicios y feriados</a></p>' };
+      });
+    });
+  });
+  function filaCita(c) {
+    var e = EST_CITA[c.estado] || [c.estado, ''];
+    return '<li class="item apila"><span class="t"><span class="num">' + esc(hora12(c.hora)) + '</span> · ' + esc(c.paciente ? c.paciente.nombre : c.nombre) + '</span><span class="s">' + esc(c.servicio || '') + ' · ' + (c.origen === 'web' ? 'Reserva web' : 'Manual') + (c.contacto ? ' · ' + esc(c.contacto) : '') + (c.paciente ? '' : ' · sin ficha vinculada') + '</span>' +
+      '<span class="d" style="flex-wrap:wrap;gap:6px">' + piloto(e[0], e[1]) +
+      (c.estado === 'confirmada' ? '<button class="btn chico sec" data-a="estado-cita" data-id="' + c.id + '" data-v="atendida">Atendida</button><button class="btn chico sec" data-a="estado-cita" data-id="' + c.id + '" data-v="inasistencia">No vino</button><button class="btn chico fantasma" data-a="estado-cita" data-id="' + c.id + '" data-v="cancelada">Cancelar</button>' : '') +
+      (c.paciente ? '<a class="btn chico fantasma" href="#/m/paciente/' + c.paciente.id + '">Ver ficha</a>' : '<button class="btn chico fantasma" data-a="vincular-cita" data-id="' + c.id + '" data-n="' + esc(c.nombre) + '">Vincular a ficha</button>') + '</span></li>';
+  }
+  FORMS['ir-fecha'] = function (f, d) { ir('m/agenda?f=' + d.f); };
+  ACC['estado-cita'] = function (el) {
+    var v = el.dataset.v, hacer = function () { return rpc('altair_estado_cita', { p_id: el.dataset.id, p_estado: v }).then(function () { avisar({ atendida: 'Marcada como atendida', inasistencia: 'Marcada como inasistencia', cancelada: 'Cita cancelada. El horario vuelve a estar libre.' }[v]); render(); }); };
+    if (v === 'cancelada') dialogo({ titulo: 'Cancelar la cita', texto: 'El horario vuelve a ofrecerse en la página pública. Queda en el historial de la cita.', peligro: true, confirmar: 'Cancelar cita', cancelar: 'Volver', alAceptar: hacer });
+    else hacer().catch(function (e) { avisar(msg(e)); });
+  };
+  ACC['cita-manual'] = function (el) {
+    var cfg = agendaCfg || { servicios: [] };
+    dialogo({ titulo: 'Nueva cita', texto: 'Reserva manual. Si el horario choca con otra cita o un bloqueo, el sistema no la guarda.',
+      cuerpo: '<label class="campo"><span>Servicio</span><select name="servicio">' + cfg.servicios.map(function (s) { return '<option value="' + esc(s.id) + '">' + esc(s.nombre) + ' · ' + s.minutos + ' min</option>'; }).join('') + '</select></label>' +
+        '<div class="rejilla-form dos"><label class="campo"><span>Fecha</span><input type="date" name="fecha" value="' + esc(el.dataset.f) + '" required></label><label class="campo"><span>Hora</span><input type="time" name="hora" required step="300"></label></div>' +
+        '<label class="campo"><span>Paciente (cédula o nombre)</span><input name="busca" data-buscar-cita autocomplete="off" placeholder="Busca una ficha existente"></label><input type="hidden" name="paciente"><div id="res-cita" class="texto-2 chico"></div>' +
+        '<label class="campo"><span>Nombre (si no tiene ficha)</span><input name="nombre"></label><label class="campo"><span>Teléfono o correo</span><input name="contacto"></label>',
+      confirmar: 'Agendar', alAceptar: function (d) { return rpc('altair_cita_manual', { c: miembro().consultorio_id, p_servicio: d.servicio, p_fecha: d.fecha, p_hora: d.hora.slice(0, 5), p_nombre: d.nombre || null, p_contacto: d.contacto || null, p_paciente: d.paciente || null }).then(function () { avisar('Cita agendada'); ir('m/agenda?f=' + d.fecha); render(); }); } });
+  };
+  var tBuscaCita = null;
+  document.addEventListener('input', function (ev) {
+    var el = ev.target; if (!el.hasAttribute || !el.hasAttribute('data-buscar-cita')) return;
+    clearTimeout(tBuscaCita); var t = el.value.trim(), out = document.getElementById('res-cita'), form = el.form;
+    form.paciente.value = '';
+    if (t.length < 2) { out.innerHTML = ''; return; }
+    tBuscaCita = setTimeout(function () {
+      var dg = digitos(t), c = sb.from('altair_pacientes').select('id,tipo_doc,cedula,nombre,apellido').eq('consultorio_id', miembro().consultorio_id).eq('archivado', false).limit(6);
+      c = dg.length >= 3 ? c.like('cedula', '%' + dg + '%') : c.or('nombre.ilike.%' + t.replace(/[,()%]/g, '') + '%,apellido.ilike.%' + t.replace(/[,()%]/g, '') + '%');
+      c.then(falla).then(function (l) { out.innerHTML = l.length ? l.map(function (p) { return '<button type="button" class="chip" data-a="elegir-pac" data-id="' + p.id + '" data-n="' + esc(p.nombre + ' ' + p.apellido) + '" style="margin:4px 4px 0 0">' + esc(p.nombre + ' ' + p.apellido) + ' · ' + esc(cedulaTxt(p.tipo_doc, p.cedula)) + '</button>'; }).join('') : 'Sin fichas con ese dato.'; });
+    }, 250);
+  });
+  ACC['elegir-pac'] = function (el) { var f = el.closest('form'); f.paciente.value = el.dataset.id; f.busca.value = el.dataset.n; f.nombre.value = el.dataset.n; document.getElementById('res-cita').innerHTML = 'Ficha elegida: ' + esc(el.dataset.n); };
+  ACC['vincular-cita'] = function (el) {
+    dialogo({ titulo: 'Vincular a una ficha', texto: 'La reserva web no da acceso a la historia. Vincúlala a la ficha del paciente cuando llegue.',
+      cuerpo: '<label class="campo"><span>Cédula o nombre</span><input name="busca" data-buscar-cita autocomplete="off" value="' + esc(el.dataset.n || '') + '"></label><input type="hidden" name="paciente"><input type="hidden" name="nombre"><div id="res-cita" class="texto-2 chico"></div>',
+      confirmar: 'Vincular', alAceptar: function (d) { if (!d.paciente) throw new Error('Elige la ficha en la lista.'); return rpc('altair_vincular_cita', { p_id: el.dataset.id, p_paciente: d.paciente }).then(function () { avisar('Cita vinculada a la ficha'); render(); }); },
+      despues: function (dl) { var i = dl.querySelector('[data-buscar-cita]'); i.dispatchEvent(new Event('input', { bubbles: true })); } });
+  };
+  ACC['bloquear'] = function (el) {
+    dialogo({ titulo: 'Bloquear horas', texto: 'Pausas, ausencias o reuniones: esas horas desaparecen de la página pública.',
+      cuerpo: '<label class="campo"><span>Fecha</span><input type="date" name="fecha" value="' + esc(el.dataset.f) + '" required></label><div class="rejilla-form dos"><label class="campo"><span>Desde</span><input type="time" name="desde" required></label><label class="campo"><span>Hasta</span><input type="time" name="hasta" required></label></div><label class="campo"><span>Motivo (solo personal)</span><input name="motivo"></label>',
+      confirmar: 'Bloquear', alAceptar: function (d) { return rpc('altair_bloquear', { c: miembro().consultorio_id, p_fecha: d.fecha, p_desde: d.desde.slice(0, 5), p_hasta: d.hasta.slice(0, 5), p_motivo: d.motivo || null }).then(function () { avisar('Horas bloqueadas'); ir('m/agenda?f=' + d.fecha); render(); }); } });
+  };
+  ACC['desbloquear'] = function (el) { rpc('altair_desbloquear', { p_id: el.dataset.id }).then(function () { avisar('Bloqueo quitado'); render(); }, function (e) { avisar(msg(e)); }); };
+
+  ruta('m/agenda/ajustes', function () {
+    return personal('agenda', 'agenda', function (m) {
+      return rpc('altair_config_agenda', { c: m.consultorio_id }).then(function (cfg) {
+        var porDia = {}; cfg.horarios.forEach(function (h) { (porDia[h.dia] = porDia[h.dia] || []).push(h); });
+        var r = cfg.reglas || {};
+        var tramo = function (d, i, h) { return '<input type="time" name="h' + d + '_' + i + '_desde" value="' + esc(h ? h.desde : '') + '" class="entrada" style="min-height:40px;padding:6px 8px" aria-label="' + DIAS[d] + ' desde, tramo ' + (i + 1) + '"> a <input type="time" name="h' + d + '_' + i + '_hasta" value="' + esc(h ? h.hasta : '') + '" class="entrada" style="min-height:40px;padding:6px 8px" aria-label="' + DIAS[d] + ' hasta, tramo ' + (i + 1) + '">'; };
+        return { titulo: 'Horarios y servicios', html: cab('Horarios y servicios', 'La página pública solo ofrece turnos dentro de estos horarios, sin feriados ni bloqueos. Hora de Venezuela.', null, ['m/agenda', 'Agenda']) +
+          '<form data-form="ajustes-agenda" class="pila" novalidate>' +
+          '<div class="caja"><div class="caja-cab"><h2>Días y horas de atención</h2></div><div class="caja-cuerpo pila">' + [1, 2, 3, 4, 5, 6, 0].map(function (d) { var hs = porDia[d] || []; return '<div style="display:grid;gap:6px"><b>' + DIAS[d] + '</b><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">' + tramo(d, 0, hs[0]) + '<span class="texto-2 chico">y</span>' + tramo(d, 1, hs[1]) + '</div></div>'; }).join('') + '<p class="texto-2 chico" style="margin:0">Deja vacío lo que no atiendas. El segundo tramo sirve para la tarde.</p></div></div>' +
+          '<div class="caja"><div class="caja-cab"><h2>Servicios</h2></div><div class="caja-cuerpo pila">' + cfg.servicios.concat([{ id: '', nombre: '', minutos: 20, publico: true }]).map(function (s, i) { return '<div class="rejilla-form dos" style="align-items:end"><label class="campo"><span>' + (s.id ? 'Servicio' : 'Nuevo servicio') + '</span><input name="s' + i + '_nombre" value="' + esc(s.nombre) + '"' + (s.id ? ' required' : ' placeholder="Opcional"') + '><input type="hidden" name="s' + i + '_id" value="' + esc(s.id) + '"></label><div style="display:flex;gap:10px;align-items:end"><label class="campo" style="flex:1"><span>Minutos</span><input type="number" min="5" max="240" step="5" name="s' + i + '_min" value="' + s.minutos + '"></label><label class="check" style="padding-bottom:12px"><input type="checkbox" name="s' + i + '_pub"' + (s.publico ? ' checked' : '') + '> En la web</label></div></div>'; }).join('') + '</div></div>' +
+          '<div class="caja"><div class="caja-cab"><h2>Reglas de reserva</h2></div><div class="caja-cuerpo rejilla-form dos">' +
+          '<label class="campo"><span>Cada cuántos minutos empieza un turno</span><input type="number" name="paso" min="5" max="120" step="5" value="' + (r.paso_min || 20) + '"></label>' +
+          '<label class="campo"><span>Anticipación mínima (minutos)</span><input type="number" name="antic" min="0" step="15" value="' + (r.anticipacion_min != null ? r.anticipacion_min : 120) + '"></label>' +
+          '<label class="campo"><span>Reservar hasta (días)</span><input type="number" name="ventana" min="1" max="120" value="' + (r.ventana_dias || 30) + '"></label>' +
+          '<label class="campo"><span>Cancelar hasta (horas antes)</span><input type="number" name="plazo" min="0" max="168" value="' + (r.plazo_cancelacion_h != null ? r.plazo_cancelacion_h : 12) + '"></label></div></div>' +
+          '<div class="caja"><div class="caja-cab"><h2>Feriados y ausencias de día completo</h2></div><div class="caja-cuerpo pila"><label class="campo"><span>Una fecha por línea: AAAA-MM-DD nombre</span><textarea name="feriados" placeholder="2026-12-24 Nochebuena">' + esc(cfg.feriados.map(function (x) { return x.fecha + ' ' + x.nombre; }).join('\n')) + '</textarea></label></div></div>' +
+          '<div data-err></div><div><button class="btn" type="submit">Guardar</button></div></form>' };
+      });
+    });
+  });
+  FORMS['ajustes-agenda'] = function (f, d) {
+    var horarios = [];
+    [0, 1, 2, 3, 4, 5, 6].forEach(function (dd) { [0, 1].forEach(function (i) { var a = d['h' + dd + '_' + i + '_desde'], b = d['h' + dd + '_' + i + '_hasta']; if (a && b) horarios.push({ dia: dd, desde: a.slice(0, 5), hasta: b.slice(0, 5) }); else if (a || b) throw new Error('Completa las dos horas de ' + DIAS[dd] + '.'); }); });
+    var servicios = [];
+    for (var i = 0; d['s' + i + '_min'] !== undefined; i++) { if (!d['s' + i + '_nombre']) continue; servicios.push({ id: d['s' + i + '_id'] || '', nombre: d['s' + i + '_nombre'], minutos: Number(d['s' + i + '_min']), publico: !!f['s' + i + '_pub'].checked }); }
+    var feriados = (d.feriados || '').split('\n').map(function (l) { var m = /^(\d{4}-\d{2}-\d{2})\s*(.*)$/.exec(l.trim()); return m ? { fecha: m[1], nombre: m[2] } : null; }).filter(Boolean);
+    return rpc('altair_guardar_agenda', { c: miembro().consultorio_id, p_horarios: horarios, p_servicios: servicios, p_reglas: { paso_min: Number(d.paso), anticipacion_min: Number(d.antic), ventana_dias: Number(d.ventana), plazo_cancelacion_h: Number(d.plazo) }, p_feriados: feriados })
+      .then(function () { avisar('Agenda guardada'); ir('m/agenda'); });
+  };
+
+  var CAMPOS_PAG = [['nombre', 'Nombre profesional'], ['especialidad', 'Especialidad'], ['credenciales', 'Credenciales (M.P.P.S., C.M.)'], ['descripcion', 'Descripción'], ['servicios', 'Servicios y duración'], ['ubicacion', 'Dirección'], ['telefono', 'Teléfono'], ['correo', 'Correo'], ['logo', 'Logo']];
+  ruta('m/pagina', function () {
+    return personal('pagina', 'medico', function (m) {
+      return Promise.all([rpc('altair_config_agenda', { c: m.consultorio_id }), datosConsultorio(m.consultorio_id), sb.from('altair_consultorios').select('slug,verificacion,descripcion,correo').eq('id', m.consultorio_id).single().then(falla)]).then(function (r) {
+        var pg = r[0].pagina || { campos: {} }, c = r[1], x = r[2], url = location.origin + location.pathname.replace(/app\/?$/, '') + 'medicos/' + x.slug;
+        var ver = x.verificacion === 'verificado';
+        return { titulo: 'Página pública', html: cab('Página pública', 'Elige qué se muestra. Nunca se publican fichas, cédulas, citas ajenas ni tu firma.', pg.publicada ? piloto('Publicada', 'libre') : piloto('Oculta', '')) +
+          (ver ? '' : nota('pend', '<b>Tu página se publica cuando soporte apruebe tu verificación profesional.</b> Mientras tanto puedes prepararla.')) +
+          '<div class="cols" style="margin-top:14px"><form class="caja" data-form="pagina"><div class="caja-cab"><h2>Campos visibles</h2></div>' + CAMPOS_PAG.map(function (k) { return interruptor(k[0], k[1], '', pg.campos && pg.campos[k[0]]); }).join('') +
+          '<div class="caja-cuerpo" style="display:flex;gap:8px;flex-wrap:wrap;border-top:1px solid var(--linea-2)"><button class="btn" type="submit" name="accion" value="publicar"' + (ver ? '' : ' disabled') + '>' + (pg.publicada ? 'Guardar cambios' : 'Publicar página') + '</button>' + (pg.publicada ? '<button class="btn sec" type="submit" name="accion" value="ocultar">Ocultar página</button>' : '<button class="btn sec" type="submit" name="accion" value="guardar">Guardar sin publicar</button>') + '</div><div data-err style="padding:0 18px 18px"></div></form>' +
+          '<div class="pila"><div class="caja"><div class="caja-cab"><h2>Vista previa</h2></div><div class="caja-cuerpo" id="vista-pagina"></div></div>' +
+          '<div class="caja caja-cuerpo"><span class="texto-2 chico">Tu dirección</span>' + enlaceCopia(url) + '<p class="texto-2 chico" style="margin:8px 0 0">' + (pg.publicada ? '<a href="' + esc(url) + '" target="_blank" rel="noopener">Abrir mi página</a>' : 'Se activa al publicar.') + '</p></div></div></div>',
+          after: function () { vistaPagina(c, x, pg.campos || {}, r[0].servicios); } };
+      });
+    });
+  });
+  var vistaDatos = null;
+  function vistaPagina(c, x, campos, servicios) {
+    vistaDatos = { c: c, x: x, servicios: servicios };
+    var v = document.getElementById('vista-pagina'); if (!v) return;
+    var k = campos;
+    v.innerHTML = '<div style="border:1px solid var(--linea);border-radius:10px;padding:16px;background:#fff"><span class="grabado" style="font-size:13px;color:var(--tx3)">' + esc(c.nombre) + '</span>' +
+      '<h3 style="margin:6px 0 2px;font-size:22px;letter-spacing:-.02em">' + esc(k.nombre ? c.profesional : c.nombre) + '</h3>' + (k.especialidad ? '<p style="margin:0;color:var(--tx2)">' + esc(c.especialidad) + '</p>' : '') +
+      (k.credenciales && c.credenciales ? '<p class="texto-2 chico" style="margin:6px 0 0">' + esc(c.credenciales) + '</p>' : '') + (k.descripcion && x.descripcion ? '<p style="margin:10px 0 0">' + esc(x.descripcion) + '</p>' : '') +
+      (k.servicios ? '<ul style="margin:10px 0 0;padding-left:18px">' + servicios.filter(function (s) { return s.publico; }).map(function (s) { return '<li>' + esc(s.nombre) + ' · ' + s.minutos + ' min</li>'; }).join('') + '</ul>' : '') +
+      (k.ubicacion && c.direccion ? '<p class="texto-2 chico" style="margin:10px 0 0">' + esc(c.direccion) + '</p>' : '') + (k.telefono && c.telefono ? '<p class="texto-2 chico" style="margin:4px 0 0">' + esc(c.telefono) + '</p>' : '') + (k.correo && x.correo ? '<p class="texto-2 chico" style="margin:4px 0 0">' + esc(x.correo) + '</p>' : '') +
+      '<div style="display:flex;gap:8px;margin-top:14px"><span class="btn chico">Agendar cita</span><span class="btn chico sec">Entrar al portal</span></div></div>';
+  }
+  document.addEventListener('change', function (ev) {
+    var f = ev.target.form; if (!f || f.dataset.form !== 'pagina' || !vistaDatos) return;
+    var k = {}; CAMPOS_PAG.forEach(function (c) { k[c[0]] = !!f[c[0]].checked; }); vistaPagina(vistaDatos.c, vistaDatos.x, k, vistaDatos.servicios);
+  });
+  FORMS['pagina'] = function (f) {
+    var accion = f.dataset.accion || 'guardar', k = {};
+    CAMPOS_PAG.forEach(function (c) { k[c[0]] = !!f[c[0]].checked; });
+    var pub = accion === 'publicar' ? true : accion === 'ocultar' ? false : false;
+    return rpc('altair_guardar_pagina', { c: miembro().consultorio_id, p_publicada: pub, p_campos: k }).then(function () { avisar(pub ? 'Página publicada' : accion === 'ocultar' ? 'Página oculta' : 'Cambios guardados'); render(); });
+  };
+
   /* ---------- Consultorio ---------- */
   ruta('m/consultorio', function () {
     return personal('consultorio', 'medico', function (m) {
@@ -1195,7 +1338,8 @@
     var f = ev.target; if (!f.dataset || !FORMS[f.dataset.form]) return;
     ev.preventDefault();
     if (!f.checkValidity()) { f.reportValidity(); return; }
-    var b = f.querySelector('button[type=submit]'), err = f.querySelector('[data-err]');
+    f.dataset.accion = (ev.submitter && ev.submitter.value) || '';
+    var b = ev.submitter || f.querySelector('button[type=submit]'), err = f.querySelector('[data-err]');
     if (b) b.disabled = true; if (err) err.innerHTML = '';
     Promise.resolve().then(function () { return FORMS[f.dataset.form](f, datosForm(f)); }).then(function () { if (b && document.body.contains(b)) b.disabled = false; }, function (e) {
       if (b) b.disabled = false; if (err) err.innerHTML = error(e); else avisar(msg(e));

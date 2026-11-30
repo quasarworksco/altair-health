@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Altair Health</title>
+<meta name="robots" content="noindex">
+<script>
+  /* Direcciones cortas: /medicos/<slug> abre la página pública del médico */
+  (function () {
+    var m = /^\/medicos\/([a-z0-9-]{3,60})\/?$/.exec(location.pathname);
+    location.replace(m ? '/medicos/#/p/' + m[1] : '/');
+  })();
+</script>
+</head>
+<body style="font-family:system-ui,sans-serif;padding:24px">Redirigiendo… <a href="/">Ir a Altair Health</a></body>
+</html>

@@ -5,6 +5,8 @@
 (function () {
   'use strict';
   var D = window.AltairDatos; D.cargar();
+  /* Modo público (/medicos/): solo página del médico, reserva y gestión de la cita, sin barra del prototipo ni datos ficticios */
+  var PUB = !!window.ALTAIR_PUBLICO;
   var S = D.S;
   var app = document.getElementById('app');
 
@@ -119,7 +121,7 @@
       '<div>' + ico('globo') + '<b>Cuándo se publica</b><span>' + publica + '</span></div></div>';
   }
   function nota(tipo, html, icono) { return '<div class="nota ' + (tipo || '') + '">' + ico(icono || (tipo === 'pend' || tipo === 'anul' ? 'alerta' : tipo === 'libre' ? 'check' : 'info')) + '<div>' + html + '</div></div>'; }
-  function simulado(html) { return '<div class="nota sim">' + ico('info') + '<div><b>Integración simulada.</b> ' + html + '</div></div>'; }
+  function simulado(html) { if (PUB) return ''; return '<div class="nota sim">' + ico('info') + '<div><b>Integración simulada.</b> ' + html + '</div></div>'; }
   function cab(titulo, sub, acciones, volver) {
     return (volver ? '<a class="volver" href="#/' + volver[0] + '">' + ico('atras') + esc(volver[1]) + '</a>' : '') +
       '<div class="pag-cab"><div><h1 tabindex="-1">' + titulo + '</h1>' + (sub ? '<p>' + sub + '</p>' : '') + '</div>' + (acciones ? '<div class="acciones">' + acciones + '</div>' : '') + '</div>';
@@ -266,13 +268,15 @@
   var ultimaRuta = '', entrando = false;
   function render() {
     var r = parse(), html = '', after = null, titulo = 'Prototipo';
+    if (PUB && !/^(p\/[^/]+(\/reservar)?|gestion\/[^/]+)$/.test(r.path)) { location.replace('../'); return; }
+    if (PUB && nube.caida) { app.innerHTML = '<main class="publica" id="contenido" style="max-width:520px"><div class="caja">' + vacio('info', 'No pudimos cargar la agenda', 'Revisa tu conexión e intenta de nuevo en unos minutos.', '<button class="btn" type="button" onclick="location.reload()">Reintentar</button>', 'h1') + '</div></main>'; return; }
     entrando = r.path !== ultimaRuta;
     for (var i = 0; i < RUTAS.length; i++) {
       var m = r.path.match(RUTAS[i].re);
       if (m) { var out = RUTAS[i].fn.apply(null, m.slice(1).concat([r.q])); if (typeof out === 'string') html = out; else { html = out.html; after = out.after; titulo = out.titulo || titulo; } break; }
     }
     if (!html) html = '<main class="lobby" id="contenido">' + vacio('info', 'Esta pantalla no existe', 'Vuelve al inicio del prototipo.', '<a class="btn" href="#/">Ir al inicio</a>', 'h1') + '</main>';
-    app.innerHTML = barraDemo() + html;
+    app.innerHTML = (PUB ? '' : barraDemo()) + html;
     document.title = titulo + ' · Altair Health';
     var cambio = r.path !== ultimaRuta; ultimaRuta = r.path;
     if (cambio) { window.scrollTo(0, 0); var h1 = q('h1', app); if (h1 && document.activeElement === document.body) h1.focus({ preventScroll: true }); }
@@ -307,11 +311,12 @@
   function consPorSlug(slug) { return S().consultorios.filter(function (c) { return c.slug === slug; })[0]; }
   var NUBE = window.AltairNube || null, nube = { pag: {}, disp: {}, cita: {}, caida: false, pend: {} };
   function usaNube() { return !!NUBE && !nube.caida; }
-  function caer(e) { if (window.console) console.warn('Supabase no respondió; se usan datos locales.', e); nube.caida = true; render(); }
+  function caer(e) { if (window.console) console.warn(PUB ? 'Supabase no respondió.' : 'Supabase no respondió; se usan datos locales.', e); nube.caida = true; render(); }
   function pedir(clave, prom, guardar) {
     if (nube.pend[clave]) return; nube.pend[clave] = true;
     prom.then(function (r) { delete nube.pend[clave]; guardar(r); render(); }, function (e) { delete nube.pend[clave]; caer(e); });
   }
+  function enlacePortal(c, slug) { return PUB ? '../app/#/acceso?tipo=paciente&c=' + encodeURIComponent(slug) : '#/acceso?tipo=paciente&c=' + c.portal; }
   function textoHorario(hs) {
     var NOM = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'], por = {};
     (hs || []).forEach(function (h) { (por[h.dia] = por[h.dia] || []).push(D.hora12(h.desde) + ' a ' + D.hora12(h.hasta)); });
@@ -387,13 +392,13 @@
     if (src.estado === 'no') return { titulo: 'Página no disponible', html: '<main class="publica" id="contenido">' + vacio('oculto', 'Esta página no está publicada', 'El médico la ocultó o todavía la está preparando.', '<a class="btn sec" href="#/">Volver</a>', 'h1') + '</main>' };
     var c = src.c, cmp = src.campos;
     return { titulo: c.profesional, html: '<main class="publica" id="contenido">' +
-      '<div class="pub-top"><a class="marca" href="#/">' + logo() + '</a><div class="acc"><a class="btn sec chico" href="#/acceso?tipo=paciente&c=' + c.portal + '">Entrar al portal</a><a class="btn chico" href="#/p/' + slug + '/reservar">Agendar cita</a></div></div>' +
+      '<div class="pub-top"><a class="marca" href="' + (PUB ? '../' : '#/') + '">' + logo() + '</a><div class="acc"><a class="btn sec chico" href="' + enlacePortal(c, slug) + '">Entrar al portal</a><a class="btn chico" href="#/p/' + slug + '/reservar">Agendar cita</a></div></div>' +
       placaPublica(c, cmp) +
       '<div class="pub-grid"><div class="caja caja-cuerpo">' + bloquePublico(c, cmp) + '</div>' +
       '<div class="caja reserva-lateral"><div class="caja-cab"><h2>Próximos turnos libres</h2>' + sello(src) + '</div><div class="caja-cuerpo">' + proximosHtml(c) +
       '<a class="btn ancho" style="margin-top:14px" href="#/p/' + slug + '/reservar">Agendar cita</a><p class="texto-2 chico" style="margin:12px 0 0">Hora de Caracas. Reservar no crea una cuenta clínica. Tus documentos se ven en el portal cuando el consultorio te invite.</p></div></div></div>' +
       '<p class="texto-2 chico" style="margin-top:28px">Página de muestra con datos ficticios · Hecha con Altair Health</p>' +
-      '</main><div class="barra-acciones"><a class="btn sec" href="#/acceso?tipo=paciente&c=' + c.portal + '">Entrar al portal</a><a class="btn" href="#/p/' + slug + '/reservar">Agendar cita</a></div>' + htmlGuia(true) };
+      '</main><div class="barra-acciones"><a class="btn sec" href="' + enlacePortal(c, slug) + '">Entrar al portal</a><a class="btn" href="#/p/' + slug + '/reservar">Agendar cita</a></div>' + htmlGuia(true) };
   });
 
   /* ---------- Reserva ---------- */
@@ -449,7 +454,7 @@
         (R.intentos ? '<p class="msg-error" style="color:var(--anul);font-weight:600;margin:0">Código incorrecto. Te quedan ' + (5 - R.intentos) + ' intentos.</p>' : '') +
         (R.error ? '<p class="msg-error" style="color:var(--anul);font-weight:600;margin:0">' + esc(R.error) + '</p>' : '') +
         '<button class="btn' + (R.enviando ? ' cargando' : '') + '" type="submit">' + (R.enviando ? 'Confirmando…' : 'Confirmar cita') + '</button></form>' +
-        '<details style="margin-top:22px" class="caja caja-cuerpo"><summary style="cursor:pointer;font-weight:600">Pruebas del prototipo</summary><p class="texto-2 chico">Simula que otra persona confirma este mismo turno mientras completas el formulario. Al confirmar verás alternativas.</p><button class="btn sec chico" type="button" data-a="res-ocupar">Otra persona toma este turno</button></details>';
+        (PUB ? '' : '<details style="margin-top:22px" class="caja caja-cuerpo"><summary style="cursor:pointer;font-weight:600">Pruebas del prototipo</summary><p class="texto-2 chico">Simula que otra persona confirma este mismo turno mientras completas el formulario. Al confirmar verás alternativas.</p><button class="btn sec chico" type="button" data-a="res-ocupar">Otra persona toma este turno</button></details>');
     } else if (R.paso === 6) {
       var ci = R.resultado, s2 = P.servicio(src, ci.servicio);
       h = '<div style="text-align:center;padding:8px 0 4px"><span class="piloto libre" style="font-size:14px">Cita confirmada</span><h2 style="font-size:24px;margin:14px 0 4px">Te esperamos</h2><p class="texto-2" style="margin:0">Guarda este enlace para cancelar o reprogramar.</p></div>' +
@@ -766,7 +771,10 @@
     var esCorreo = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.contacto), esTel = d.contacto.replace(/\D/g, '').length >= 10;
     if (!esCorreo && !esTel) err('contacto', 'Escribe un teléfono de 11 dígitos o un correo válido.');
     if (!ok) return;
-    reserva.nombre = d.nombre; reserva.contacto = d.contacto; reserva.codigo = String(100000 + Math.floor(Math.random() * 899999)); reserva.intentos = 0; reserva.clave = D.id('idem') + D.id('k'); reserva.paso = 5; reserva.error = null; render();
+    reserva.nombre = d.nombre; reserva.contacto = d.contacto; reserva.codigo = String(100000 + Math.floor(Math.random() * 899999)); reserva.intentos = 0; reserva.clave = D.id('idem') + D.id('k'); reserva.paso = 5; reserva.error = null;
+    /* En la página pública real no hay proveedor de SMS o correo todavía: se confirma sin código (límite de reservas por contacto en el servidor) */
+    if (PUB) { confirmarReserva(reserva.nombre, reserva.contacto, null); return; }
+    render();
   };
   var ERRORES_RES = { limite: 'Ya tienes varias citas activas con este consultorio. Cancela una o escribe al consultorio.', contacto: 'Revisa tu teléfono o correo.', nombre: 'Revisa tu nombre.', consultorio: 'Este consultorio ya no recibe reservas en línea.' };
   function confirmarReserva(nombre, contacto, pacienteId) {

@@ -23,6 +23,10 @@ Documentos emitidos en `altair_documentos` (récipe, orden de laboratorio, orden
 Firma y sello cargados en `altair_firmas` (solo el médico: RLS con `altair_es_medico`), guardados como JPEG reducido en el navegador. `altair_aprobar_documento(p_id, p_con_firma)` copia la firma y el sello a `contenido.emision.estampado` al emitir; cambiarlos después no altera lo emitido. `assets/pdf.js` ahora incrusta imágenes JPEG y acepta `marca` y `pie` (los documentos reales no dicen «prototipo»). Firma electrónica: apagada. 13 pruebas.
 Ojo: en `app/app.js` la constante `URL` es la dirección de Supabase; para el `URL` del navegador usa `window.URL`.
 
+## Etapa 7: lista (30 nov 2026)
+Agenda del personal en `/app/#/m/agenda` (permiso `agenda`): `altair_agenda_dia`, `altair_cita_manual` (atómica, choca con la restricción de solapes), `altair_estado_cita` (atendida, inasistencia, cancelada, con historial), `altair_vincular_cita`, `altair_bloquear` / `altair_desbloquear`, `altair_guardar_agenda` y `altair_config_agenda` (horarios, servicios, reglas, feriados). Página pública: `altair_guardar_pagina` (solo el médico; publicar exige verificación). La página pública real vive en `/medicos/` (reutiliza `demo/app.js` con `window.ALTAIR_PUBLICO = true`: sin barra del prototipo, sin código simulado, sin datos ficticios de respaldo). Dirección corta `/medicos/<slug>` gracias a `404.html`. 22 pruebas.
+Pendiente del dueño: proveedor de SMS o correo para confirmar el contacto del visitante y enviar recordatorios (hoy la reserva pública se confirma sin código; el servidor limita las reservas por contacto).
+
 ## Siguiente paso: Etapa 6
 Suscripción y administración: estado del plan del consultorio (activa, gracia, cancelada) con eventos de pago idempotentes (`altair_eventos_pago`), panel de soporte con lista de consultorios, verificación y acceso clínico excepcional registrado en la bitácora. Después: Etapa 7 (agenda del personal en el servidor) y Etapa 8 (piloto).
 

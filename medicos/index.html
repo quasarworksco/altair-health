@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Agenda tu cita · Altair Health</title>
+<meta name="description" content="Página del médico en Altair Health: servicios, ubicación y turnos libres para agendar tu cita en línea.">
+<meta name="theme-color" content="#10263e">
+<meta property="og:title" content="Agenda tu cita · Altair Health">
+<meta property="og:description" content="Turnos libres en línea, en hora de Venezuela.">
+<meta property="og:image" content="https://altairhealth.dgp-link.com/assets/og.png">
+<link rel="icon" href="../assets/logo/altair-health-icono.svg" type="image/svg+xml">
+<link rel="icon" href="../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/estilos.css">
+<link rel="stylesheet" href="../demo/app.css">
+<style>.demo-real .btn { border-radius: 999px; }</style>
+<script>
+  /* /medicos/#/p/<slug>: página pública real (sin barra del prototipo ni datos ficticios) */
+  window.ALTAIR_PUBLICO = true;
+  if (!/^#\/(p|gestion)\//.test(location.hash)) {
+    var m = /[?&]m=([a-z0-9-]{3,60})/.exec(location.search);
+    location.replace(m ? '#/p/' + m[1] : '../');
+  }
+</script>
+</head>
+<body class="demo-real">
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+<div id="app" aria-live="off"></div>
+<noscript><p style="padding:24px">Esta página necesita JavaScript.</p></noscript>
+<script src="../assets/animaciones.js"></script>
+<script src="../assets/supabase.js"></script>
+<script src="../demo/datos.js"></script>
+<script src="../demo/app.js"></script>
+</body>
+</html>

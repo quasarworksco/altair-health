@@ -292,7 +292,7 @@
         <h2 class="display d2" id="h-etapas" data-lineas>Por etapas, y cada una <em>se prueba</em> antes de seguir.</h2>
         <p class="lead">Ya puedes registrar tu consultorio, documentar consultas, emitir récipes y órdenes en PDF y publicar resultados al portal del paciente, con cuentas reales.</p>
       </div>
-      <div class="avance"><span><b>6 de 9 etapas</b> listas · la siguiente: suscripción y administración</span><div class="barra"><i style="--v:67%"></i></div></div>
+      <div class="avance"><span><b>7 de 9 etapas</b> listas · la siguiente: suscripción y administración</span><div class="barra"><i style="--v:78%"></i></div></div>
       <ol class="etapas-ed">
         <li class="etapa lista"><span class="n">00</span><div><h3>Alcance y prototipo</h3><p>Recorridos del médico, la asistente y el paciente con datos ficticios.</p></div><span class="piloto libre">Lista</span></li>
         <li class="etapa lista"><span class="n">01</span><div><h3>Consultorios, cuentas y permisos</h3><p>Registro de médicos, verificación profesional, invitaciones de un solo uso, segundo paso y bitácora.</p></div><span class="piloto libre">Lista</span></li>
@@ -363,9 +363,9 @@
     var html = '<p>Turnos libres <b>' + cuando + '</b> · Control, 20 min</p>';
     if (!libres.length) html += '<p class="vacio">No hay horarios disponibles en los próximos días.</p>';
     else html += '<div class="slots">' + libres.slice(0, 6).map(function (h, k) {
-      return '<a class="slot" style="animation-delay:' + (k * 55 + 120) + 'ms" href="demo/#/p/' + slug + '/reservar?s=control&f=' + f + '&h=' + h + '" aria-label="Reservar ' + D.fechaLarga(f) + ' a las ' + D.hora12(h) + '">' + compacta(h) + '</a>';
+      return '<a class="slot" style="animation-delay:' + (k * 55 + 120) + 'ms" href="medicos/#/p/' + slug + '/reservar?s=control&f=' + f + '&h=' + h + '" aria-label="Reservar ' + D.fechaLarga(f) + ' a las ' + D.hora12(h) + '">' + compacta(h) + '</a>';
     }).join('') + '</div>';
-    return html + '<div class="turnos-acc"><a href="demo/#/p/' + slug + '">Ver su página</a><a href="demo/#/p/' + slug + '/reservar">Buscar otra fecha</a></div>';
+    return html + '<div class="turnos-acc"><a href="medicos/#/p/' + slug + '">Ver su página</a><a href="medicos/#/p/' + slug + '/reservar">Buscar otra fecha</a></div>';
   }
   function local(li, slug) {
     var c = D.S().consultorios.filter(function (x) { return x.slug === slug; })[0], cont = li.querySelector('.turnos-in');

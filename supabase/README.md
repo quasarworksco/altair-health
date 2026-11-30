@@ -14,11 +14,13 @@
 
 | (Etapa 1) | `altair_etapa1_cuentas` | Administradores, invitaciones con token cifrado (un solo uso, 48 h), permisos por consultorio (`altair_puede`), sesión viva y segundo paso exigidos en el servidor, cerrar sesiones, verificación profesional, portal del paciente y bitácora. Copia en `supabase/migraciones/`. |
 | (Etapa 1) | `altair_mi_cuenta_sesion`, `altair_comprobar_activacion` | La app sabe si su sesión fue cerrada; la cédula se comprueba antes de crear la cuenta del paciente. |
+| (Etapa 2) | `altair_etapa2_historia` | Consultas: el médico abre y edita su borrador; un disparador bloquea editar lo cerrado y cambiar autor o paciente. Cierre, notas posteriores (con autor y fecha) y línea de tiempo por funciones que revisan el permiso. |
 
 ## Qué está en línea y qué no
 - **En línea (Supabase):** directorio de la página principal, página pública del médico, turnos libres, reservas, enlace de gestión (cancelar y reprogramar), precio del plan.
 - **En línea desde la Etapa 1 (`/app`):** cuentas del personal y del paciente, fichas de pacientes, equipo, invitaciones, verificación y bitácora.
-- **Todavía en el prototipo:** consultas, documentos y agenda del personal (Etapas 2 a 5).
+- **En línea desde la Etapa 2:** consultas, notas posteriores y línea de tiempo.
+- **Todavía en el prototipo:** documentos, archivos y agenda del personal (Etapas 3 a 5).
 
 ## Cuentas de Altair en este proyecto
 El proyecto comparte el sistema de cuentas con LinkShop. Para que un médico, asistente o paciente de Altair **no** reciba perfil de LinkShop, toda cuenta de Altair se crea con el metadato `app: 'altair'`:

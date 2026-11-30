@@ -498,3 +498,5 @@ grant execute on function public.altair_ver_invitacion(text), public.altair_corr
 -- ---------- Ajustes posteriores (aplicados como migraciones aparte) ----------
 -- altair_mi_cuenta_sesion: altair_mi_cuenta devuelve 'sesion' (si la sesión sigue viva en el servidor).
 -- altair_comprobar_activacion(token, tipo, cedula): la app comprueba la cédula antes de crear la cuenta del paciente.
+-- Etapa 2 (migración altair_etapa2_historia): consultas con borrador protegido por disparador,
+-- altair_cerrar_consulta, altair_nota_consulta y altair_linea_tiempo. Ver supabase/README.md.

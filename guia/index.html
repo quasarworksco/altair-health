@@ -68,11 +68,11 @@
   @media (min-width: 1200px) { .tarjetas.tres { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   .tarjeta { background: var(--papel); border: 1px solid var(--linea); border-radius: 14px; padding: 18px 20px; box-shadow: var(--sombra-1); transition: transform var(--t-medio) var(--ease), box-shadow var(--t-medio) var(--ease); }
   .tarjeta:hover { transform: translateY(-2px); box-shadow: var(--sombra-2); }
-  .tarjeta h4 { margin: 0 0 6px; font-size: 16px; letter-spacing: -.01em; }
+  .tarjeta h3 { margin: 0 0 6px; color: inherit; font-size: 16px; letter-spacing: -.01em; }
   .tarjeta p { margin: 0; color: var(--tx2); font-size: 14.5px; }
   .tarjeta ul { margin: 8px 0 0; padding-left: 18px; color: var(--tx2); font-size: 14.5px; display: grid; gap: 4px; }
   .tarjeta .ruta { display: inline-block; margin-top: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; background: var(--libre-fondo); color: var(--libre); padding: 2px 8px; border-radius: 6px; }
-  .tarjeta.osc { background: var(--tinta); border-color: var(--tinta); color: var(--tinta-tx); } .tarjeta.osc p, .tarjeta.osc li { color: var(--tinta-tx2); } .tarjeta.osc h4 { color: #fff; }
+  .tarjeta.osc { background: var(--tinta); border-color: var(--tinta); color: var(--tinta-tx); box-shadow: none; } .tarjeta.osc p, .tarjeta.osc li { color: var(--tinta-tx2); } .tarjeta.osc h3 { color: #fff; }
 
   .tabla-g { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--papel); border: 1px solid var(--linea); border-radius: 14px; overflow: hidden; font-size: 14.5px; margin-top: 16px; }
   .tabla-g th { text-align: left; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--tx3); background: var(--muro); padding: 12px 14px; border-bottom: 1px solid var(--linea); }
@@ -103,7 +103,7 @@
   .situacion[open] summary { border-bottom: 1px solid var(--linea-2); }
   .situacion .det { padding: 6px 18px 16px; display: grid; gap: 4px; }
   @media (min-width: 800px) { .situacion .det { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; } }
-  .situacion .det h5 { margin: 10px 0 4px; font-size: 11.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--tx3); }
+  .situacion .det .etq { margin: 10px 0 4px; font-size: 11.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--tx3); }
   .situacion .det p { margin: 0; font-size: 14.5px; color: var(--tx2); line-height: 1.55; }
   .filtros { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
   .filtros button { font: inherit; font-size: 14px; font-weight: 600; min-height: 38px; padding: 0 14px; border-radius: 30px; border: 1px solid var(--linea); background: var(--papel); color: var(--tx2); cursor: pointer; transition: background var(--t-rapido), color var(--t-rapido); }
@@ -112,13 +112,13 @@
   .recipe-g { display: grid; gap: 24px; margin-top: 18px; }
   @media (min-width: 980px) { .recipe-g { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; } }
   .hoja { background: #fff; border: 1px solid var(--linea); border-radius: 6px; box-shadow: var(--sombra-2); padding: 26px 26px 22px; font-size: 13px; position: relative; }
-  .hoja .mb { display: flex; justify-content: space-between; gap: 12px; border-bottom: 2px solid var(--tinta); padding-bottom: 10px; }
+  .hoja .mb { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--tinta); padding-bottom: 10px; }
   .hoja .mb b { font-size: 16px; color: var(--tinta); } .hoja .mb small { display: block; color: var(--tx3); line-height: 1.4; }
   .hoja .fol { text-align: right; font-size: 12px; color: var(--tx3); white-space: nowrap; }
   .hoja .pac { padding: 10px 0; border-bottom: 1px solid var(--linea); color: var(--tx2); }
   .hoja .partes-r { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding-top: 12px; }
   .hoja .partes-r > div + div { border-left: 1px solid var(--linea); padding-left: 16px; }
-  .hoja h6 { margin: 0 0 8px; font-size: 11px; letter-spacing: .14em; color: var(--tx3); }
+  .hoja .etq-h { margin: 0 0 8px; font-size: 11px; letter-spacing: .14em; color: var(--tx3); }
   .hoja .firma { margin-top: 26px; margin-left: auto; width: 200px; border-top: 1px solid var(--tx2); padding-top: 4px; text-align: center; color: var(--tx3); font-size: 12px; }
   .hoja [data-p] { position: relative; outline: 1.5px dashed transparent; border-radius: 4px; transition: outline-color var(--t-rapido), background var(--t-rapido); }
   .hoja [data-p].brilla { outline-color: var(--libre-luz); background: rgba(56, 189, 248, .08); }
@@ -157,7 +157,7 @@
   .bloque-ab > h3 .ct { font-size: 12px; background: var(--tinta); color: #fff; border-radius: 20px; padding: 2px 9px; font-weight: 700; }
   code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .88em; background: var(--linea-2); padding: 1px 6px; border-radius: 5px; color: var(--tinta); overflow-wrap: anywhere; }
   .pie-g { border-top: 1px solid var(--linea); padding: 28px 20px 40px; text-align: center; color: var(--tx3); font-size: 13.5px; }
-  .arriba-g { position: fixed; right: 18px; bottom: 18px; z-index: 40; width: 46px; height: 46px; border-radius: 50%; border: 0; background: var(--tinta); color: #fff; box-shadow: var(--sombra-2); cursor: pointer; display: grid; place-items: center; opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity var(--t-medio), transform var(--t-medio) var(--ease); }
+  .arriba-g { position: fixed; right: 18px; bottom: 18px; z-index: 40; width: 46px; height: 46px; border-radius: 50%; border: 0; background: var(--tinta); color: #fff; box-shadow: 0 6px 18px rgba(0, 0, 0, .16); cursor: pointer; display: grid; place-items: center; opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity var(--t-medio), transform var(--t-medio) var(--ease); }
   .arriba-g.ver { opacity: 1; transform: none; pointer-events: auto; }
   .arriba-g svg { width: 20px; height: 20px; }
   @media (prefers-reduced-motion: reduce) { .tarjeta:hover { transform: none; } .avance-t .barra i, .arriba-g { transition: none; } }
@@ -189,9 +189,8 @@
 <main id="contenido">
 <section class="portada-g">
   <div class="in">
-    <span class="eti">Guía del sistema · actualizada el 30 de noviembre de 2026</span>
     <h1>Todo Altair Health, <em>en un solo lugar.</em></h1>
-    <p>Qué hace hoy el sistema, cómo funciona cada área, qué situaciones hay que resolver antes de atender pacientes reales, cómo es el récipe y qué llevarle al abogado. Es interna: no aparece en el menú ni en Google.</p>
+    <p>Actualizada el 30 de noviembre de 2026. Qué hace hoy el sistema, cómo funciona cada área, qué situaciones hay que resolver antes de atender pacientes reales, cómo es el récipe y qué llevarle al abogado. Es interna: no aparece en el menú ni en Google.</p>
     <div class="cifras-g">
       <div><b>4</b><span>áreas: sitio, consultorio, portal y centro de control</span></div>
       <div><b>5</b><span>tipos de usuario con permisos distintos</span></div>
@@ -229,8 +228,8 @@
     <h2 id="h-resumen">Dónde estamos, <em>en una página.</em></h2>
     <p class="lead">Altair Health es un consultorio médico en línea para médicos en Venezuela. Tiene página pública con reservas, historia clínica, documentos en PDF, portal del paciente, cobro mensual en bolívares o Binance y un centro de control para DGP. Todo funciona con cuentas reales y está publicado. La base está limpia: no hay consultorios ni pacientes todavía.</p>
     <div class="tarjetas">
-      <div class="tarjeta osc"><h4>Ya funciona</h4><ul><li>Registro y verificación de médicos.</li><li>Agenda, reservas desde la página y citas manuales.</li><li>Pacientes, consultas y documentos en PDF con folio.</li><li>Resultados al portal del paciente.</li><li>Plan, pagos reportados con comprobante y tasa BCV diaria.</li><li>Centro de control, equipo de soporte y bitácoras.</li></ul></div>
-      <div class="tarjeta"><h4>Falta antes del primer paciente real</h4><ul><li>Revisión legal: privacidad, términos, conservación de historias y contrato con el médico.</li><li>Formato del récipe confirmado y bloqueo de psicotrópicos.</li><li>Correo propio (SMTP) para recuperar contraseñas.</li><li>Datos de cobro cargados en el panel.</li><li>Copias de seguridad confirmadas y probadas.</li><li>Un proveedor de SMS o WhatsApp para confirmar reservas y avisar.</li></ul></div>
+      <div class="tarjeta osc"><h3>Ya funciona</h3><ul><li>Registro y verificación de médicos.</li><li>Agenda, reservas desde la página y citas manuales.</li><li>Pacientes, consultas y documentos en PDF con folio.</li><li>Resultados al portal del paciente.</li><li>Plan, pagos reportados con comprobante y tasa BCV diaria.</li><li>Centro de control, equipo de soporte y bitácoras.</li></ul></div>
+      <div class="tarjeta"><h3>Falta antes del primer paciente real</h3><ul><li>Revisión legal: privacidad, términos, conservación de historias y contrato con el médico.</li><li>Formato del récipe confirmado y bloqueo de psicotrópicos.</li><li>Correo propio (SMTP) para recuperar contraseñas.</li><li>Datos de cobro cargados en el panel.</li><li>Copias de seguridad confirmadas y probadas.</li><li>Un proveedor de SMS o WhatsApp para confirmar reservas y avisar.</li></ul></div>
     </div>
     <div class="aviso-g"><svg><use href="#i-alerta"/></svg><div><b>Esta guía no es asesoría legal.</b> Resume lo que hace el sistema y prepara las preguntas. Lo que dice sobre leyes es orientativo y debe confirmarlo un abogado venezolano.</div></div>
   </section>
@@ -240,10 +239,10 @@
     <span class="num">01 · Cómo está armado</span>
     <h2 id="h-como">Cuatro puertas, <em>una sola base.</em></h2>
     <div class="tarjetas">
-      <div class="tarjeta"><h4>Sitio público</h4><p>Presenta el servicio, el precio y lleva a registrarse o a hablar con un asesor por WhatsApp.</p><span class="ruta">altairhealth.dgp-link.com</span></div>
-      <div class="tarjeta"><h4>Consultorio (app)</h4><p>Donde trabajan el médico y su asistente. También es la entrada del paciente a su portal y del equipo de soporte.</p><span class="ruta">/app</span></div>
-      <div class="tarjeta"><h4>Página pública del médico</h4><p>Cada médico tiene la suya, con sus datos aprobados y su agenda de turnos libres.</p><span class="ruta">/medicos/nombre-del-medico</span></div>
-      <div class="tarjeta"><h4>Centro de control</h4><p>El panel de DGP: verificar médicos, aprobar pagos, ver ingresos, atender solicitudes y gestionar el equipo.</p><span class="ruta">/app/#/admin</span></div>
+      <div class="tarjeta"><h3>Sitio público</h3><p>Presenta el servicio, el precio y lleva a registrarse o a hablar con un asesor por WhatsApp.</p><span class="ruta">altairhealth.dgp-link.com</span></div>
+      <div class="tarjeta"><h3>Consultorio (app)</h3><p>Donde trabajan el médico y su asistente. También es la entrada del paciente a su portal y del equipo de soporte.</p><span class="ruta">/app</span></div>
+      <div class="tarjeta"><h3>Página pública del médico</h3><p>Cada médico tiene la suya, con sus datos aprobados y su agenda de turnos libres.</p><span class="ruta">/medicos/nombre-del-medico</span></div>
+      <div class="tarjeta"><h3>Centro de control</h3><p>El panel de DGP: verificar médicos, aprobar pagos, ver ingresos, atender solicitudes y gestionar el equipo.</p><span class="ruta">/app/#/admin</span></div>
     </div>
     <h3>Dónde vive cada cosa</h3>
     <div class="envuelve"><table class="tabla-g apila">
@@ -269,19 +268,19 @@
       <tbody>
         <tr><td data-t="Usuario">Visitante</td><td data-t="Qué puede">Ver la página del médico, ver turnos libres y reservar sin crear cuenta. Cancelar o cambiar su cita con el enlace que recibe.</td><td data-t="Nunca ve">Quién ocupa los otros turnos ni ningún dato clínico.</td><td data-t="Entra">Sin cuenta.</td></tr>
         <tr><td data-t="Usuario">Paciente</td><td data-t="Qué puede">Entrar a su portal y descargar los documentos y resultados que el médico le publicó.</td><td data-t="Nunca ve">Notas de la consulta, borradores ni documentos no publicados.</td><td data-t="Entra">Enlace de activación del consultorio + su cédula + contraseña.</td></tr>
-        <tr><td data-t="Usuario">Asistente</td><td data-t="Qué puede">Lo que el médico le permita: agenda, fichas, cargar archivos, preparar documentos y, si se lo da, ver lo clínico.</td><td data-t="Nunca ve">Lo que el médico no le habilitó. No emite documentos: los aprueba el médico.</td><td data-t="Entra">Invitación del médico (48 h) + correo + contraseña + segundo paso.</td></tr>
+        <tr><td data-t="Usuario">Asistente</td><td data-t="Qué puede">Lo que el médico le permita: agenda, fichas, cargar archivos, preparar documentos y, si se lo da, ver lo clínico.</td><td data-t="Nunca ve">Lo que el médico no le habilitó; tampoco emite documentos, porque eso lo aprueba el médico.</td><td data-t="Entra">Invitación del médico (48 h) + correo + contraseña + segundo paso.</td></tr>
         <tr><td data-t="Usuario">Médico</td><td data-t="Qué puede">Todo su consultorio: pacientes, consultas, documentos, firma y sello, página, agenda, equipo, bitácora, plan y exportación.</td><td data-t="Nunca ve">Otros consultorios.</td><td data-t="Entra">Registro propio + correo + contraseña + segundo paso.</td></tr>
         <tr><td data-t="Usuario">Soporte DGP</td><td data-t="Qué puede">Centro de control según sus permisos: pagos, verificación, solicitudes, planes, acceso clínico excepcional y equipo.</td><td data-t="Nunca ve">Fichas clínicas, salvo el acceso excepcional con motivo, que queda en la bitácora del médico.</td><td data-t="Entra">Invitación (48 h) + segundo paso obligatorio.</td></tr>
       </tbody>
     </table></div>
     <h3>Permisos del equipo de soporte</h3>
     <div class="tarjetas tres">
-      <div class="tarjeta"><h4>Pagos y cobros</h4><p>Ver comprobantes, aprobar o rechazar pagos y registrar cobros.</p></div>
-      <div class="tarjeta"><h4>Verificación de médicos</h4><p>Aprobar o rechazar credenciales profesionales.</p></div>
-      <div class="tarjeta"><h4>Solicitudes de ayuda</h4><p>Responder y cerrar lo que piden los consultorios.</p></div>
-      <div class="tarjeta"><h4>Planes y datos de cobro</h4><p>Cambiar el precio y las cuentas de Pago Móvil, transferencia y Binance.</p></div>
-      <div class="tarjeta"><h4>Acceso clínico excepcional</h4><p>Abrir una ficha con motivo escrito. El médico lo ve en su bitácora.</p></div>
-      <div class="tarjeta"><h4>Equipo de soporte</h4><p>Invitar personas, cambiar permisos, desactivar y ver la bitácora de soporte.</p></div>
+      <div class="tarjeta"><h3>Pagos y cobros</h3><p>Ver comprobantes, aprobar o rechazar pagos y registrar cobros.</p></div>
+      <div class="tarjeta"><h3>Verificación de médicos</h3><p>Aprobar o rechazar credenciales profesionales.</p></div>
+      <div class="tarjeta"><h3>Solicitudes de ayuda</h3><p>Responder y cerrar lo que piden los consultorios.</p></div>
+      <div class="tarjeta"><h3>Planes y datos de cobro</h3><p>Cambiar el precio y las cuentas de Pago Móvil, transferencia y Binance.</p></div>
+      <div class="tarjeta"><h3>Acceso clínico excepcional</h3><p>Abrir una ficha con motivo escrito. El médico lo ve en su bitácora.</p></div>
+      <div class="tarjeta"><h3>Equipo de soporte</h3><p>Invitar personas, cambiar permisos, desactivar y ver la bitácora de soporte.</p></div>
     </div>
     <p style="margin-top:14px">La <b>cuenta principal</b> (info@dgpglobalgroup.com) tiene todo y nadie puede modificarla ni quitarla. Todos los del equipo ven el centro de control; los permisos deciden qué pueden cambiar.</p>
   </section>
@@ -381,7 +380,7 @@
     <span class="num">04 · Recorridos</span>
     <h2 id="h-recorridos">Cómo se usa, <em>paso a paso.</em></h2>
     <div class="tarjetas">
-      <div class="tarjeta"><h4>Alta de un médico</h4>
+      <div class="tarjeta"><h3>Alta de un médico</h3>
         <ol class="flujo">
           <li><b>Se registra</b><span>En /app/#/registro: cuenta, datos del consultorio y segundo paso.</span></li>
           <li><b>Soporte verifica</b><span>Revisa M.P.P.S. y C.M. en Consultorios y aprueba o rechaza con motivo.</span></li>
@@ -389,7 +388,7 @@
           <li><b>Configura</b><span>Horarios, servicios, firma y sello, catálogo e invitación a su asistente.</span></li>
           <li><b>Publica su página</b><span>Comparte el enlace en WhatsApp, Instagram y Google.</span></li>
         </ol></div>
-      <div class="tarjeta"><h4>Un día de consulta</h4>
+      <div class="tarjeta"><h3>Un día de consulta</h3>
         <ol class="flujo">
           <li><b>Reserva</b><span>El paciente elige la hora en la página del médico.</span></li>
           <li><b>Llega</b><span>La asistente vincula la cita a la ficha o crea el paciente.</span></li>
@@ -397,14 +396,14 @@
           <li><b>Récipe</b><span>Busca el medicamento, completa indicaciones y emite el PDF con folio.</span></li>
           <li><b>Resultados</b><span>Llega el laboratorio, la asistente lo carga y el médico lo publica al portal.</span></li>
         </ol></div>
-      <div class="tarjeta"><h4>Cobro mensual</h4>
+      <div class="tarjeta"><h3>Cobro mensual</h3>
         <ol class="flujo">
           <li><b>Se acerca la fecha</b><span>El centro de control lo muestra en «Planes por vencer» 7 días antes.</span></li>
           <li><b>El médico paga</b><span>Ve el monto en bolívares del día y reporta el pago.</span></li>
           <li><b>Soporte verifica</b><span>Busca la referencia en el banco o Binance y aprueba como «Renovación».</span></li>
           <li><b>Si no paga</b><span>7 días de gracia y luego suspensión automática: la página se oculta y los datos quedan.</span></li>
         </ol></div>
-      <div class="tarjeta"><h4>Agregar a alguien al soporte</h4>
+      <div class="tarjeta"><h3>Agregar a alguien al soporte</h3>
         <ol class="flujo">
           <li><b>Invitación</b><span>Equipo de soporte → Agregar persona, con sus permisos.</span></li>
           <li><b>Enlace</b><span>Se envía por un medio seguro. Vence en 48 horas y solo sirve con ese correo.</span></li>
@@ -429,101 +428,101 @@
     </div>
     <div id="lista-sit">
       <details class="situacion" data-c="antes legal"><summary><b>S-01 · La firma del récipe en PDF es una imagen</b><span class="est mal">Antes</span><small>Récipe y documentos</small></summary><div class="det">
-        <div><h5>Hoy</h5><p>La firma y el sello se cargan como imagen y se estampan en el PDF. No es una firma electrónica certificada.</p></div>
-        <div><h5>Riesgo</h5><p>Una farmacia o una autoridad puede no aceptar el PDF. Una imagen de firma se puede copiar.</p></div>
-        <div><h5>Qué hacer</h5><p>Por ahora: imprimir, firmar y sellar a mano. Preguntar al abogado qué validez tiene el PDF y si conviene una firma electrónica certificada (SUSCERTE).</p></div></div></details>
+        <div><p class="etq">Hoy</p><p>La firma y el sello se cargan como imagen y se estampan en el PDF, pero eso no equivale a una firma electrónica certificada.</p></div>
+        <div><p class="etq">Riesgo</p><p>Una farmacia o una autoridad puede no aceptar el PDF. Además, una imagen de firma se puede copiar.</p></div>
+        <div><p class="etq">Qué hacer</p><p>Por ahora: imprimir, firmar y sellar a mano. Preguntar al abogado qué validez tiene el PDF y si conviene una firma electrónica certificada (SUSCERTE).</p></div></div></details>
       <details class="situacion" data-c="antes legal"><summary><b>S-02 · Psicotrópicos y estupefacientes</b><span class="est mal">Antes</span><small>Récipe</small></summary><div class="det">
-        <div><h5>Hoy</h5><p>El sistema no distingue medicamentos controlados: se pueden poner en un récipe normal.</p></div>
-        <div><h5>Riesgo</h5><p>Estos medicamentos requieren un récipe especial oficial numerado. Emitirlos en uno común no es válido.</p></div>
-        <div><h5>Qué hacer</h5><p>Agregar una marca «controlado» en el catálogo que bloquee su emisión con un aviso. Confirmar la lista y el procedimiento con el abogado o el Ministerio.</p></div></div></details>
+        <div><p class="etq">Hoy</p><p>El sistema no distingue medicamentos controlados: se pueden poner en un récipe normal.</p></div>
+        <div><p class="etq">Riesgo</p><p>Estos medicamentos requieren un récipe especial oficial numerado. Emitirlos en uno común no es válido.</p></div>
+        <div><p class="etq">Qué hacer</p><p>Agregar una marca «controlado» en el catálogo que bloquee su emisión con un aviso. Confirmar la lista y el procedimiento con el abogado o el Ministerio.</p></div></div></details>
       <details class="situacion" data-c="antes legal"><summary><b>S-03 · Privacidad, términos y consentimiento</b><span class="est mal">Antes</span><small>Datos de pacientes</small></summary><div class="det">
-        <div><h5>Hoy</h5><p>No hay aviso de privacidad, términos de uso ni consentimiento del paciente para el portal.</p></div>
-        <div><h5>Riesgo</h5><p>Reclamos de pacientes o médicos sin un documento que diga quién responde por qué.</p></div>
-        <div><h5>Qué hacer</h5><p>Pedir al abogado los textos (sección 07). Los pongo en el registro, la reserva y la activación del portal con su casilla de aceptación.</p></div></div></details>
+        <div><p class="etq">Hoy</p><p>No hay aviso de privacidad, términos de uso ni consentimiento del paciente para el portal.</p></div>
+        <div><p class="etq">Riesgo</p><p>Reclamos de pacientes o médicos sin un documento que diga quién responde por qué.</p></div>
+        <div><p class="etq">Qué hacer</p><p>Pedir al abogado los textos (sección 07). Los pongo en el registro, la reserva y la activación del portal con su casilla de aceptación.</p></div></div></details>
       <details class="situacion" data-c="antes legal"><summary><b>S-04 · Cuánto tiempo se guarda una historia y cómo se borra</b><span class="est mal">Antes</span><small>Conservación</small></summary><div class="det">
-        <div><h5>Hoy</h5><p>Nada se borra: una cuenta cancelada conserva sus datos. No hay una función de borrado definitivo.</p></div>
-        <div><h5>Riesgo</h5><p>Guardar de menos incumple la obligación médica; guardar de más sin regla también es un riesgo.</p></div>
-        <div><h5>Qué hacer</h5><p>Que el abogado fije el plazo y qué pasa cuando un médico se va. Con eso programo la conservación y el borrado.</p></div></div></details>
+        <div><p class="etq">Hoy</p><p>Nada se borra: una cuenta cancelada conserva sus datos y todavía no existe una función de borrado definitivo.</p></div>
+        <div><p class="etq">Riesgo</p><p>Guardar de menos incumple la obligación médica; guardar de más sin regla también es un riesgo.</p></div>
+        <div><p class="etq">Qué hacer</p><p>Que el abogado fije el plazo y qué pasa cuando un médico se va. Con eso programo la conservación y el borrado.</p></div></div></details>
       <details class="situacion" data-c="antes operacion"><summary><b>S-05 · Las reservas no confirman el contacto</b><span class="est pend">Antes</span><small>Agenda</small></summary><div class="det">
-        <div><h5>Hoy</h5><p>Sin proveedor de SMS o WhatsApp, la reserva se confirma sin código. Cualquiera puede dejar un teléfono falso.</p></div>
-        <div><h5>Riesgo</h5><p>Turnos ocupados por reservas falsas o con errores.</p></div>
-        <div><h5>Qué hacer</h5><p>Elegir un proveedor (Twilio, WhatsApp Business API u otro) y activar el código. Mientras tanto, que la asistente confirme por teléfono las reservas nuevas.</p></div></div></details>
+        <div><p class="etq">Hoy</p><p>Sin proveedor de SMS o WhatsApp, la reserva se confirma sin código. Cualquiera puede dejar un teléfono falso.</p></div>
+        <div><p class="etq">Riesgo</p><p>Turnos ocupados por reservas falsas o con errores.</p></div>
+        <div><p class="etq">Qué hacer</p><p>Elegir un proveedor (Twilio, WhatsApp Business API u otro) y activar el código. Mientras tanto, que la asistente confirme por teléfono las reservas nuevas.</p></div></div></details>
       <details class="situacion" data-c="operacion"><summary><b>S-06 · No salen avisos ni recordatorios</b><span class="est pend">Pronto</span><small>Agenda, portal y cobros</small></summary><div class="det">
-        <div><h5>Hoy</h5><p>No se envía nada automático: ni confirmación de cita, ni recordatorio, ni «tienes un documento nuevo», ni aviso de renovación.</p></div>
-        <div><h5>Riesgo</h5><p>Más inasistencias, pacientes que no saben que tienen resultados y médicos que se atrasan en el pago.</p></div>
-        <div><h5>Qué hacer</h5><p>Con el proveedor de S-05, enviar avisos <b>sin datos clínicos</b> («tienes un documento nuevo en tu portal»).</p></div></div></details>
+        <div><p class="etq">Hoy</p><p>No se envía nada automático: ni confirmación de cita, ni recordatorio, ni «tienes un documento nuevo», ni aviso de renovación.</p></div>
+        <div><p class="etq">Riesgo</p><p>Más inasistencias, pacientes que no saben que tienen resultados y médicos que se atrasan en el pago.</p></div>
+        <div><p class="etq">Qué hacer</p><p>Con el proveedor de S-05, enviar avisos <b>sin datos clínicos</b> («tienes un documento nuevo en tu portal»).</p></div></div></details>
       <details class="situacion" data-c="antes operacion"><summary><b>S-07 · El catálogo de medicamentos está vacío</b><span class="est pend">Antes</span><small>Récipe</small></summary><div class="det">
-        <div><h5>Hoy</h5><p>Cada médico carga sus medicamentos o usa la entrada manual. No hay fuente oficial cargada.</p></div>
-        <div><h5>Riesgo</h5><p>Errores de escritura, presentaciones que no existen en Venezuela y trabajo extra al empezar.</p></div>
-        <div><h5>Qué hacer</h5><p>Conseguir una lista confiable (registro sanitario del INHRR u otra fuente autorizada), cargar los medicamentos más usados y definir quién la actualiza.</p></div></div></details>
+        <div><p class="etq">Hoy</p><p>Cada médico carga sus medicamentos o usa la entrada manual, porque todavía no hay una fuente oficial cargada.</p></div>
+        <div><p class="etq">Riesgo</p><p>Errores de escritura, presentaciones que no existen en Venezuela y trabajo extra al empezar.</p></div>
+        <div><p class="etq">Qué hacer</p><p>Conseguir una lista confiable (registro sanitario del INHRR u otra fuente autorizada), cargar los medicamentos más usados y definir quién la actualiza.</p></div></div></details>
       <details class="situacion" data-c="antes operacion"><summary><b>S-08 · Verificar que el médico es médico</b><span class="est pend">Antes</span><small>Verificación</small></summary><div class="det">
-        <div><h5>Hoy</h5><p>Soporte aprueba a mano con lo que el médico escribe (M.P.P.S. y C.M.). El correo no se confirma al registrarse.</p></div>
-        <div><h5>Riesgo</h5><p>Alguien que no es médico podría publicar una página o emitir récipes.</p></div>
-        <div><h5>Qué hacer</h5><p>Definir el procedimiento: pedir foto del carnet del Colegio, consultar el registro oficial si existe consulta pública, videollamada corta. Activar la confirmación de correo en Supabase.</p></div></div></details>
+        <div><p class="etq">Hoy</p><p>Soporte aprueba a mano con lo que el médico escribe (M.P.P.S. y C.M.), y el correo todavía no se confirma al registrarse.</p></div>
+        <div><p class="etq">Riesgo</p><p>Alguien que no es médico podría publicar una página o emitir récipes.</p></div>
+        <div><p class="etq">Qué hacer</p><p>Definir el procedimiento: pedir foto del carnet del Colegio, consultar el registro oficial si existe consulta pública, videollamada corta. Activar la confirmación de correo en Supabase.</p></div></div></details>
       <details class="situacion" data-c="antes tecnico"><summary><b>S-09 · Correos de recuperación de contraseña</b><span class="est pend">Antes</span><small>Cuentas</small></summary><div class="det">
-        <div><h5>Hoy</h5><p>Se usa el correo por defecto de Supabase, que permite muy pocos envíos por hora y puede caer en spam.</p></div>
-        <div><h5>Riesgo</h5><p>Médicos que no pueden recuperar su contraseña.</p></div>
-        <div><h5>Qué hacer</h5><p>Configurar un SMTP propio en Supabase → Authentication → SMTP, y la dirección <code>https://altairhealth.dgp-link.com/app/</code> en URL Configuration.</p></div></div></details>
+        <div><p class="etq">Hoy</p><p>Se usa el correo por defecto de Supabase, que permite muy pocos envíos por hora y puede caer en spam.</p></div>
+        <div><p class="etq">Riesgo</p><p>Médicos que no pueden recuperar su contraseña.</p></div>
+        <div><p class="etq">Qué hacer</p><p>Configurar un SMTP propio en Supabase → Authentication → SMTP, y la dirección <code>https://altairhealth.dgp-link.com/app/</code> en URL Configuration.</p></div></div></details>
       <details class="situacion" data-c="dinero tecnico"><summary><b>S-10 · La tasa BCV viene de un servicio de terceros</b><span class="est info">Vigilar</span><small>Cobros</small></summary><div class="det">
-        <div><h5>Hoy</h5><p>Se toma de dolarapi.com, que replica la tasa oficial. Si falla, la app avisa y no inventa un monto.</p></div>
-        <div><h5>Riesgo</h5><p>Que el servicio cambie o se caiga, o que difiera unas horas del BCV.</p></div>
-        <div><h5>Qué hacer</h5><p>Revisar de vez en cuando contra bcv.org.ve. Si hace falta, agregar un botón para cargar la tasa a mano.</p></div></div></details>
+        <div><p class="etq">Hoy</p><p>Se toma de dolarapi.com, que replica la tasa oficial. Si falla, la app avisa y no inventa un monto.</p></div>
+        <div><p class="etq">Riesgo</p><p>Que el servicio cambie o se caiga, o que difiera unas horas del BCV.</p></div>
+        <div><p class="etq">Qué hacer</p><p>Revisar de vez en cuando contra bcv.org.ve. Si hace falta, agregar un botón para cargar la tasa a mano.</p></div></div></details>
       <details class="situacion" data-c="dinero operacion"><summary><b>S-11 · Comprobantes falsos o repetidos</b><span class="est info">Vigilar</span><small>Cobros</small></summary><div class="det">
-        <div><h5>Hoy</h5><p>Una misma referencia no se puede reportar dos veces. La aprobación es manual.</p></div>
-        <div><h5>Riesgo</h5><p>Una captura editada puede parecer real.</p></div>
-        <div><h5>Qué hacer</h5><p>Regla: nunca aprobar sin ver la referencia en el banco o en Binance. Escribirlo en el procedimiento del equipo.</p></div></div></details>
+        <div><p class="etq">Hoy</p><p>Una misma referencia no se puede reportar dos veces, y la aprobación es manual.</p></div>
+        <div><p class="etq">Riesgo</p><p>Una captura editada puede parecer real.</p></div>
+        <div><p class="etq">Qué hacer</p><p>Regla: nunca aprobar sin ver la referencia en el banco o en Binance. Escribirlo en el procedimiento del equipo.</p></div></div></details>
       <details class="situacion" data-c="dinero legal"><summary><b>S-12 · Facturación e impuestos</b><span class="est pend">Antes</span><small>Cobros</small></summary><div class="det">
-        <div><h5>Hoy</h5><p>DGP (LLC en EE. UU.) cobra a médicos en Venezuela en bolívares o USDT. No se emiten facturas desde el sistema.</p></div>
-        <div><h5>Riesgo</h5><p>Obligaciones fiscales en Venezuela o en EE. UU., y la recepción de bolívares por una empresa extranjera.</p></div>
-        <div><h5>Qué hacer</h5><p>Consultar a un contador y al abogado: quién factura, con qué figura, en qué moneda y cómo se reciben los bolívares.</p></div></div></details>
+        <div><p class="etq">Hoy</p><p>DGP (LLC en EE. UU.) cobra a médicos en Venezuela en bolívares o USDT. No se emiten facturas desde el sistema.</p></div>
+        <div><p class="etq">Riesgo</p><p>Obligaciones fiscales en Venezuela o en EE. UU., y la recepción de bolívares por una empresa extranjera.</p></div>
+        <div><p class="etq">Qué hacer</p><p>Consultar a un contador y al abogado: quién factura, con qué figura, en qué moneda y cómo se reciben los bolívares.</p></div></div></details>
       <details class="situacion" data-c="dinero legal"><summary><b>S-13 · Reembolsos y cancelación del servicio</b><span class="est pend">Pronto</span><small>Contrato con el médico</small></summary><div class="det">
-        <div><h5>Hoy</h5><p>No hay una política escrita de reembolso de la instalación ni del mes en curso.</p></div>
-        <div><h5>Riesgo</h5><p>Discusiones con médicos insatisfechos.</p></div>
-        <div><h5>Qué hacer</h5><p>Incluirla en el contrato y mostrarla en Plan y pagos.</p></div></div></details>
+        <div><p class="etq">Hoy</p><p>No hay una política escrita de reembolso de la instalación ni del mes en curso.</p></div>
+        <div><p class="etq">Riesgo</p><p>Discusiones con médicos insatisfechos.</p></div>
+        <div><p class="etq">Qué hacer</p><p>Incluirla en el contrato y mostrarla en Plan y pagos.</p></div></div></details>
       <details class="situacion" data-c="antes tecnico"><summary><b>S-14 · La base se comparte con LinkShop</b><span class="est pend">Antes de crecer</span><small>Infraestructura</small></summary><div class="det">
-        <div><h5>Hoy</h5><p>Altair vive en el mismo proyecto de Supabase que LinkShop, separado por el prefijo <code>altair_</code>.</p></div>
-        <div><h5>Riesgo</h5><p>Límites, copias de seguridad y accesos compartidos entre un producto de salud y otro de comercio.</p></div>
-        <div><h5>Qué hacer</h5><p>Antes de tener muchos consultorios, mover Altair a un proyecto propio con plan de pago y copias diarias.</p></div></div></details>
+        <div><p class="etq">Hoy</p><p>Altair vive en el mismo proyecto de Supabase que LinkShop, separado por el prefijo <code>altair_</code>.</p></div>
+        <div><p class="etq">Riesgo</p><p>Límites, copias de seguridad y accesos compartidos entre un producto de salud y otro de comercio.</p></div>
+        <div><p class="etq">Qué hacer</p><p>Antes de tener muchos consultorios, mover Altair a un proyecto propio con plan de pago y copias diarias.</p></div></div></details>
       <details class="situacion" data-c="antes tecnico"><summary><b>S-15 · Copias de seguridad sin probar</b><span class="est mal">Antes</span><small>Infraestructura</small></summary><div class="det">
-        <div><h5>Hoy</h5><p>Las copias dependen del plan de Supabase. Nunca se ha probado restaurar una.</p></div>
-        <div><h5>Riesgo</h5><p>Perder historias clínicas ante un error o un ataque.</p></div>
-        <div><h5>Qué hacer</h5><p>Confirmar el plan, activar la recuperación a un punto en el tiempo (PITR) y probar una restauración en un proyecto aparte.</p></div></div></details>
+        <div><p class="etq">Hoy</p><p>Las copias dependen del plan de Supabase. Nunca se ha probado restaurar una.</p></div>
+        <div><p class="etq">Riesgo</p><p>Perder historias clínicas ante un error o un ataque.</p></div>
+        <div><p class="etq">Qué hacer</p><p>Confirmar el plan, activar la recuperación a un punto en el tiempo (PITR) y probar una restauración en un proyecto aparte.</p></div></div></details>
       <details class="situacion" data-c="antes operacion"><summary><b>S-16 · Perder el teléfono del segundo paso</b><span class="est pend">Antes</span><small>Cuentas</small></summary><div class="det">
-        <div><h5>Hoy</h5><p>No hay códigos de respaldo. Si un médico pierde el teléfono, hoy solo se resuelve desde el panel de Supabase.</p></div>
-        <div><h5>Riesgo</h5><p>Médico bloqueado. Si le pasa a la cuenta principal, DGP queda sin centro de control.</p></div>
-        <div><h5>Qué hacer</h5><p>Tener siempre una segunda persona con permiso de equipo. Agregar un procedimiento de restablecimiento con verificación de identidad (lo puedo programar).</p></div></div></details>
+        <div><p class="etq">Hoy</p><p>Como no hay códigos de respaldo, si un médico pierde el teléfono hoy solo se resuelve desde el panel de Supabase.</p></div>
+        <div><p class="etq">Riesgo</p><p>Médico bloqueado. Si le pasa a la cuenta principal, DGP queda sin centro de control.</p></div>
+        <div><p class="etq">Qué hacer</p><p>Tener siempre una segunda persona con permiso de equipo. Agregar un procedimiento de restablecimiento con verificación de identidad (lo puedo programar).</p></div></div></details>
       <details class="situacion" data-c="operacion legal"><summary><b>S-17 · Menores de edad y pacientes sin cédula</b><span class="est pend">Pronto</span><small>Pacientes</small></summary><div class="det">
-        <div><h5>Hoy</h5><p>La ficha pide V, E o pasaporte. No hay campo de representante ni portal para el padre o la madre.</p></div>
-        <div><h5>Riesgo</h5><p>Pediatras sin una forma correcta de registrar al niño ni de entregar sus documentos.</p></div>
-        <div><h5>Qué hacer</h5><p>Agregar «representante» con su cédula y que él active el portal. Confirmar con el abogado quién puede ver los datos de un menor.</p></div></div></details>
+        <div><p class="etq">Hoy</p><p>La ficha pide V, E o pasaporte, y todavía no tiene campo de representante ni portal para el padre o la madre.</p></div>
+        <div><p class="etq">Riesgo</p><p>Pediatras sin una forma correcta de registrar al niño ni de entregar sus documentos.</p></div>
+        <div><p class="etq">Qué hacer</p><p>Agregar «representante» con su cédula y que él active el portal. Confirmar con el abogado quién puede ver los datos de un menor.</p></div></div></details>
       <details class="situacion" data-c="operacion"><summary><b>S-18 · Documento publicado al paciente equivocado</b><span class="est info">Procedimiento</span><small>Portal</small></summary><div class="det">
-        <div><h5>Hoy</h5><p>El médico puede retirarlo del portal y queda como incidente en la bitácora.</p></div>
-        <div><h5>Riesgo</h5><p>Revelación de datos de salud a un tercero.</p></div>
-        <div><h5>Qué hacer</h5><p>Retirar al instante, revisar en la bitácora si se descargó, avisar a soporte y seguir el protocolo de incidentes que defina el abogado.</p></div></div></details>
+        <div><p class="etq">Hoy</p><p>El médico puede retirarlo del portal y queda como incidente en la bitácora.</p></div>
+        <div><p class="etq">Riesgo</p><p>Revelación de datos de salud a un tercero.</p></div>
+        <div><p class="etq">Qué hacer</p><p>Retirar al instante, revisar en la bitácora si se descargó, avisar a soporte y seguir el protocolo de incidentes que defina el abogado.</p></div></div></details>
       <details class="situacion" data-c="operacion legal"><summary><b>S-19 · Acceso clínico de soporte</b><span class="est info">Procedimiento</span><small>Soporte</small></summary><div class="det">
-        <div><h5>Hoy</h5><p>Existe, exige motivo y el médico lo ve en su bitácora.</p></div>
-        <div><h5>Riesgo</h5><p>Uso indebido por alguien del equipo.</p></div>
-        <div><h5>Qué hacer</h5><p>Darlo solo a quien lo necesite. Usarlo solo si el médico lo pide por escrito. Ponerlo en el contrato.</p></div></div></details>
+        <div><p class="etq">Hoy</p><p>Existe, exige un motivo escrito y el médico lo ve en su bitácora.</p></div>
+        <div><p class="etq">Riesgo</p><p>Uso indebido por alguien del equipo.</p></div>
+        <div><p class="etq">Qué hacer</p><p>Darlo solo a quien lo necesite. Usarlo solo si el médico lo pide por escrito. Ponerlo en el contrato.</p></div></div></details>
       <details class="situacion" data-c="tecnico"><summary><b>S-20 · El espacio de 5 GB no se controla</b><span class="est info">Vigilar</span><small>Archivos</small></summary><div class="det">
-        <div><h5>Hoy</h5><p>Cada archivo tiene límite de 10 MB, pero el total por consultorio no se mide.</p></div>
-        <div><h5>Riesgo</h5><p>Costos de almacenamiento si un consultorio sube mucho.</p></div>
-        <div><h5>Qué hacer</h5><p>Medir el uso por consultorio en el centro de control y avisar al acercarse a 5 GB.</p></div></div></details>
+        <div><p class="etq">Hoy</p><p>Cada archivo tiene límite de 10 MB, pero el total por consultorio no se mide.</p></div>
+        <div><p class="etq">Riesgo</p><p>Costos de almacenamiento si un consultorio sube mucho.</p></div>
+        <div><p class="etq">Qué hacer</p><p>Medir el uso por consultorio en el centro de control y avisar al acercarse a 5 GB.</p></div></div></details>
       <details class="situacion" data-c="operacion tecnico"><summary><b>S-21 · Conexión lenta o sin internet</b><span class="est info">Vigilar</span><small>Uso diario</small></summary><div class="det">
-        <div><h5>Hoy</h5><p>Todo necesita conexión. El borrador de la consulta se guarda solo cuando hay conexión y avisa si falla.</p></div>
-        <div><h5>Riesgo</h5><p>Apagones o internet lento en el consultorio.</p></div>
-        <div><h5>Qué hacer</h5><p>Recomendar datos móviles de respaldo. Más adelante, guardar el borrador en el equipo mientras vuelve la conexión.</p></div></div></details>
+        <div><p class="etq">Hoy</p><p>Todo necesita conexión. El borrador de la consulta se guarda solo cuando hay conexión y avisa si falla.</p></div>
+        <div><p class="etq">Riesgo</p><p>Apagones o internet lento en el consultorio.</p></div>
+        <div><p class="etq">Qué hacer</p><p>Recomendar datos móviles de respaldo. Más adelante, guardar el borrador en el equipo mientras vuelve la conexión.</p></div></div></details>
       <details class="situacion" data-c="legal"><summary><b>S-22 · Datos alojados fuera de Venezuela</b><span class="est pend">Consultar</span><small>Datos</small></summary><div class="det">
-        <div><h5>Hoy</h5><p>Los servidores están en São Paulo, Brasil.</p></div>
-        <div><h5>Riesgo</h5><p>Que alguna norma o el médico exijan que los datos estén en el país, o que haya que informarlo.</p></div>
-        <div><h5>Qué hacer</h5><p>Preguntar al abogado y decirlo en el aviso de privacidad.</p></div></div></details>
+        <div><p class="etq">Hoy</p><p>Los servidores están en São Paulo, Brasil.</p></div>
+        <div><p class="etq">Riesgo</p><p>Que alguna norma o el médico exijan que los datos estén en el país, o que haya que informarlo.</p></div>
+        <div><p class="etq">Qué hacer</p><p>Preguntar al abogado y decirlo en el aviso de privacidad.</p></div></div></details>
       <details class="situacion" data-c="legal"><summary><b>S-23 · «Consultorio en línea» no es telemedicina</b><span class="est info">Aclarar</span><small>Comunicación</small></summary><div class="det">
-        <div><h5>Hoy</h5><p>No hay videoconsulta. El sistema organiza la consulta presencial, los documentos y el portal.</p></div>
-        <div><h5>Riesgo</h5><p>Que un médico o paciente espere atención a distancia.</p></div>
-        <div><h5>Qué hacer</h5><p>Mantener los textos claros. Si se agrega videoconsulta, revisar antes sus reglas.</p></div></div></details>
+        <div><p class="etq">Hoy</p><p>El sistema organiza la consulta presencial, los documentos y el portal, pero no incluye videoconsulta.</p></div>
+        <div><p class="etq">Riesgo</p><p>Que un médico o paciente espere atención a distancia.</p></div>
+        <div><p class="etq">Qué hacer</p><p>Mantener los textos claros. Si se agrega videoconsulta, revisar antes sus reglas.</p></div></div></details>
       <details class="situacion" data-c="legal"><summary><b>S-24 · Publicidad del médico en su página</b><span class="est pend">Consultar</span><small>Página pública</small></summary><div class="det">
-        <div><h5>Hoy</h5><p>El médico publica su descripción y servicios libremente.</p></div>
-        <div><h5>Riesgo</h5><p>Las normas del gremio limitan la publicidad médica (promesas de resultados, precios, etc.).</p></div>
-        <div><h5>Qué hacer</h5><p>Preguntar qué no se puede publicar y agregar una nota al médico al editar su página.</p></div></div></details>
+        <div><p class="etq">Hoy</p><p>El médico publica su descripción y servicios libremente.</p></div>
+        <div><p class="etq">Riesgo</p><p>Las normas del gremio limitan la publicidad médica (promesas de resultados, precios, etc.).</p></div>
+        <div><p class="etq">Qué hacer</p><p>Preguntar qué no se puede publicar y agregar una nota al médico al editar su página.</p></div></div></details>
     </div>
   </section>
 
@@ -537,8 +536,8 @@
         <div class="mb" data-p="1"><span class="pin">1</span><div><b>Dra. Ana Ejemplo</b><small>Medicina interna · M.P.P.S. 00000 · C.M. 0000</small><small>Torre de ejemplo, piso 4, cons. 4-B · 0212-000-0000</small></div><div class="fol" data-p="2"><span class="pin">2</span>Folio R-000123<br>30 nov. 2026</div></div>
         <div class="pac" data-p="3"><span class="pin">3</span>Paciente: Juan Ejemplo · C.I.: V-00.000.000 · Edad: 54</div>
         <div class="partes-r">
-          <div data-p="4"><span class="pin">4</span><h6>RÉCIPE</h6><b>Losartán potásico 50 mg</b><br><span style="color:var(--tx3)">Tableta · caja x 30 · Cant.: 1</span></div>
-          <div data-p="5"><span class="pin">5</span><h6>INDICACIONES</h6>Losartán 50 mg: 1 tableta cada 24 horas por 30 días.</div>
+          <div data-p="4"><span class="pin">4</span><p class="etq-h">RÉCIPE</p><b>Losartán potásico 50 mg</b><br><span style="color:var(--tx3)">Tableta · caja x 30 · Cant.: 1</span></div>
+          <div data-p="5"><span class="pin">5</span><p class="etq-h">INDICACIONES</p>Losartán 50 mg: 1 tableta cada 24 horas por 30 días.</div>
         </div>
         <div class="firma" data-p="6"><span class="pin">6</span>Firma y sello del médico</div>
       </div>
@@ -555,7 +554,7 @@
     <ol class="flujo">
       <li><b>Se prepara</b><span>El médico, o la asistente con permiso, crea el récipe desde la consulta o la ficha. Busca en el catálogo; los favoritos salen primero.</span></li>
       <li><b>Se revisa</b><span>Si lo preparó la asistente, lo envía a revisión. Solo el médico emite.</span></li>
-      <li><b>Se emite</b><span>Recibe folio, fecha y los datos congelados. Ya no se edita: solo se anula o se sustituye con motivo.</span></li>
+      <li><b>Se emite</b><span>Recibe folio, fecha y los datos congelados; desde ahí solo se anula o se sustituye con motivo.</span></li>
       <li><b>Se entrega</b><span>Se imprime o se descarga en PDF, y se puede publicar al portal del paciente.</span></li>
     </ol>
     <h3>Lo que falta decidir sobre el récipe</h3>
@@ -639,12 +638,12 @@
     <span class="num">08 · Otras consultas</span>
     <h2 id="h-consultas">No todo es <em>del abogado.</em></h2>
     <div class="tarjetas">
-      <div class="tarjeta"><h4>Médico del primer grupo</h4><ul><li>¿Cómo entrega hoy el récipe: carta, media carta, a mano?</li><li>¿Su farmacia acepta PDF por WhatsApp?</li><li>¿Qué medicamentos receta más? (para cargar el catálogo)</li><li>¿Cuánto dura cada tipo de consulta y con cuánta anticipación reservan?</li><li>¿Qué le pide hoy su asistente que el sistema no hace?</li></ul></div>
-      <div class="tarjeta"><h4>Contador</h4><ul><li>Facturación a médicos en Venezuela desde una LLC.</li><li>Registro de ingresos en bolívares y USDT.</li><li>Impuestos en EE. UU. por estos ingresos.</li></ul></div>
-      <div class="tarjeta"><h4>Farmacias de la zona</h4><ul><li>¿Aceptan un récipe impreso desde un sistema? ¿Y en PDF?</li><li>¿Qué les hace rechazar un récipe?</li></ul></div>
-      <div class="tarjeta"><h4>Colegio de Médicos</h4><ul><li>¿Hay una consulta pública para verificar la inscripción de un médico?</li><li>Normas de publicidad médica.</li></ul></div>
-      <div class="tarjeta"><h4>Proveedor de mensajes</h4><ul><li>Costo por SMS o mensaje de WhatsApp en Venezuela.</li><li>Si entrega bien a Movilnet, Movistar y Digitel.</li></ul></div>
-      <div class="tarjeta"><h4>Supabase (plan de pago)</h4><ul><li>Copias diarias y recuperación a un punto en el tiempo.</li><li>Costo de un proyecto propio para Altair.</li></ul></div>
+      <div class="tarjeta"><h3>Médico del primer grupo</h3><ul><li>¿Cómo entrega hoy el récipe: carta, media carta, a mano?</li><li>¿Su farmacia acepta PDF por WhatsApp?</li><li>¿Qué medicamentos receta más? (para cargar el catálogo)</li><li>¿Cuánto dura cada tipo de consulta y con cuánta anticipación reservan?</li><li>¿Qué le pide hoy su asistente que el sistema no hace?</li></ul></div>
+      <div class="tarjeta"><h3>Contador</h3><ul><li>Facturación a médicos en Venezuela desde una LLC.</li><li>Registro de ingresos en bolívares y USDT.</li><li>Impuestos en EE. UU. por estos ingresos.</li></ul></div>
+      <div class="tarjeta"><h3>Farmacias de la zona</h3><ul><li>¿Aceptan un récipe impreso desde un sistema? ¿Y en PDF?</li><li>¿Qué les hace rechazar un récipe?</li></ul></div>
+      <div class="tarjeta"><h3>Colegio de Médicos</h3><ul><li>¿Hay una consulta pública para verificar la inscripción de un médico?</li><li>Normas de publicidad médica.</li></ul></div>
+      <div class="tarjeta"><h3>Proveedor de mensajes</h3><ul><li>Costo por SMS o mensaje de WhatsApp en Venezuela.</li><li>Si entrega bien a Movilnet, Movistar y Digitel.</li></ul></div>
+      <div class="tarjeta"><h3>Supabase (plan de pago)</h3><ul><li>Copias diarias y recuperación a un punto en el tiempo.</li><li>Costo de un proyecto propio para Altair.</li></ul></div>
     </div>
   </section>
 

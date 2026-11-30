@@ -140,6 +140,24 @@
         ],
         "createdAt": "2026-11-30T17:28:54.792Z",
         "reason": "falso positivo: la sombra es la sombra neutra del panel (--sombra-panel, azul noche casi negro), no un halo de color"
+      },
+      {
+        "rule": "marquee",
+        "value": "*",
+        "files": [
+          "app/index.html"
+        ],
+        "createdAt": "2026-11-30T21:39:41.652Z",
+        "reason": "falso positivo: indicador de carga de 2 px que solo corre mientras el panel espera al servidor"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "guia/index.html"
+        ],
+        "createdAt": "2026-11-30T21:39:48.526Z",
+        "reason": "falso positivo: sombra neutra de elevación del sistema (--sombra-1/2, azul marino al 6-18 %) sobre tarjetas claras; la página es clara"
       }
     ]
   }

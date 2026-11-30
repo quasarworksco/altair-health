@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img">
   <title>Altair Health</title>
-  <rect width="64" height="64" rx="15" fill="#10263E"/>
-  <path transform="translate(8 8) scale(.8)" fill="#74E0CC" fill-rule="evenodd" d="M30 4C32 4 33 5.4 33.5 7.2C36.5 19 41 23.5 52.8 26.5C54.6 27 56 28 56 30S54.6 33 52.8 33.5C41 36.5 36.5 41 33.5 52.8C33 54.6 32 56 30 56S27 54.6 26.5 52.8C23.5 41 19 36.5 7.2 33.5C5.4 33 4 32 4 30S5.4 27 7.2 26.5C19 23.5 23.5 19 26.5 7.2C27 5.4 28 4 30 4Z M30 20L40 30L30 40L20 30Z"/>
+  <rect width="64" height="64" rx="15" fill="#0B2A4A"/>
+  <path transform="translate(8 8) scale(.8)" fill="#38BDF8" fill-rule="evenodd" d="M30 4C32 4 33 5.4 33.5 7.2C36.5 19 41 23.5 52.8 26.5C54.6 27 56 28 56 30S54.6 33 52.8 33.5C41 36.5 36.5 41 33.5 52.8C33 54.6 32 56 30 56S27 54.6 26.5 52.8C23.5 41 19 36.5 7.2 33.5C5.4 33 4 32 4 30S5.4 27 7.2 26.5C19 23.5 23.5 19 26.5 7.2C27 5.4 28 4 30 4Z M30 20L40 30L30 40L20 30Z"/>
 </svg>

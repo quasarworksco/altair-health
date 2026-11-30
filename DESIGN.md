@@ -6,23 +6,23 @@ Un solo sistema para todo el sitio: la página principal (`index.html`), las eta
 - **Aplicación y prototipo:** `demo/app.css` sobre los mismos tokens.
 
 ## Idea
-**La consulta, a la vista; la historia clínica, bajo llave.** Un consultorio venezolano contado como una revista médica: fotografía real a sangre, tipografía grande y tranquila, líneas finas de expediente y números de sección como folios. El azul noche del logo es la noche del consultorio cerrado; el verde petróleo y la menta son la luz de «turno libre» y «publicado». Nada brilla sin motivo: el color aparece cuando algo está listo.
+**La consulta, a la vista; la historia clínica, bajo llave.** Un consultorio venezolano contado como una revista médica: fotografía real a sangre, tipografía grande y tranquila, líneas finas de expediente y números de sección como folios. Paleta «Cielo clínico»: azul marino, celeste y blanco. El marino es la noche del consultorio cerrado; el celeste es la luz de «turno libre» y «publicado». Nada brilla sin motivo: el color aparece cuando algo está listo.
 
 ## Paleta (tres colores y sus tonos)
 | Rol | Variable | Valor |
 |---|---|---|
-| Noche (secciones oscuras, texto principal, botón) | `--tinta` | #10263e |
-| Papel (fondo editorial) | `--papel-ed` | #f6f8f7 |
-| Acento: libre, publicado, énfasis | `--libre` / `--libre-luz` | #087b76 / #74e0cc |
-| Texto secundario | `--tx2` / `--tx3` | #445a69 / #566b78 |
-| Líneas finas | `--linea` / `--linea-osc` | #d3e1df / rgba(247,251,250,.16) |
+| Noche (secciones oscuras, texto principal, botón) | `--tinta` | #0b2a4a |
+| Papel (fondo editorial) | `--papel-ed` | #f5f9fd |
+| Acento: libre, publicado, énfasis | `--libre` / `--libre-luz` | #0369a1 / #38bdf8 (botón y foco #0284c7, fondo #e0f2fe) |
+| Texto secundario | `--tx2` / `--tx3` | #42566e / #546a82 |
+| Líneas finas | `--linea` / `--linea-osc` | #d5e2ef / rgba(245,249,253,.16) |
 
-Estados (iguales en todo DGP): verde = listo o publicado, ámbar = espera aprobación, rojo = anulado o retirado, azul = lo demás. Se usan solo en datos, nunca como decoración.
+Estados (iguales en todo DGP): celeste = listo o publicado, ámbar = espera aprobación, rojo = anulado o retirado, azul = lo demás. Se usan solo en datos, nunca como decoración.
 
 ## Tipografía
 - **Plus Jakarta Sans** (la letra del logotipo). Titulares de display en peso 500 con tracking −0.045em, de 44 px (celular) a 136 px (escritorio). Texto 16–19 px, peso 400.
-- **Instrument Serif** itálica, solo para una o dos palabras de énfasis por titular («bajo llave», «sin llamar»). Nunca en párrafos.
-- **Archivo** estrecha en mayúsculas para etiquetas de sección `(01) Agenda`, folios, pisos y montos (`.grabado`, `.etiqueta`).
+- **Una sola familia: Plus Jakarta Sans** (300–800). El énfasis de un titular («bajo llave», «sin llamar») va en peso 300 y color celeste, nunca en otra fuente ni en itálica.
+- Etiquetas de sección `(01) Agenda`, folios, pisos y montos (`.grabado`, `.etiqueta`): la misma Plus Jakarta Sans en mayúsculas, peso 600–700 y espaciado .12–.16em.
 - Números con `tabular-nums`.
 
 ## Fotografía

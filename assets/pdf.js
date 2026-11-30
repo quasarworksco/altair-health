@@ -51,7 +51,7 @@
     (doc.imagenes || []).forEach(function (im) { var bin = jpeg(im.datos); if (bin && im.w && im.h) IMG[im.nombre] = { bin: bin, w: im.w, h: im.h }; });
     function cabecera() {
       ops = [];
-      ops.push('0.12 0.24 0.36 rg');
+      ops.push('0.04 0.17 0.29 rg');
       ops.push('BT /F2 13 Tf ' + M + ' ' + (H - M) + ' Td (' + enc(doc.membrete.nombre) + ') Tj ET');
       ops.push('0.29 0.36 0.43 rg');
       var yy = H - M - 15;

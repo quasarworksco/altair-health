@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Altair Health · Consultorio digital para médicos en Venezuela</title>
 <meta name="description" content="Página pública con citas, historia clínica privada, récipes para imprimir y un portal donde tu paciente descarga con su cédula lo que tú publicas. USD 15 al mes por médico.">
-<meta name="theme-color" content="#10263e">
+<meta name="theme-color" content="#0b2a4a">
 <link rel="canonical" href="https://altairhealth.dgp-link.com/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="es_VE">
@@ -23,7 +23,7 @@
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preload" as="image" href="assets/fotos/medico-telefono-1600.webp" imagesrcset="assets/fotos/medico-telefono-800.webp 800w, assets/fotos/medico-telefono-1600.webp 1600w" imagesizes="100vw">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,300..800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/estilos.css">
 <link rel="stylesheet" href="assets/sitio.css">
 <script type="application/ld+json">
@@ -119,7 +119,7 @@
       <div class="lado">
         <p class="etiqueta"><b>(03)</b>Agenda</p>
         <h2 class="display d3" id="h-agenda" data-lineas style="margin-top:18px">Tus pacientes reservan en tu página, <em>sin llamar.</em></h2>
-        <p class="lead" style="margin-top:20px" data-entra>Estos turnos son reales: salen del servidor en este momento. Toca un horario para probar la reserva de un médico de muestra.</p>
+        <p class="lead" style="margin-top:20px" data-entra>Así se ve tu directorio. Toca un horario y prueba la reserva con un médico de ejemplo.</p>
         <div class="tablero" style="margin-top:32px" aria-labelledby="t-titulo">
           <div class="tablero-cab">
             <span class="grabado" id="t-titulo"><img src="assets/logo/altair-health-icono.svg" alt="" width="18" height="18">Directorio · Torre médica</span>
@@ -331,7 +331,6 @@
   </div>
 </footer>
 
-<script src="assets/supabase.js"></script>
 <script src="demo/datos.js"></script>
 <script src="assets/animaciones.js"></script>
 <script src="assets/vendor/gsap-3.12.5.min.js" defer></script>
@@ -355,17 +354,16 @@
     io2.observe(tec);
   }
 
-  /* Directorio: médicos y turnos libres desde Supabase (respaldo: datos locales del prototipo) */
-  var N = window.AltairNube, cacheDisp = {};
+  /* Directorio de ejemplo: médicos ficticios del prototipo (nunca datos reales) */
   function compacta(h) { return D.hora12(h).replace(' a. m.', ' am').replace(' p. m.', ' pm'); }
   function htmlTurnos(slug, f, libres) {
     var cuando = f === D.hoy() ? 'hoy' : (f === D.sumarDias(D.hoy(), 1) ? 'mañana' : D.fechaLarga(f));
     var html = '<p>Turnos libres <b>' + cuando + '</b> · Control, 20 min</p>';
     if (!libres.length) html += '<p class="vacio">No hay horarios disponibles en los próximos días.</p>';
     else html += '<div class="slots">' + libres.slice(0, 6).map(function (h, k) {
-      return '<a class="slot" style="animation-delay:' + (k * 55 + 120) + 'ms" href="medicos/#/p/' + slug + '/reservar?s=control&f=' + f + '&h=' + h + '" aria-label="Reservar ' + D.fechaLarga(f) + ' a las ' + D.hora12(h) + '">' + compacta(h) + '</a>';
+      return '<a class="slot" style="animation-delay:' + (k * 55 + 120) + 'ms" href="demo/#/p/' + slug + '/reservar?s=control&f=' + f + '&h=' + h + '" aria-label="Reservar ' + D.fechaLarga(f) + ' a las ' + D.hora12(h) + '">' + compacta(h) + '</a>';
     }).join('') + '</div>';
-    return html + '<div class="turnos-acc"><a href="medicos/#/p/' + slug + '">Ver su página</a><a href="medicos/#/p/' + slug + '/reservar">Buscar otra fecha</a></div>';
+    return html + '<div class="turnos-acc"><a href="demo/#/p/' + slug + '">Ver su página</a><a href="demo/#/p/' + slug + '/reservar">Buscar otra fecha</a></div>';
   }
   function local(li, slug) {
     var c = D.S().consultorios.filter(function (x) { return x.slug === slug; })[0], cont = li.querySelector('.turnos-in');
@@ -375,17 +373,7 @@
     for (var i = 0; i < 14 && !libres.length; i++) { libres = D.disponibles(c.id, f, 'control'); if (!libres.length) f = D.sumarDias(f, 1); }
     cont.innerHTML = htmlTurnos(slug, f, libres);
   }
-  function pintar(li) {
-    var slug = li.getAttribute('data-slug'), cont = li.querySelector('.turnos-in');
-    if (!N || li.hasAttribute('data-local')) return local(li, slug);
-    function mostrar(m) {
-      var dias = Object.keys(m || {}).sort(), f = dias.filter(function (d) { return m[d].length; })[0];
-      cont.innerHTML = htmlTurnos(slug, f || D.hoy(), f ? m[f] : []);
-    }
-    if (cacheDisp[slug]) return mostrar(cacheDisp[slug]);
-    cont.innerHTML = '<p>Consultando turnos…</p>';
-    N.disponibilidad(slug, 'control', null, 14).then(function (m) { cacheDisp[slug] = m; mostrar(m); }, function () { local(li, slug); });
-  }
+  function pintar(li) { local(li, li.getAttribute('data-slug')); }
   var placas = document.getElementById('placas');
   function activar() {
     var lis = placas.querySelectorAll(':scope > li');
@@ -400,18 +388,7 @@
     var ab = placas.querySelector('li.abierta'); if (ab) pintar(ab);
   }
   function esc(t) { return String(t || '').replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  if (N) {
-    N.directorio().then(function (lista) {
-      if (!lista || !lista.length) return activar();
-      placas.innerHTML = lista.map(function (m, i) {
-        return '<li class="' + (i === 0 ? 'abierta' : '') + '" data-slug="' + esc(m.slug) + '">' +
-          '<button class="placa fila" type="button" aria-expanded="' + (i === 0) + '" aria-controls="tn-' + i + '"><span class="piso">' + esc(m.piso) + '</span><span class="cons">' + esc(m.numero) + '</span>' +
-          '<span><span class="nom grabado">' + esc(m.nombre) + '</span><span class="esp">' + esc(m.especialidad) + '</span></span><span class="luz on" aria-hidden="true"></span></button>' +
-          '<div class="turnos" id="tn-' + i + '"><div><div class="turnos-in"></div></div></div></li>';
-      }).join('');
-      activar();
-    }, function () { placas.querySelectorAll('li').forEach(function (li) { li.setAttribute('data-local', ''); }); activar(); });
-  } else activar();
+  activar();
 })();
 </script>
 <!-- Aviso de periodo de prueba de DGP. Para quitarlo al activar el sitio: borra esta línea y assets/dgp-trial.js -->

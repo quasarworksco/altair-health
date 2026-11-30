@@ -43,6 +43,7 @@
 
   --f-placa: 'Archivo', 'Arial Narrow', system-ui, sans-serif;
   --f-tx: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --f-serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
 
   --r-placa: 5px;
   --r-ctrl: 10px;
@@ -129,7 +130,7 @@ p { text-wrap: pretty; }
 /* ---------- Botones ---------- */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 9px;
-  min-height: 48px; padding: 0 20px; border-radius: var(--r-ctrl);
+  min-height: 48px; padding: 0 22px; border-radius: 999px;
   font-weight: 600; font-size: 15.5px; line-height: 1.2; text-decoration: none; cursor: pointer;
   border: 1px solid transparent; background: var(--tinta); color: var(--tinta-tx);
   transition: background var(--t-rapido) ease, border-color var(--t-rapido) ease, transform var(--t-rapido) var(--ease), box-shadow var(--t-rapido) ease;
@@ -148,7 +149,7 @@ p { text-wrap: pretty; }
 .btn.libre:hover { background: #066a66; }
 .btn.peligro { background: var(--papel); color: var(--anul); border-color: #e3b9b5; }
 .btn.peligro:hover { background: var(--anul-fondo); }
-.btn.chico { min-height: 38px; padding: 0 14px; font-size: 14px; border-radius: 8px; }
+.btn.chico { min-height: 38px; padding: 0 15px; font-size: 14px; border-radius: 999px; }
 .btn.ancho { width: 100%; }
 .btn[disabled], .btn[aria-disabled="true"] { opacity: .5; cursor: not-allowed; transform: none; }
 .btn.cargando { pointer-events: none; opacity: .8; }
@@ -234,3 +235,6 @@ p { text-wrap: pretty; }
   *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
   .js .revela:not(.visto) { opacity: 1; transform: none; clip-path: none; }
 }
+
+/* Acento editorial compartido con el sitio: una o dos palabras en serif itálica */
+.serif-acento, h1 em.acento { font-family: var(--f-serif); font-style: italic; font-weight: 400; letter-spacing: -.01em; }

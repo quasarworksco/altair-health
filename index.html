@@ -16,455 +16,164 @@
 <meta property="og:image" content="https://altairhealth.dgp-link.com/assets/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Directorio de Altair Health con turnos libres de una médica de muestra">
+<meta property="og:image:alt" content="Altair Health: consultorio digital para médicos en Venezuela">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/logo/altair-health-icono.svg" type="image/svg+xml">
 <link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preload" as="image" href="assets/fotos/medico-telefono-1600.webp" imagesrcset="assets/fotos/medico-telefono-800.webp 800w, assets/fotos/medico-telefono-1600.webp 1600w" imagesizes="100vw">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/estilos.css">
+<link rel="stylesheet" href="assets/sitio.css">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"SoftwareApplication","name":"Altair Health","applicationCategory":"HealthApplication","operatingSystem":"Web","inLanguage":"es-VE","url":"https://altairhealth.dgp-link.com/","image":"https://altairhealth.dgp-link.com/assets/og.png","description":"Consultorio digital por suscripción para médicos en Venezuela: página pública con citas, historia clínica, documentos en PDF y portal del paciente.","offers":[{"@type":"Offer","name":"Plan piloto mensual por médico","price":"30","priceCurrency":"USD"},{"@type":"Offer","name":"Instalación y creación del consultorio","price":"70","priceCurrency":"USD"}]}
 </script>
-<style>
-  /* ---------- Encabezado ---------- */
-  .cab { position: fixed; z-index: 50; left: 0; right: 0; top: var(--trial); height: var(--header-h);
-    background: rgba(243, 248, 247, .82); backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px);
-    border-bottom: 1px solid transparent; transition: border-color var(--t-medio) ease, background var(--t-medio) ease, transform 420ms var(--ease); }
-  .cab.borde { border-bottom-color: var(--linea); }
-  .cab-in { max-width: 1200px; margin: 0 auto; height: 100%; padding: 0 20px; display: flex; align-items: center; gap: 24px; }
-  .cab .logo { display: block; flex: none; }
-  .cab .logo img { height: 32px; width: auto; }
-  .cab nav { position: relative; display: flex; gap: 2px; margin-left: auto; }
-  .cab nav a { position: relative; z-index: 1; color: var(--tx2); text-decoration: none; font-weight: 600; font-size: 14.5px; padding: 8px 13px; border-radius: 9px; transition: color var(--t-rapido) ease; }
-  .cab nav a:hover, .cab nav a.activo { color: var(--tinta); }
-  .cab nav .marcador { position: absolute; z-index: 0; top: 0; height: 100%; border-radius: 9px; background: rgba(8, 123, 118, .09); opacity: 0; transition: transform 380ms var(--ease), width 380ms var(--ease), opacity 200ms ease; pointer-events: none; }
-  .cab .btn { min-height: 42px; padding: 0 16px; font-size: 14.5px; }
-  @media (max-width: 900px) { .cab nav { display: none; } .cab .btn { margin-left: auto; } }
-  @media (max-width: 380px) { .cab .logo img { height: 26px; } .cab .btn { padding: 0 12px; font-size: 13.5px; } }
-
-  .envoltura { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
-
-  /* ---------- Primera vista ---------- */
-  .hero { position: relative; overflow: hidden; min-height: min(100svh, 940px); display: grid; align-content: center; padding: calc(var(--header-h) + var(--trial) + 48px) 0 120px; text-align: center; }
-  .hero-in { position: relative; display: grid; justify-items: center; }
-  .hero .acciones { justify-content: center; }
-  .puertas { list-style: none; margin: 56px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: min(100%, 680px); border-top: 1px solid var(--linea); }
-  .puertas li { padding: 18px 10px 0; display: grid; gap: 4px; justify-items: center; }
-  .puertas li + li { border-left: 1px solid var(--linea); }
-  .puertas .grabado { font-size: 14px; color: var(--tinta); letter-spacing: .1em; }
-  .puertas small { font-size: 13.5px; color: var(--tx3); }
-  @media (max-width: 520px) { .puertas { margin-top: 44px; } .puertas .grabado { font-size: 12px; letter-spacing: .06em; } .puertas small { font-size: 12.5px; } }
-  .bajar { position: absolute; left: 50%; bottom: 56px; width: 44px; height: 44px; margin-left: -22px; border-radius: 50%; display: grid; place-items: center; color: var(--tinta); border: 1px solid var(--linea); background: rgba(255,255,255,.6); transition: background var(--t-rapido) ease, transform var(--t-medio) var(--ease); animation: entra 900ms var(--ease) 700ms both; }
-  .bajar svg { width: 20px; height: 20px; animation: flota 2.4s var(--ease-io) 1.6s infinite; }
-  .bajar:hover { background: #fff; transform: translateY(2px); }
-  @keyframes flota { 0%, 100% { transform: translateY(-2px); } 50% { transform: translateY(3px); } }
-  @media (max-height: 700px), (max-width: 520px) { .bajar { display: none; } }
-  .agenda-sec { display: grid; gap: 48px; align-items: center; }
-  @media (min-width: 980px) { .agenda-sec { grid-template-columns: minmax(0, 1fr) minmax(0, 520px); gap: 72px; } }
-  .js .revela.riel:not(.visto) { transform: translateX(28px); }
-  .astro { position: absolute; z-index: 0; left: 50%; top: 50%; margin: calc(min(96vw, 1000px) / -2) 0 0 calc(min(96vw, 1000px) / -2); width: min(96vw, 1000px); aspect-ratio: 1; color: #e6f0ee; opacity: .75; pointer-events: none;
-    transform: rotate(calc(var(--giro, 0) * 1deg)); will-change: transform; }
-  .astro path { fill: currentColor; }
-  @media (max-width: 700px) { .astro { width: 150vw; margin: -75vw 0 0 -75vw; } }
-  .hero h1 { font-size: clamp(42px, 7.2vw, 92px); line-height: 1; color: var(--tinta); max-width: 15ch; }
-  .hero h1 em { font-style: normal; color: var(--libre); }
-  .hero .bajada { font-size: clamp(17px, 1.7vw, 20px); color: var(--tx2); max-width: 54ch; margin: 28px 0 0; line-height: 1.6; }
-  .hero .acciones { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 32px; }
-  .hero .nota { margin-top: 20px; font-size: 14px; color: var(--tx3); display: flex; gap: 8px; align-items: center; }
-  .hero .nota svg { width: 16px; height: 16px; color: var(--libre); flex: none; }
-  @media (max-width: 520px) { .hero .acciones .btn { flex: 1 1 100%; } }
-  .btn .flecha { transition: transform var(--t-medio) var(--ease); }
-  .btn:hover .flecha { transform: translateX(3px); }
-
-  /* entrada de la primera vista */
-  .entra { animation: entra 900ms var(--ease) both; animation-delay: calc(var(--i, 0) * 90ms + 80ms); }
-  @keyframes entra { from { opacity: 0; transform: translateY(20px); } }
-  .entra-riel { animation: riel 760ms var(--ease) both; animation-delay: calc(var(--i, 0) * 110ms + 420ms); }
-  @keyframes riel { from { opacity: 0; transform: translateX(28px); } }
-
-  /* ---------- Tablero directorio ---------- */
-  .tablero { position: relative; z-index: 1; background: var(--tinta); color: var(--tinta-tx); border-radius: 18px; padding: 18px; box-shadow: var(--sombra-panel);
-    background-image: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,0) 40%), repeating-linear-gradient(90deg, rgba(255,255,255,.012) 0 2px, transparent 2px 5px); }
-  .tablero-cab { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 2px 6px 14px; border-bottom: 1px solid var(--tinta-linea); }
-  .tablero-cab .grabado { display: flex; align-items: center; gap: 9px; font-size: 13px; color: var(--tinta-tx); letter-spacing: .12em; }
-  .tablero-cab .grabado img { width: 20px; height: 20px; }
-  .tablero-cab .reloj { font-size: 13px; color: var(--tinta-tx2); white-space: nowrap; }
-  .tablero-cab .reloj b { color: var(--tinta-tx); font-weight: 600; font-variant-numeric: tabular-nums; }
-  .placas { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 10px; }
-  .fila { width: 100%; display: grid; grid-template-columns: 34px 46px minmax(0, 1fr) auto; align-items: center; gap: 12px; text-align: left;
-    padding: 12px 14px; cursor: pointer; border: 1px solid var(--placa-borde); transition: transform var(--t-rapido) var(--ease), box-shadow var(--t-rapido) ease; }
-  .fila:hover { transform: translateY(-1px); }
-  .fila:active { transform: translateY(0) scale(.995); }
-  .fila .piso, .fila .cons { font-family: var(--f-placa); font-stretch: 80%; font-weight: 700; font-size: 15px; color: var(--grabado); font-variant-numeric: tabular-nums; }
-  .fila .piso { border-right: 1px solid var(--placa-borde); padding-right: 10px; }
-  .fila .nom { display: block; font-size: 15.5px; color: var(--tinta); line-height: 1.2; }
-  .fila .esp { display: block; font-size: 13px; color: #45606b; margin-top: 2px; }
-  .fila .luz { width: 10px; height: 10px; border-radius: 50%; background: #9db0b4; box-shadow: inset 0 1px 1px rgba(0,0,0,.25); transition: background 300ms ease, box-shadow 300ms ease; }
-  .fila .luz.on { background: var(--libre); box-shadow: 0 0 0 3px rgba(8, 123, 118, .2), inset 0 -1px 1px rgba(0,0,0,.15); }
-  .turnos { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 420ms var(--ease); }
-  .turnos > div { overflow: hidden; }
-  li.abierta .turnos { grid-template-rows: 1fr; }
-  .turnos-in { padding: 14px 6px 6px; }
-  .turnos-in p { margin: 0 0 10px; font-size: 13.5px; color: var(--tinta-tx2); }
-  .turnos-in p b { color: var(--tinta-tx); font-weight: 600; }
-  .slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-  .slot { min-height: 46px; border-radius: 9px; border: 1px solid rgba(116, 224, 204, .34); background: rgba(116, 224, 204, .07); color: #dff7f2;
-    font-weight: 600; font-size: 14.5px; font-variant-numeric: tabular-nums; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 7px;
-    transition: background var(--t-rapido) ease, border-color var(--t-rapido) ease, transform var(--t-rapido) var(--ease); animation: enciende 520ms var(--ease) both; }
-  .slot::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--libre-luz); }
-  .slot:hover { background: rgba(116, 224, 204, .16); border-color: var(--libre-luz); text-decoration: none; }
-  .slot:active { transform: scale(.97); }
-  @keyframes enciende { from { opacity: 0; filter: brightness(1.9); transform: translateY(4px); } }
-  .turnos-acc { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 12px; font-size: 13.5px; }
-  .turnos-acc a { color: var(--libre-luz); font-weight: 600; }
-  .vacio { font-size: 14px; color: var(--tinta-tx2); padding: 10px 12px; border: 1px dashed var(--tinta-linea); border-radius: 8px; }
-  .tablero-pie { margin: 14px 6px 2px; font-size: 12.5px; color: var(--tinta-tx2); display: flex; gap: 8px; align-items: center; }
-  .tablero-pie svg { width: 14px; height: 14px; flex: none; }
-
-  /* ---------- Secciones y láminas ---------- */
-  section { position: relative; padding: 96px 0; }
-  @media (min-width: 980px) { section { padding: 132px 0; } }
-  .lamina { border-radius: 32px 32px 0 0; margin-top: -32px; box-shadow: 0 -1px 0 var(--linea), 0 -24px 48px -32px rgba(16, 38, 62, .22); transform-origin: 50% 0; }
-  .lamina.clara { background: var(--papel); }
-  .lamina.oscura { background: var(--tinta); color: var(--tinta-tx); box-shadow: 0 -24px 48px -28px rgba(16, 38, 62, .45); }
-  .lamina.muro { background: var(--muro); }
-  @media (max-width: 640px) { .lamina { border-radius: 24px 24px 0 0; margin-top: -24px; } }
-  .sec-cab { max-width: 740px; margin-bottom: 48px; }
-  .sec-cab h2 { font-size: clamp(32px, 4.4vw, 52px); line-height: 1.06; color: var(--tinta); }
-  .oscura .sec-cab h2 { color: var(--tinta-tx); }
-  .sec-cab p { color: var(--tx2); font-size: 17.5px; margin: 18px 0 0; max-width: 60ch; }
-  .oscura .sec-cab p { color: var(--tinta-tx2); }
-
-  /* Quién ve qué */
-  .matriz { background: var(--papel); border: 1px solid var(--linea); border-radius: var(--r-caja); overflow: hidden; box-shadow: var(--sombra-1); }
-  .mz-fila { display: grid; grid-template-columns: minmax(0, 1.6fr) repeat(4, minmax(0, 1fr)); align-items: center; border-top: 1px solid var(--linea-2); transition: background var(--t-rapido) ease; }
-  .mz-fila:first-child { border-top: 0; }
-  .mz-fila:not(.mz-cab):hover { background: #f7fbfa; }
-  .mz-fila > * { padding: 17px 18px; }
-  .mz-cab { background: var(--tinta); color: var(--tinta-tx); }
-  .mz-cab > * { font-family: var(--f-placa); font-stretch: 82%; font-weight: 650; text-transform: uppercase; letter-spacing: .08em; font-size: 13px; }
-  .mz-cab > :first-child { color: var(--tinta-tx2); }
-  .mz-dato { font-weight: 700; font-size: 15.5px; color: var(--tx); }
-  .mz-dato small { display: block; font-weight: 400; color: var(--tx3); font-size: 13.5px; margin-top: 2px; }
-  .mz-c { font-size: 14px; color: var(--tx2); display: flex; align-items: center; gap: 8px; }
-  .mz-c i { width: 9px; height: 9px; border-radius: 50%; flex: none; background: #c5d3d4; transition: transform 500ms var(--ease), background 400ms ease; transition-delay: calc(var(--d, 0) * 45ms + 250ms); }
-  .js .matriz:not(.visto) .mz-c i { transform: scale(0); }
-  .mz-c.si i { background: var(--libre); }
-  .mz-c.si { color: var(--tx); font-weight: 600; }
-  .mz-c.parcial i { background: var(--pend-luz); }
-  .mz-c.parcial { color: var(--tx); }
-  .mz-c .rol { display: none; }
-  @media (max-width: 760px) {
-    .mz-cab { display: none; }
-    .mz-fila { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 15px 16px 17px; gap: 10px 12px; }
-    .mz-fila > * { padding: 0; }
-    .mz-dato { grid-column: 1 / -1; }
-    .mz-c { flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
-    .mz-c .rol { display: block; width: 100%; font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--tx3); font-weight: 600; }
-  }
-
-  /* Un día: riel con luces */
-  .dia { position: relative; list-style: none; margin: 0; padding: 0; --p: 0; }
-  .dia::before, .dia::after { content: ''; position: absolute; left: calc(var(--col-t) + 11px); top: 26px; bottom: 26px; width: 2px; border-radius: 2px; }
-  .dia::before { background: var(--tinta-linea); }
-  .dia::after { background: linear-gradient(var(--libre-luz), #4fc8b3); transform-origin: 50% 0; transform: scaleY(var(--p)); }
-  .dia { --col-t: 96px; }
-  .dia li { position: relative; display: grid; grid-template-columns: var(--col-t) 24px minmax(0, 1fr) auto; gap: 0 18px; align-items: start; padding: 20px 0; }
-  .dia li + li { border-top: 1px solid rgba(199, 232, 226, .08); }
-  .dia time { font-family: var(--f-placa); font-stretch: 80%; font-weight: 700; font-size: 19px; color: var(--tinta-tx2); font-variant-numeric: tabular-nums; text-align: right; padding-top: 1px; transition: color 400ms ease; }
-  .dia .punto { position: relative; z-index: 1; margin-top: 6px; width: 14px; height: 14px; justify-self: center; border-radius: 50%; background: var(--tinta); border: 2px solid #3c5a73; transition: border-color 400ms ease, background 400ms ease; }
-  .dia .quien { display: block; font-size: 12.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--tinta-tx2); font-weight: 700; }
-  .dia .que { display: block; font-size: 17px; color: var(--tinta-tx); margin-top: 4px; line-height: 1.5; opacity: .55; transition: opacity 500ms ease; max-width: 56ch; }
-  .dia .piloto { background: rgba(255,255,255,.07); color: var(--tinta-tx); margin-top: 2px; opacity: 0; transform: translateX(-6px); transition: opacity 400ms ease 120ms, transform 500ms var(--ease) 120ms; }
-  .dia .piloto.libre::before { background: var(--libre-luz); }
-  .dia .piloto.pend::before { background: var(--pend-luz); }
-  .dia .piloto.info::before { background: #8fbbe6; }
-  .dia li.on time { color: var(--libre-luz); }
-  .dia li.on .punto { border-color: var(--libre-luz); background: var(--libre-luz); }
-  .dia li.on .que { opacity: 1; }
-  .dia li.on .piloto { opacity: 1; transform: none; }
-  @media (max-width: 680px) {
-    .dia { --col-t: 0px; }
-    .dia::before, .dia::after { left: 11px; }
-    .dia li { grid-template-columns: 24px minmax(0, 1fr); gap: 2px 14px; }
-    .dia time { grid-column: 2; text-align: left; font-size: 16px; }
-    .dia .punto { grid-row: 1; grid-column: 1; margin-top: 3px; }
-    .dia li > span:nth-of-type(2) { grid-column: 2; }
-    .dia .piloto { grid-column: 2; justify-self: start; margin-top: 10px; }
-  }
-
-  /* Récipe */
-  .recipe-sec { display: grid; gap: 40px; align-items: start; }
-  @media (min-width: 980px) { .recipe-sec { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 64px; } }
-  .hoja { background: #fff; border: 1px solid var(--linea); border-radius: 6px; box-shadow: var(--sombra-2); padding: 28px; position: relative; }
-  .js .hoja.imprime:not(.visto) { opacity: 1; transform: translateY(10px); clip-path: inset(0 0 100% 0); }
-  .hoja.imprime { clip-path: inset(-20px -40px -40px -40px); transition: clip-path 1100ms var(--ease-io), transform 1100ms var(--ease); }
-  .hoja-cab { display: flex; justify-content: space-between; gap: 16px; padding-bottom: 14px; border-bottom: 2px solid var(--tinta); flex-wrap: wrap; }
-  .hoja-cab strong { font-family: var(--f-placa); font-stretch: 85%; font-size: 19px; color: var(--tinta); display: block; letter-spacing: .01em; }
-  .hoja-cab span { font-size: 12.5px; color: var(--tx2); display: block; line-height: 1.5; }
-  .hoja-cab .folio { text-align: right; }
-  .hoja-cab .folio b { font-family: var(--f-placa); font-stretch: 80%; font-size: 15px; color: var(--tinta); font-variant-numeric: tabular-nums; letter-spacing: .04em; }
-  @media (max-width: 520px) { .hoja { padding: 20px; } .hoja-cab .folio { text-align: left; } }
-  .hoja-pac { display: flex; gap: 6px 18px; flex-wrap: wrap; padding: 12px 0; font-size: 13.5px; color: var(--tx2); border-bottom: 1px solid var(--linea-2); }
-  .hoja-pac b { color: var(--tx); font-weight: 600; }
-  .mitades { display: grid; gap: 0; }
-  @media (min-width: 620px) { .mitades { grid-template-columns: 1fr 1fr; } .mitades > div + div { border-left: 1px dashed #b7c9c8; padding-left: 20px; } .mitades > div:first-child { padding-right: 20px; } }
-  @media (max-width: 619px) { .mitades > div + div { border-top: 1px dashed #b7c9c8; } }
-  .mitades > div { padding-top: 16px; padding-bottom: 8px; }
-  .mitades h3 { font-family: var(--f-placa); font-stretch: 80%; text-transform: uppercase; letter-spacing: .1em; font-size: 13px; color: var(--tx3); margin: 0 0 10px; }
-  .mitades .med { font-weight: 700; font-size: 15.5px; color: var(--tx); }
-  .mitades .pres { font-size: 13.5px; color: var(--tx2); margin-top: 2px; }
-  .mitades p { margin: 0; font-size: 14.5px; line-height: 1.55; }
-  .firma { margin-top: 26px; display: flex; justify-content: flex-end; }
-  .firma span { width: 210px; border-top: 1px solid #6f8189; padding-top: 6px; font-size: 12px; color: var(--tx2); text-align: center; }
-  .sello-demo { position: absolute; top: 0; right: 16px; transform: translateY(-50%); }
-  .lado h3 { font-size: 22px; font-weight: 800; letter-spacing: -.02em; color: var(--tinta); margin: 0 0 14px; }
-  .buscador { background: var(--papel); border: 1px solid var(--linea); border-radius: var(--r-caja); padding: 14px; box-shadow: var(--sombra-1); }
-  .buscador .entrada { display: flex; align-items: center; gap: 10px; color: var(--tx); font-weight: 500; }
-  .buscador .entrada svg { width: 18px; height: 18px; color: var(--tx3); }
-  .buscador .cursor { display: inline-block; width: 1.5px; height: 1.1em; background: var(--libre); vertical-align: -3px; margin-left: 1px; animation: parpadeo 1s steps(1) infinite; }
-  @keyframes parpadeo { 50% { opacity: 0; } }
-  .res { list-style: none; margin: 10px 0 0; padding: 0; }
-  .res li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; padding: 12px 8px; border-top: 1px solid var(--linea-2); }
-  .res li:first-child { border-top: 0; }
-  .res b { font-size: 15px; }
-  .res small { grid-column: 1; color: var(--tx2); font-size: 13.5px; }
-  .res .conc { grid-row: 1 / span 2; grid-column: 2; align-self: center; font-family: var(--f-placa); font-stretch: 80%; font-weight: 700; font-size: 16px; color: var(--tinta); background: var(--placa); border: 1px solid var(--placa-borde); border-radius: 5px; padding: 4px 9px; font-variant-numeric: tabular-nums; }
-  .puntos { list-style: none; padding: 0; margin: 28px 0 0; display: grid; gap: 16px; }
-  .puntos li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 12px; font-size: 15.5px; color: var(--tx2); }
-  .puntos li b { color: var(--tx); font-weight: 700; }
-  .puntos svg { width: 20px; height: 20px; color: var(--libre); margin-top: 2px; }
-
-  /* Precio */
-  .precio-sec { display: grid; gap: 40px; align-items: center; }
-  @media (min-width: 980px) { .precio-sec { grid-template-columns: minmax(0, 1fr) minmax(0, 460px); gap: 72px; } }
-  .incluye { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; border-top: 1px solid var(--linea); }
-  .incluye li { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 14px; padding: 15px 0; border-bottom: 1px solid var(--linea); font-size: 16px; color: var(--tx); }
-  .incluye svg { width: 20px; height: 20px; color: var(--libre); margin-top: 2px; }
-  .ticket { position: relative; padding: 30px 28px 26px; border-radius: 14px; }
-  .ticket .grabado { font-size: 13.5px; color: var(--grabado); letter-spacing: .12em; display: flex; justify-content: space-between; gap: 10px; }
-  .ticket .monto { display: flex; align-items: flex-start; gap: 6px; margin-top: 18px; color: var(--tinta); line-height: .9; }
-  .ticket .monto small { font-family: var(--f-placa); font-stretch: 80%; font-weight: 700; font-size: 22px; margin-top: 10px; letter-spacing: .04em; }
-  .ticket .monto b { font-family: var(--f-placa); font-stretch: 78%; font-weight: 800; font-size: clamp(88px, 12vw, 120px); letter-spacing: -.02em; font-variant-numeric: tabular-nums; min-width: 1.15em; }
-  .ticket .monto span { align-self: flex-end; font-size: 17px; color: #3d5866; font-weight: 600; margin-bottom: 12px; }
-  .ticket .corte { position: relative; margin: 24px -28px 20px; border-top: 1.5px dashed #a9bebd; }
-  .ticket .corte::before, .ticket .corte::after { content: ''; position: absolute; top: -12px; width: 22px; height: 22px; border-radius: 50%; background: var(--papel); border: 1px solid var(--placa-borde); }
-  .ticket .corte::before { left: -12px; clip-path: inset(0 0 0 50%); }
-  .ticket .corte::after { right: -12px; clip-path: inset(0 50% 0 0); }
-  .ticket .inst { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; color: var(--tinta); }
-  .ticket .inst b { font-family: var(--f-placa); font-stretch: 80%; font-weight: 800; font-size: 32px; font-variant-numeric: tabular-nums; }
-  .ticket .inst > span { font-weight: 600; font-size: 15px; line-height: 1.35; }
-  .ticket .inst small { display: block; font-weight: 500; color: #3d5866; font-size: 13.5px; }
-  .ticket .total { margin: 18px 0 0; font-size: 14px; color: #3d5866; }
-  .ticket .btn { margin-top: 20px; }
-
-  /* Reglas */
-  .reglas { display: grid; border-top: 1px solid var(--linea); }
-  @media (min-width: 860px) { .reglas { grid-template-columns: 1fr 1fr; column-gap: 64px; } }
-  .regla { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 16px; padding: 26px 0; border-bottom: 1px solid var(--linea); }
-  .regla .ic { width: 44px; height: 44px; border-radius: 12px; background: var(--placa); border: 1px solid var(--placa-borde); display: grid; place-items: center; color: var(--libre); transition: transform var(--t-medio) var(--ease), background var(--t-medio) ease; }
-  .regla:hover .ic { transform: translateY(-2px) rotate(-4deg); background: #f0f6f5; }
-  .regla svg { width: 22px; height: 22px; }
-  .regla h3 { margin: 0; font-size: 18px; font-weight: 700; color: var(--tx); line-height: 1.35; }
-  .regla p { margin: 6px 0 0; color: var(--tx2); font-size: 15.5px; }
-
-  /* Etapas */
-  .etapas { list-style: none; margin: 0; padding: 0; border-radius: var(--r-caja); overflow: hidden; border: 1px solid var(--linea); background: var(--papel); box-shadow: var(--sombra-1); }
-  .etapas li { display: grid; grid-template-columns: 54px minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 17px 20px; border-top: 1px solid var(--linea-2); }
-  .etapas li:first-child { border-top: 0; background: #f2faf8; }
-  .etapas .n { font-family: var(--f-placa); font-stretch: 80%; font-weight: 700; font-size: 15px; color: var(--grabado); background: var(--placa); border: 1px solid var(--placa-borde); border-radius: 5px; text-align: center; padding: 5px 0; font-variant-numeric: tabular-nums; }
-  .etapas li:first-child .n { background: var(--libre); color: #fff; border-color: var(--libre); }
-  .etapas b { display: block; font-size: 16px; color: var(--tx); }
-  .etapas small { display: block; color: var(--tx2); font-size: 14px; margin-top: 2px; }
-  .etapas li:first-child .piloto::before { animation: late 2.4s ease-out infinite; }
-  @keyframes late { 0% { box-shadow: 0 0 0 0 rgba(8, 123, 118, .4); } 70%, 100% { box-shadow: 0 0 0 8px rgba(8, 123, 118, 0); } }
-  @media (max-width: 600px) { .etapas li { grid-template-columns: 44px minmax(0, 1fr); padding: 15px 16px; } .etapas li .piloto { grid-column: 2; justify-self: start; } }
-
-  /* Cierre */
-  .cierre { padding-bottom: 110px; overflow: hidden; }
-  .cierre-in { position: relative; display: grid; gap: 32px; align-items: end; }
-  @media (min-width: 900px) { .cierre-in { grid-template-columns: minmax(0, 1fr) auto; } }
-  .cierre h2 { font-size: clamp(34px, 4.8vw, 58px); line-height: 1.04; max-width: 15ch; }
-  .cierre p { color: var(--tinta-tx2); font-size: 17.5px; margin: 18px 0 0; max-width: 54ch; }
-  .cierre .acciones { display: flex; gap: 10px; flex-wrap: wrap; }
-  .cierre .btn.sec { background: transparent; color: var(--tinta-tx); border-color: rgba(199, 232, 226, .3); }
-  .cierre .btn.sec:hover { background: rgba(255,255,255,.06); }
-  .cierre .btn.menta { background: var(--libre-luz); color: var(--tinta); }
-  .cierre .btn.menta:hover { background: #8fe8d7; }
-  .cierre .astro-c { position: absolute; right: -120px; bottom: -260px; width: 520px; aspect-ratio: 1; color: rgba(116, 224, 204, .06); pointer-events: none; transform: rotate(calc(var(--giro, 0) * -1deg)); }
-  .cierre .astro-c path { fill: currentColor; }
-  @media (max-width: 520px) { .cierre .acciones .btn { flex: 1 1 100%; } }
-
-  footer { background: #0b1b2d; color: var(--tinta-tx2); font-size: 14px; padding: 30px 0 calc(30px + env(safe-area-inset-bottom)); }
-  footer .envoltura { display: flex; flex-wrap: wrap; gap: 14px 24px; justify-content: space-between; align-items: center; }
-  footer img { height: 26px; width: auto; }
-  footer a { color: var(--tinta-tx); }
-  footer a:hover { color: var(--libre-luz); }
-
-  @media (prefers-reduced-motion: reduce) { .astro, .cierre .astro-c { transform: none !important; } .dia::after { transform: scaleY(1); } .dia li .que, .dia li .piloto { opacity: 1; transform: none; } }
-</style>
 </head>
-<body>
+<body class="ed">
 <a class="saltar" href="#contenido">Saltar al contenido</a>
 <div class="progreso" aria-hidden="true"><i></i></div>
-
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <path id="estrella" fill="currentColor" fill-rule="evenodd" d="M30 4C32 4 33 5.4 33.5 7.2C36.5 19 41 23.5 52.8 26.5C54.6 27 56 28 56 30S54.6 33 52.8 33.5C41 36.5 36.5 41 33.5 52.8C33 54.6 32 56 30 56S27 54.6 26.5 52.8C23.5 41 19 36.5 7.2 33.5C5.4 33 4 32 4 30S5.4 27 7.2 26.5C19 23.5 23.5 19 26.5 7.2C27 5.4 28 4 30 4Z M30 20L40 30L30 40L20 30Z"/>
-    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-flecha" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   </defs>
 </svg>
 
-<header class="cab" id="cab">
-  <div class="cab-in">
-    <a class="logo" href="./" aria-label="Altair Health, inicio"><img src="assets/logo/altair-health.svg" alt="Altair Health" width="165" height="32"></a>
-    <nav aria-label="Secciones" id="nav">
-      <span class="marcador" aria-hidden="true"></span>
+<header class="cab-ed" id="cab">
+  <div class="marco in">
+    <a class="logo" href="./" aria-label="Altair Health, inicio"><img class="clr" src="assets/logo/altair-health-inverso.svg" alt="" width="155" height="30"><img class="osc" src="assets/logo/altair-health.svg" alt="Altair Health" width="155" height="30"></a>
+    <nav aria-label="Secciones">
       <a href="#agenda">Agenda</a>
       <a href="#quien-ve">Quién ve qué</a>
       <a href="#un-dia">Un día de consulta</a>
-      <a href="#recipe">Récipe</a>
       <a href="#precio">Precio</a>
-      <a href="#etapas">Etapas</a>
+      <a href="etapas/">Etapas</a>
     </nav>
-    <a class="btn" href="demo/">Probar el prototipo</a>
+    <div class="acc">
+      <a class="btn sec entrar" href="app/">Entrar</a>
+      <a class="btn" href="demo/">Probar el prototipo</a>
+    </div>
   </div>
 </header>
 
 <main id="contenido">
-  <section class="hero" aria-labelledby="h-hero">
-    <svg class="astro" viewBox="0 0 60 60" aria-hidden="true"><use href="#estrella"/></svg>
-    <div class="envoltura hero-in">
-      <h1 class="titular entra" id="h-hero" style="--i:0">Tu consultorio abierto en línea. Tu historia clínica, <em>bajo llave.</em></h1>
-      <p class="bajada entra" style="--i:1">Altair Health le da a cada médico una página pública para reservar citas, una historia clínica privada para su equipo y un portal donde el paciente descarga, con su cédula, solo lo que el médico publica.</p>
-      <div class="acciones entra" style="--i:2">
-        <a class="btn" href="demo/">
-          Probar el prototipo
-          <svg class="flecha" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-        </a>
-        <a class="btn sec" href="#precio">Ver precio</a>
-      </div>
-      <ul class="puertas entra" style="--i:3" aria-label="Tres partes de Altair Health">
-        <li><span class="grabado">Página pública</span><small>Citas en línea</small></li>
-        <li><span class="grabado">Consultorio</span><small>Historia y récipes</small></li>
-        <li><span class="grabado">Portal</span><small>Descargas del paciente</small></li>
-      </ul>
-    </div>
-    <a class="bajar" href="#agenda" aria-label="Bajar a la agenda">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
-    </a>
-  </section>
-
-  <section id="agenda" class="lamina clara revela asienta" aria-labelledby="h-agenda">
-    <div class="envoltura agenda-sec">
-      <div>
-        <div class="sec-cab" style="margin-bottom:28px">
-          <h2 class="titular revela mascara" id="h-agenda">Tus pacientes reservan en tu página, sin llamar.</h2>
-          <p class="revela" style="--i:2">Cada médico tiene su página con los datos que decide mostrar y los turnos que el sistema calcula como libres, en hora de Caracas. Toca un horario del directorio para probar la reserva.</p>
+  <!-- Portada -->
+  <section class="portada" aria-labelledby="h-hero">
+    <div class="foto"><img src="assets/fotos/medico-telefono-1600.webp" srcset="assets/fotos/medico-telefono-800.webp 800w, assets/fotos/medico-telefono-1600.webp 1600w" sizes="100vw" alt="Médico con bata revisando su teléfono" width="1600" height="1067" fetchpriority="high"></div>
+    <div class="marco contenido">
+      <h1 class="display" id="h-hero" data-lineas>Tu consultorio en línea. Tu historia clínica, <em>bajo llave.</em></h1>
+      <div class="pie">
+        <p>Una página para que tus pacientes reserven, una historia clínica que solo ve tu equipo y un portal donde cada paciente descarga, con su cédula, lo que tú publicas.</p>
+        <div class="acciones">
+          <a class="btn menta btn-flecha" href="demo/">Probar el prototipo<span class="circ" aria-hidden="true"><svg><use href="#i-flecha"/></svg><svg><use href="#i-flecha"/></svg></span></a>
+          <a class="btn contorno" href="app/#/registro">Registrar mi consultorio</a>
         </div>
-        <ul class="puntos">
-          <li class="revela" style="--i:2"><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>Confirma con un código</b> al teléfono o correo. Reservar no crea una cuenta clínica.</span></li>
-          <li class="revela" style="--i:3"><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>Sin choques:</b> si dos personas piden el mismo turno, solo una lo obtiene y la otra ve alternativas.</span></li>
-          <li class="revela" style="--i:4"><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>Tu agenda manda:</b> pausas, feriados, ausencias y reservas manuales desaparecen de la web.</span></li>
+        <ul class="partes" aria-label="Tres partes de Altair Health">
+          <li><b>01</b>Página</li><li><b>02</b>Consultorio</li><li><b>03</b>Portal</li>
         </ul>
       </div>
-      <div class="tablero revela" style="--i:2" aria-labelledby="t-titulo">
-        <div class="tablero-cab">
-          <span class="grabado" id="t-titulo"><img src="assets/logo/altair-health-icono.svg" alt="" width="20" height="20">Directorio · Torre médica</span>
-          <span class="reloj">Caracas <b data-hora-caracas>--:--</b></span>
+    </div>
+    <span class="desliza" aria-hidden="true">Desliza</span>
+  </section>
+
+  <!-- (01) Promesa -->
+  <section class="sec" aria-label="Nuestra promesa">
+    <div class="marco promesa">
+      <p class="etiqueta"><b>(01)</b>La promesa</p>
+      <p data-promesa>No es otro programa para llenar formularios. Es tu consultorio de siempre, con la agenda abierta para el paciente y la historia clínica cerrada para todos los demás. <em>Tú decides qué sale de la consulta.</em></p>
+    </div>
+  </section>
+
+  <!-- (02) Qué incluye -->
+  <section class="sec pegada" aria-labelledby="h-partes">
+    <div class="marco">
+      <div class="sec-cab-ed">
+        <p class="etiqueta"><b>(02)</b>Qué incluye</p>
+        <h2 class="display d2" id="h-partes" data-lineas>Cuatro piezas, <em>un solo</em> consultorio.</h2>
+        <p class="lead">Todo vive en el teléfono del médico y de su asistente. El paciente solo necesita su cédula.</p>
+      </div>
+      <ol class="servicios">
+        <li class="fila-serv" data-foto="a"><a href="#agenda"><span class="n">01</span><h3>Agenda pública</h3><p>Tu página con los turnos libres en hora de Caracas. El paciente reserva y confirma con un código.</p><span class="ir" aria-hidden="true"><svg><use href="#i-flecha"/></svg></span></a></li>
+        <li class="fila-serv" data-foto="b"><a href="#quien-ve"><span class="n">02</span><h3>Historia clínica</h3><p>Fichas, antecedentes y consultas que solo abre quien tiene permiso clínico.</p><span class="ir" aria-hidden="true"><svg><use href="#i-flecha"/></svg></span></a></li>
+        <li class="fila-serv" data-foto="c"><a href="#recipe"><span class="n">03</span><h3>Récipes y órdenes</h3><p>Los datos del paciente pasan solos al récipe, a la orden y al informe. Se imprime y se firma.</p><span class="ir" aria-hidden="true"><svg><use href="#i-flecha"/></svg></span></a></li>
+        <li class="fila-serv" data-foto="d"><a href="#un-dia"><span class="n">04</span><h3>Portal del paciente</h3><p>Entra con su cédula y una contraseña propia. Ve solo lo que el médico publicó para él.</p><span class="ir" aria-hidden="true"><svg><use href="#i-flecha"/></svg></span></a></li>
+      </ol>
+    </div>
+    <div class="vista-cursor" aria-hidden="true">
+      <img data-k="a" src="assets/fotos/consulta-clara-800.webp" alt="" loading="lazy">
+      <img data-k="b" src="assets/fotos/historia-800.webp" alt="" loading="lazy">
+      <img data-k="c" src="assets/fotos/tension-800.webp" alt="" loading="lazy">
+      <img data-k="d" src="assets/fotos/consulta-paciente-800.webp" alt="" loading="lazy">
+    </div>
+  </section>
+
+  <div class="marquesina" aria-hidden="true"><div class="pista">
+    <span>Agenda</span><span>Historia clínica</span><span>Récipe</span><span>Portal del paciente</span><span>Bitácora</span><span>Dos pasos</span>
+  </div></div>
+
+  <!-- (03) Agenda en vivo -->
+  <section id="agenda" class="sec" aria-labelledby="h-agenda">
+    <div class="marco agenda-ed">
+      <figure class="foto-ed alta"><img src="assets/fotos/consulta-clara-1600.webp" srcset="assets/fotos/consulta-clara-800.webp 800w, assets/fotos/consulta-clara-1600.webp 1600w" sizes="(min-width: 900px) 40vw, 100vw" alt="Médica conversando con una paciente en el consultorio" width="1600" height="1067" loading="lazy"><figcaption>Consulta · 10:40 am</figcaption></figure>
+      <div class="lado">
+        <p class="etiqueta"><b>(03)</b>Agenda</p>
+        <h2 class="display d3" id="h-agenda" data-lineas style="margin-top:18px">Tus pacientes reservan en tu página, <em>sin llamar.</em></h2>
+        <p class="lead" style="margin-top:20px" data-entra>Estos turnos son reales: salen del servidor en este momento. Toca un horario para probar la reserva de un médico de muestra.</p>
+        <div class="tablero" style="margin-top:32px" aria-labelledby="t-titulo">
+          <div class="tablero-cab">
+            <span class="grabado" id="t-titulo"><img src="assets/logo/altair-health-icono.svg" alt="" width="18" height="18">Directorio · Torre médica</span>
+            <span>Caracas <b data-hora-caracas>--:--</b></span>
+          </div>
+          <ol class="placas" id="placas">
+            <li class="abierta" data-slug="dra-garcia">
+              <button class="placa fila" type="button" aria-expanded="true" aria-controls="tn-c1"><span class="piso">4</span><span class="cons">4-B</span><span><span class="nom grabado">Dra. Ana García</span><span class="esp">Medicina interna</span></span><span class="luz on" aria-hidden="true"></span></button>
+              <div class="turnos" id="tn-c1"><div><div class="turnos-in"></div></div></div>
+            </li>
+            <li data-slug="dr-perez">
+              <button class="placa fila" type="button" aria-expanded="false" aria-controls="tn-c2"><span class="piso">2</span><span class="cons">2-A</span><span><span class="nom grabado">Dr. Luis Pérez</span><span class="esp">Medicina general</span></span><span class="luz on" aria-hidden="true"></span></button>
+              <div class="turnos" id="tn-c2"><div><div class="turnos-in"></div></div></div>
+            </li>
+          </ol>
+          <p class="tablero-pie"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg> Médicos de muestra. Se ven solo las horas libres, nunca quién ocupa las demás.</p>
         </div>
-        <ol class="placas" id="placas">
-          <li class="abierta revela riel" style="--i:3" data-slug="dra-garcia">
-            <button class="placa fila" type="button" aria-expanded="true" aria-controls="tn-c1">
-              <span class="piso">4</span><span class="cons">4-B</span>
-              <span><span class="nom grabado">Dra. Ana García</span><span class="esp">Medicina interna</span></span>
-              <span class="luz on" aria-hidden="true"></span>
-            </button>
-            <div class="turnos" id="tn-c1"><div><div class="turnos-in"></div></div></div>
-          </li>
-          <li class="revela riel" style="--i:4" data-slug="dr-perez">
-            <button class="placa fila" type="button" aria-expanded="false" aria-controls="tn-c2">
-              <span class="piso">2</span><span class="cons">2-A</span>
-              <span><span class="nom grabado">Dr. Luis Pérez</span><span class="esp">Medicina general</span></span>
-              <span class="luz on" aria-hidden="true"></span>
-            </button>
-            <div class="turnos" id="tn-c2"><div><div class="turnos-in"></div></div></div>
-          </li>
-          <li class="revela riel" style="--i:5" data-slug="dra-rondon">
-            <button class="placa fila" type="button" aria-expanded="false" aria-controls="tn-c3">
-              <span class="piso">6</span><span class="cons">6-C</span>
-              <span><span class="nom grabado">Dra. María Rondón</span><span class="esp">Medicina general</span></span>
-              <span class="luz" aria-hidden="true"></span>
-            </button>
-            <div class="turnos" id="tn-c3"><div><div class="turnos-in"></div></div></div>
-          </li>
+        <ol class="puntos-ed">
+          <li><span class="n">A</span><span><b>Confirma con un código</b>Reservar no crea una cuenta clínica: el visitante solo deja su nombre y su contacto.</span></li>
+          <li><span class="n">B</span><span><b>Sin choques</b>Si dos personas piden el mismo turno, solo una lo obtiene y la otra ve alternativas.</span></li>
+          <li><span class="n">C</span><span><b>Tu agenda manda</b>Pausas, feriados, ausencias y reservas manuales desaparecen de la web al instante.</span></li>
         </ol>
-        <p class="tablero-pie">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg>
-          Médicos y turnos de muestra. Se ven solo las horas libres, nunca quién ocupa las demás.
-        </p>
       </div>
     </div>
   </section>
 
-  <section id="quien-ve" class="lamina muro revela asienta" aria-labelledby="h-quien">
-    <div class="envoltura">
-      <div class="sec-cab">
-        <h2 class="titular revela mascara" id="h-quien">Cada persona ve lo suyo. Nada más.</h2>
-        <p class="revela" style="--i:2">Cada ficha, consulta y documento pertenece a un consultorio. Cada persona entra con su propia cuenta y el sistema revisa su permiso en cada paso.</p>
+  <!-- (04) Quién ve qué -->
+  <section id="quien-ve" class="sec pegada" aria-labelledby="h-quien">
+    <div class="marco">
+      <div class="sec-cab-ed">
+        <p class="etiqueta"><b>(04)</b>Permisos</p>
+        <h2 class="display d2" id="h-quien" data-lineas>Cada persona ve lo suyo. <em>Nada más.</em></h2>
+        <p class="lead">Cada ficha pertenece a un consultorio. El servidor revisa la cuenta, el segundo paso y el permiso en cada petición, no solo en la pantalla.</p>
       </div>
-      <div class="matriz revela" style="--i:3" role="table" aria-label="Qué puede ver cada perfil">
-        <div class="mz-fila mz-cab" role="row">
-          <span role="columnheader">Dato</span><span role="columnheader">Visitante</span><span role="columnheader">Paciente</span><span role="columnheader">Asistente</span><span role="columnheader">Médico</span>
-        </div>
-        <div class="mz-fila" role="row">
-          <span class="mz-dato" role="rowheader">Página pública<small>Los campos que el médico decide mostrar</small></span>
-          <span class="mz-c si" role="cell" style="--d:1"><span class="rol">Visitante</span><i></i>Sí</span>
-          <span class="mz-c si" role="cell" style="--d:2"><span class="rol">Paciente</span><i></i>Sí</span>
-          <span class="mz-c si" role="cell" style="--d:3"><span class="rol">Asistente</span><i></i>Sí</span>
-          <span class="mz-c si" role="cell" style="--d:4"><span class="rol">Médico</span><i></i>Edita</span>
-        </div>
-        <div class="mz-fila" role="row">
-          <span class="mz-dato" role="rowheader">Quién ocupa cada turno<small>La web muestra solo horas libres</small></span>
-          <span class="mz-c" role="cell" style="--d:2"><span class="rol">Visitante</span><i></i>No</span>
-          <span class="mz-c parcial" role="cell" style="--d:3"><span class="rol">Paciente</span><i></i>Solo el suyo</span>
-          <span class="mz-c si" role="cell" style="--d:4"><span class="rol">Asistente</span><i></i>Sí</span>
-          <span class="mz-c si" role="cell" style="--d:5"><span class="rol">Médico</span><i></i>Sí</span>
-        </div>
-        <div class="mz-fila" role="row">
-          <span class="mz-dato" role="rowheader">Historia clínica<small>Antecedentes, consultas, diagnósticos</small></span>
-          <span class="mz-c" role="cell" style="--d:3"><span class="rol">Visitante</span><i></i>No</span>
-          <span class="mz-c" role="cell" style="--d:4"><span class="rol">Paciente</span><i></i>No</span>
-          <span class="mz-c parcial" role="cell" style="--d:5"><span class="rol">Asistente</span><i></i>Con permiso</span>
-          <span class="mz-c si" role="cell" style="--d:6"><span class="rol">Médico</span><i></i>Sí</span>
-        </div>
-        <div class="mz-fila" role="row">
-          <span class="mz-dato" role="rowheader">Resultados, informes y récipes<small>Solo los publicados para ese paciente</small></span>
-          <span class="mz-c" role="cell" style="--d:4"><span class="rol">Visitante</span><i></i>No</span>
-          <span class="mz-c parcial" role="cell" style="--d:5"><span class="rol">Paciente</span><i></i>Solo los suyos</span>
-          <span class="mz-c parcial" role="cell" style="--d:6"><span class="rol">Asistente</span><i></i>Prepara</span>
-          <span class="mz-c si" role="cell" style="--d:7"><span class="rol">Médico</span><i></i>Aprueba y publica</span>
-        </div>
-        <div class="mz-fila" role="row">
-          <span class="mz-dato" role="rowheader">Firma y sello cargados<small>Para los formatos que se autoricen</small></span>
-          <span class="mz-c" role="cell" style="--d:5"><span class="rol">Visitante</span><i></i>No</span>
-          <span class="mz-c" role="cell" style="--d:6"><span class="rol">Paciente</span><i></i>No</span>
-          <span class="mz-c" role="cell" style="--d:7"><span class="rol">Asistente</span><i></i>No</span>
-          <span class="mz-c si" role="cell" style="--d:8"><span class="rol">Médico</span><i></i>Solo él</span>
-        </div>
+      <div class="matriz-ed" role="table" aria-label="Qué puede ver cada perfil">
+        <div class="mz-cab" role="row"><span role="columnheader">Dato</span><span class="mz-celdas"><span role="columnheader">Visitante</span><span role="columnheader">Paciente</span><span role="columnheader">Asistente</span><span role="columnheader">Médico</span></span></div>
+        <div class="mz" role="row"><span class="mz-dato" role="rowheader"><b>Página pública</b><small>Los campos que el médico decide mostrar</small></span><span class="mz-celdas"><span class="mz-c si" role="cell"><span class="rol">Visitante</span><i></i>Sí</span><span class="mz-c si" role="cell"><span class="rol">Paciente</span><i></i>Sí</span><span class="mz-c si" role="cell"><span class="rol">Asistente</span><i></i>Sí</span><span class="mz-c si" role="cell"><span class="rol">Médico</span><i></i>Edita</span></span></div>
+        <div class="mz" role="row"><span class="mz-dato" role="rowheader"><b>Quién ocupa cada turno</b><small>La web muestra solo horas libres</small></span><span class="mz-celdas"><span class="mz-c" role="cell"><span class="rol">Visitante</span><i></i>No</span><span class="mz-c parcial" role="cell"><span class="rol">Paciente</span><i></i>Solo el suyo</span><span class="mz-c si" role="cell"><span class="rol">Asistente</span><i></i>Con permiso</span><span class="mz-c si" role="cell"><span class="rol">Médico</span><i></i>Sí</span></span></div>
+        <div class="mz" role="row"><span class="mz-dato" role="rowheader"><b>Historia clínica</b><small>Antecedentes, consultas, diagnósticos</small></span><span class="mz-celdas"><span class="mz-c" role="cell"><span class="rol">Visitante</span><i></i>No</span><span class="mz-c" role="cell"><span class="rol">Paciente</span><i></i>No</span><span class="mz-c parcial" role="cell"><span class="rol">Asistente</span><i></i>Permiso clínico</span><span class="mz-c si" role="cell"><span class="rol">Médico</span><i></i>Sí</span></span></div>
+        <div class="mz" role="row"><span class="mz-dato" role="rowheader"><b>Resultados, informes y récipes</b><small>Solo los publicados para ese paciente</small></span><span class="mz-celdas"><span class="mz-c" role="cell"><span class="rol">Visitante</span><i></i>No</span><span class="mz-c parcial" role="cell"><span class="rol">Paciente</span><i></i>Solo los suyos</span><span class="mz-c parcial" role="cell"><span class="rol">Asistente</span><i></i>Prepara</span><span class="mz-c si" role="cell"><span class="rol">Médico</span><i></i>Aprueba y publica</span></span></div>
+        <div class="mz" role="row"><span class="mz-dato" role="rowheader"><b>Equipo y bitácora</b><small>Invitaciones, permisos y registro de cambios</small></span><span class="mz-celdas"><span class="mz-c" role="cell"><span class="rol">Visitante</span><i></i>No</span><span class="mz-c" role="cell"><span class="rol">Paciente</span><i></i>No</span><span class="mz-c" role="cell"><span class="rol">Asistente</span><i></i>No</span><span class="mz-c si" role="cell"><span class="rol">Médico</span><i></i>Solo él</span></span></div>
       </div>
     </div>
   </section>
 
-  <section id="un-dia" class="lamina oscura revela asienta" aria-labelledby="h-dia">
-    <div class="envoltura">
-      <div class="sec-cab">
-        <h2 class="titular revela mascara" id="h-dia">Un día de consulta, de la reserva a la descarga.</h2>
-        <p class="revela" style="--i:2">La asistente prepara, el médico aprueba y el paciente recibe. Cada paso dice si quedó solo para el equipo o si ya se publicó.</p>
+  <!-- (05) Un día de consulta -->
+  <section id="un-dia" class="sec banda-osc" aria-labelledby="h-dia">
+    <div class="marco dia-wrap">
+      <div class="fijo">
+        <p class="etiqueta"><b>(05)</b>Un día de consulta</p>
+        <h2 class="display d3" id="h-dia" data-lineas style="margin-top:18px">De la reserva a la descarga, <em>sin papeles sueltos.</em></h2>
+        <p class="lead" style="margin-top:20px" data-entra>La asistente prepara, el médico aprueba y el paciente recibe. Cada paso dice si quedó solo para el equipo o si ya se publicó.</p>
       </div>
-      <ol class="dia" id="dia">
+      <ol class="dia-ed">
         <li><time>7:50 am</time><span class="punto" aria-hidden="true"></span><span><span class="quien">Visitante</span><span class="que">Reserva un control desde la página pública y confirma su teléfono con un código.</span></span><span class="piloto libre">Confirmada</span></li>
         <li><time>8:30 am</time><span class="punto" aria-hidden="true"></span><span><span class="quien">Asistente</span><span class="que">Vincula la cita a la ficha del paciente. La reserva no le da acceso a su historia.</span></span><span class="piloto info">Solo personal</span></li>
         <li><time>9:10 am</time><span class="punto" aria-hidden="true"></span><span><span class="quien">Médico</span><span class="que">Documenta motivo, signos vitales, evaluación y plan. El borrador se guarda solo.</span></span><span class="piloto info">Borrador</span></li>
@@ -476,202 +185,162 @@
     </div>
   </section>
 
-  <section id="recipe" class="lamina muro revela asienta" aria-labelledby="h-recipe">
-    <div class="envoltura">
-      <div class="sec-cab">
-        <h2 class="titular revela mascara" id="h-recipe">El récipe que ya conoces, sin reescribir la cédula.</h2>
-        <p class="revela" style="--i:2">Los datos del paciente y de la visita pasan solos al récipe, a la orden de laboratorio y al informe. Cada versión guardada conserva lo que se usó al emitirla.</p>
+  <!-- (06) Récipe -->
+  <section id="recipe" class="sec" aria-labelledby="h-recipe">
+    <div class="marco">
+      <div class="sec-cab-ed">
+        <p class="etiqueta"><b>(06)</b>Récipe y órdenes</p>
+        <h2 class="display d2" id="h-recipe" data-lineas>El récipe que ya conoces, <em>sin reescribir</em> la cédula.</h2>
+        <p class="lead">Los datos del paciente y de la visita pasan solos al récipe, a la orden y al informe. Cada versión guardada conserva lo que se usó al emitirla.</p>
       </div>
-      <div class="recipe-sec">
-        <figure class="hoja revela imprime" style="margin:0" aria-label="Ejemplo de récipe con datos ficticios">
+      <div class="recipe-ed">
+        <figure class="hoja" style="margin:0" aria-label="Ejemplo de récipe con datos ficticios">
           <div class="hoja-cab">
-            <div>
-              <strong>Dra. Ana García</strong>
-              <span>Medicina interna · M.P.P.S. 000.001 · C.M. 0001</span>
-              <span>Torre Médica de Muestra, piso 4, cons. 4-B · Caracas</span>
-            </div>
-            <div class="folio">
-              <span>Folio</span>
-              <b>REC-000118</b>
-              <span class="num">18 nov 2026</span>
-            </div>
+            <div><strong>Dra. Ana García</strong><span>Medicina interna · M.P.P.S. 000.001 · C.M. 0001</span><span>Torre Médica de Muestra, piso 4, cons. 4-B · Caracas</span></div>
+            <div class="folio"><span>Folio</span><b>REC-000118</b><span class="num">18 nov 2026</span></div>
           </div>
-          <div class="hoja-pac">
-            <span>Paciente <b>José Rodríguez</b></span>
-            <span>C.I. <b class="num">V-00.123.456</b></span>
-            <span>Edad <b class="num">58</b></span>
-          </div>
+          <div class="hoja-pac"><span>Paciente <b>José Rodríguez</b></span><span>C.I. <b class="num">V-00.123.456</b></span><span>Edad <b class="num">58</b></span></div>
           <div class="mitades">
-            <div>
-              <h3>Récipe</h3>
-              <div class="med">Losartán potásico 50 mg</div>
-              <div class="pres">Tableta recubierta · caja x 30 · Cant.: 1 caja</div>
-            </div>
-            <div>
-              <h3>Indicaciones</h3>
-              <p>Losartán potásico 50 mg: tomar 1 tableta cada 24 horas, en la mañana, por 30 días.</p>
-              <p style="margin-top:8px;color:var(--tx2);font-size:13.5px">Control en 3 meses.</p>
-            </div>
+            <div><h3>Récipe</h3><div class="med">Losartán potásico 50 mg</div><div class="pres">Tableta recubierta · caja x 30 · Cant.: 1 caja</div></div>
+            <div><h3>Indicaciones</h3><p>Losartán potásico 50 mg: tomar 1 tableta cada 24 horas, en la mañana, por 30 días.</p><p style="margin-top:8px;color:var(--tx2);font-size:13.5px">Control en 3 meses.</p></div>
           </div>
           <div class="firma"><span>Firma y sello del médico</span></div>
           <span class="piloto pend sello-demo">Datos ficticios</span>
         </figure>
-
         <div class="lado">
-          <h3 class="revela">Busca por genérico o por marca</h3>
-          <div class="buscador revela" style="--i:1" aria-label="Ejemplo de búsqueda en el catálogo">
-            <div class="entrada" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-              <span><span id="tecleo">losartan</span><span class="cursor"></span></span>
-            </div>
+          <h3 class="display d3" style="font-size:clamp(28px,2.6vw,38px)">Busca por genérico o por marca.</h3>
+          <div class="buscador" aria-label="Ejemplo de búsqueda en el catálogo">
+            <div class="entrada" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span><span id="tecleo">losartan</span><span class="cursor"></span></span></div>
             <ul class="res">
-              <li class="revela" style="--i:3"><b>Losartán potásico</b><small>Tableta recubierta · caja x 30 · Marca de muestra A</small><span class="conc">50 mg</span></li>
-              <li class="revela" style="--i:4"><b>Losartán potásico</b><small>Tableta recubierta · caja x 30 · Marca de muestra A</small><span class="conc">100 mg</span></li>
-              <li class="revela" style="--i:5"><b>Losartán potásico</b><small>Tableta · caja x 14 · Marca de muestra B</small><span class="conc">50 mg</span></li>
+              <li><b>Losartán potásico</b><small>Tableta recubierta · caja x 30 · Marca de muestra A</small><span class="conc">50 mg</span></li>
+              <li><b>Losartán potásico</b><small>Tableta recubierta · caja x 30 · Marca de muestra A</small><span class="conc">100 mg</span></li>
+              <li><b>Losartán potásico</b><small>Tableta · caja x 14 · Marca de muestra B</small><span class="conc">50 mg</span></li>
             </ul>
           </div>
-          <ul class="puntos">
-            <li class="revela" style="--i:2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg><span><b>Para imprimir y firmar a mano.</b> El récipe electrónico queda apagado hasta validarse en Venezuela.</span></li>
-            <li class="revela" style="--i:3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><span><b>Récipe e indicaciones separados,</b> con folio, fecha y paginación aunque el texto sea largo.</span></li>
-            <li class="revela" style="--i:4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span><b>Anular deja rastro.</b> Una versión anulada o sustituida se marca como tal, con motivo y autor.</span></li>
-          </ul>
+          <ol class="puntos-ed">
+            <li><span class="n">A</span><span><b>Para imprimir y firmar a mano</b>El récipe electrónico queda apagado hasta validarse en Venezuela.</span></li>
+            <li><span class="n">B</span><span><b>Récipe e indicaciones separados</b>Con folio, fecha y paginación aunque el texto sea largo.</span></li>
+            <li><span class="n">C</span><span><b>Anular deja rastro</b>Una versión anulada o sustituida se marca como tal, con motivo y autor.</span></li>
+          </ol>
         </div>
       </div>
     </div>
   </section>
 
-  <section id="precio" class="lamina clara revela asienta" aria-labelledby="h-precio">
-    <div class="envoltura precio-sec">
-      <div>
-        <div class="sec-cab" style="margin-bottom:32px">
-          <h2 class="titular revela mascara" id="h-precio">Un precio claro, por médico.</h2>
-          <p class="revela" style="--i:2">Plan piloto mensual. Pagas una vez la instalación y la creación de tu consultorio, y después solo la mensualidad.</p>
-        </div>
-        <ul class="incluye">
-          <li class="revela" style="--i:2"><svg aria-hidden="true"><use href="#i-check"/></svg>Página pública con tu dirección propia y agenda de citas</li>
-          <li class="revela" style="--i:3"><svg aria-hidden="true"><use href="#i-check"/></svg>Historia clínica y línea de tiempo de cada paciente</li>
-          <li class="revela" style="--i:4"><svg aria-hidden="true"><use href="#i-check"/></svg>Récipes, órdenes, informes y constancias en PDF</li>
-          <li class="revela" style="--i:5"><svg aria-hidden="true"><use href="#i-check"/></svg>Portal del paciente con cédula y contraseña propia</li>
-          <li class="revela" style="--i:6"><svg aria-hidden="true"><use href="#i-check"/></svg>Cuenta para tu asistente, con permisos separados</li>
+  <!-- Cifras -->
+  <section class="sec banda-osc" aria-label="Altair Health en cifras" style="padding-block:clamp(64px,8vw,120px)">
+    <div class="marco">
+      <div class="cifras">
+        <div class="cifra"><b><span data-cifra="30">30</span><small>USD</small></b><span>al mes por médico, sin contratos largos</span></div>
+        <div class="cifra"><b><span data-cifra="2">2</span></b><span>asistentes por consultorio, cada uno con su cuenta</span></div>
+        <div class="cifra"><b><span data-cifra="48">48</span><small>h</small></b><span>dura una invitación antes de vencer, y sirve una sola vez</span></div>
+        <div class="cifra"><b><span data-cifra="0">0</span></b><span>datos clínicos en avisos por correo o WhatsApp</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- (07) Precio -->
+  <section id="precio" class="sec" aria-labelledby="h-precio">
+    <div class="marco precio-ed">
+      <div class="izq">
+        <p class="etiqueta"><b>(07)</b>Precio</p>
+        <h2 class="display d2" id="h-precio" data-lineas style="margin-top:18px">Un precio claro, <em>por médico.</em></h2>
+        <p class="lead" style="margin-top:20px" data-entra>Plan piloto mensual. Pagas una vez la instalación y la creación de tu consultorio, y después solo la mensualidad.</p>
+        <ul class="incluye-ed">
+          <li>Página pública con tu dirección propia y agenda de citas</li>
+          <li>Historia clínica y línea de tiempo de cada paciente</li>
+          <li>Récipes, órdenes, informes y constancias en PDF</li>
+          <li>Portal del paciente con cédula y contraseña propia</li>
+          <li>Cuenta para tu asistente, con permisos separados</li>
         </ul>
       </div>
-      <div class="placa ticket revela" style="--i:2" aria-labelledby="t-plan">
-        <span class="grabado" id="t-plan"><span>Plan piloto</span><span>Por médico</span></span>
-        <div class="monto" aria-label="30 dólares al mes"><small aria-hidden="true">USD</small><b data-contar="30" aria-hidden="true">30</b><span aria-hidden="true">/ mes</span></div>
-        <div class="corte" aria-hidden="true"></div>
-        <div class="inst"><span>Instalación y creación de tu consultorio<small>Pago único</small></span><b class="num">USD <span data-contar="70">70</span></b></div>
+      <div class="ticket" aria-labelledby="t-plan">
+        <svg class="estrella-fondo" viewBox="0 0 60 60" aria-hidden="true"><use href="#estrella"/></svg>
+        <p class="etiqueta" id="t-plan"><span>Plan piloto</span><span>Por médico</span></p>
+        <div class="monto" aria-label="30 dólares al mes"><small aria-hidden="true">USD</small><b aria-hidden="true" data-cifra="30">30</b><span aria-hidden="true">/ mes</span></div>
+        <div class="inst"><span>Instalación y creación de tu consultorio<small>Pago único</small></span><b class="num">USD 70</b></div>
         <p class="total">El primer pago es de USD 100: instalación más el primer mes.</p>
-        <a class="btn ancho" href="demo/">Probar el prototipo antes</a>
+        <a class="btn menta btn-flecha ancho" href="app/#/registro" style="justify-content:space-between;padding-left:22px">Registrar mi consultorio<span class="circ" aria-hidden="true"><svg><use href="#i-flecha"/></svg><svg><use href="#i-flecha"/></svg></span></a>
       </div>
     </div>
   </section>
 
-  <section class="lamina muro revela asienta" aria-labelledby="h-reglas">
-    <div class="envoltura">
-      <div class="sec-cab">
-        <h2 class="titular revela mascara" id="h-reglas">Reglas que no se negocian.</h2>
+  <!-- (08) Reglas -->
+  <section class="sec banda-osc" aria-labelledby="h-reglas">
+    <div class="marco reglas-wrap">
+      <div class="izq">
+        <p class="etiqueta"><b>(08)</b>Seguridad</p>
+        <h2 class="display d3" id="h-reglas" data-lineas style="margin-top:18px">Reglas que <em>no se negocian.</em></h2>
+        <figure class="foto-ed ancha foto-reglas"><img src="assets/fotos/manos-1600.webp" srcset="assets/fotos/manos-800.webp 800w, assets/fotos/manos-1600.webp 1600w" sizes="(min-width: 900px) 40vw, 100vw" alt="Manos de un médico sosteniendo las de su paciente" width="1600" height="1067" loading="lazy"></figure>
       </div>
-      <div class="reglas">
-        <div class="regla revela" style="--i:0"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 12l2 2 4-4"/><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3Z"/></svg></span>
-          <div><h3>Nada clínico se publica sin el médico</h3><p>La asistente puede preparar y cargar. Solo el médico aprueba, confirma el destinatario y publica.</p></div></div>
-        <div class="regla revela" style="--i:1"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 4v5"/></svg></span>
-          <div><h3>Cada consultorio, aislado</h3><p>Conocer la dirección de una ficha ajena no basta para abrirla. El permiso se revisa en cada operación.</p></div></div>
-        <div class="regla revela" style="--i:2"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/></svg></span>
-          <div><h3>Corregir no es borrar</h3><p>Las notas posteriores llevan fecha y autor. La consulta original se conserva tal cual.</p></div></div>
-        <div class="regla revela" style="--i:3"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/></svg></span>
-          <div><h3>Avisos sin datos clínicos</h3><p>El paciente recibe «Tienes un documento nuevo», nunca el diagnóstico en un mensaje.</p></div></div>
-        <div class="regla revela" style="--i:4"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
-          <div><h3>Dos pasos para el personal</h3><p>Médico y asistente confirman su acceso con un segundo paso. Retirar un permiso corta las sesiones abiertas.</p></div></div>
-        <div class="regla revela" style="--i:5"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 13h6M9 17h4"/></svg></span>
-          <div><h3>Todo queda registrado</h3><p>Altas, publicaciones, retiros, cambios de rol y accesos de soporte quedan en la bitácora con quién, qué y cuándo.</p></div></div>
-      </div>
-    </div>
-  </section>
-
-  <section id="etapas" class="muro" style="padding-top:0" aria-labelledby="h-etapas">
-    <div class="envoltura">
-      <div class="sec-cab">
-        <h2 class="titular revela mascara" id="h-etapas">Se construye por etapas, y cada una se prueba antes de seguir.</h2>
-        <p class="revela" style="--i:2">Hoy puedes recorrer el prototipo con datos ficticios. Las siguientes etapas llevan el servidor, los permisos reales y la emisión de documentos.</p>
-      </div>
-      <ol class="etapas">
-        <li class="revela" style="--i:0"><span class="n">0</span><span><b>Alcance y prototipo</b><small>Recorridos del médico, la asistente y el paciente desde el teléfono</small></span><span class="piloto libre">Disponible</span></li>
-        <li class="revela" style="--i:1"><span class="n">1</span><span><b>Consultorios, cuentas y permisos</b><small>Verificación profesional, invitaciones, dos pasos y revocación</small></span><span class="piloto">En plan</span></li>
-        <li class="revela" style="--i:2"><span class="n">2</span><span><b>Pacientes e historia clínica</b><small>Ficha, consultas, borradores y notas posteriores</small></span><span class="piloto">En plan</span></li>
-        <li class="revela" style="--i:3"><span class="n">3</span><span><b>Archivos y publicación</b><small>Carga privada, revisión y retiro con auditoría</small></span><span class="piloto">En plan</span></li>
-        <li class="revela" style="--i:4"><span class="n">4</span><span><b>PDFs y catálogo venezolano</b><small>Récipe, órdenes, informes y catálogo editable</small></span><span class="piloto">En plan</span></li>
-        <li class="revela" style="--i:5"><span class="n">5</span><span><b>Firma, sello y emisión</b><small>Impresión con firma física; electrónica cuando se valide</small></span><span class="piloto">En plan</span></li>
-        <li class="revela" style="--i:6"><span class="n">6</span><span><b>Suscripción y administración</b><small>Plan mensual, cobros de prueba y panel de soporte</small></span><span class="piloto">En plan</span></li>
-        <li class="revela" style="--i:7"><span class="n">7</span><span><b>Página pública y agenda</b><small>Turnos calculados en el servidor, sin solapamientos</small></span><span class="piloto">En plan</span></li>
-        <li class="revela" style="--i:8"><span class="n">8</span><span><b>Piloto y lanzamiento</b><small>Un grupo pequeño de consultorios, con asesoría local</small></span><span class="piloto">En plan</span></li>
+      <ol class="reglas-ed">
+        <li class="regla-ed"><span class="n">01</span><div><h3>Nada clínico se publica sin el médico</h3><p>La asistente puede preparar y cargar. Solo el médico aprueba, confirma el destinatario y publica.</p></div></li>
+        <li class="regla-ed"><span class="n">02</span><div><h3>Cada consultorio, aislado</h3><p>Conocer la dirección de una ficha ajena no basta para abrirla. El servidor revisa el permiso en cada operación.</p></div></li>
+        <li class="regla-ed"><span class="n">03</span><div><h3>Dos pasos para el personal</h3><p>Médico y asistente entran con contraseña y un código de su teléfono. Retirar un permiso corta las sesiones abiertas.</p></div></li>
+        <li class="regla-ed"><span class="n">04</span><div><h3>Corregir no es borrar</h3><p>Las notas posteriores llevan fecha y autor. La consulta original se conserva tal cual.</p></div></li>
+        <li class="regla-ed"><span class="n">05</span><div><h3>Avisos sin datos clínicos</h3><p>El paciente recibe «Tienes un documento nuevo», nunca el diagnóstico en un mensaje.</p></div></li>
+        <li class="regla-ed"><span class="n">06</span><div><h3>Todo queda registrado</h3><p>Altas, invitaciones, cambios de permisos, revocaciones y accesos de soporte quedan en la bitácora.</p></div></li>
       </ol>
     </div>
   </section>
 
-  <section class="cierre lamina oscura revela asienta" aria-labelledby="h-cierre">
-    <svg class="astro-c" viewBox="0 0 60 60" aria-hidden="true"><use href="#estrella"/></svg>
-    <div class="envoltura cierre-in">
-      <div>
-        <h2 class="titular revela mascara" id="h-cierre">Recorre el consultorio desde tu teléfono.</h2>
-        <p class="revela" style="--i:2">Entra como médico, asistente o paciente. Los botones de prueba no registran pacientes reales ni cobran dinero, y todo se queda en tu navegador.</p>
+  <!-- (09) Etapas -->
+  <section id="etapas" class="sec" aria-labelledby="h-etapas">
+    <div class="marco">
+      <div class="sec-cab-ed">
+        <p class="etiqueta"><b>(09)</b>Cómo se construye</p>
+        <h2 class="display d2" id="h-etapas" data-lineas>Por etapas, y cada una <em>se prueba</em> antes de seguir.</h2>
+        <p class="lead">Ya puedes registrar tu consultorio con cuentas reales. Lo clínico sigue en el prototipo mientras se construyen las próximas etapas.</p>
       </div>
-      <div class="acciones revela" style="--i:3">
-        <a class="btn menta" href="demo/">Probar el prototipo</a>
-        <a class="btn sec" href="demo/#/p/dra-garcia">Ver una página pública</a>
+      <div class="avance"><span><b>2 de 9 etapas</b> listas · la siguiente: pacientes e historia clínica</span><div class="barra"><i style="--v:22%"></i></div></div>
+      <ol class="etapas-ed">
+        <li class="etapa lista"><span class="n">00</span><div><h3>Alcance y prototipo</h3><p>Recorridos del médico, la asistente y el paciente con datos ficticios.</p></div><span class="piloto libre">Lista</span></li>
+        <li class="etapa lista"><span class="n">01</span><div><h3>Consultorios, cuentas y permisos</h3><p>Registro de médicos, verificación profesional, invitaciones de un solo uso, segundo paso y bitácora.</p></div><span class="piloto libre">Lista</span></li>
+        <li class="etapa"><span class="n">02</span><div><h3>Pacientes e historia clínica</h3><p>Consultas con borrador automático, cierre y notas posteriores.</p></div><span class="piloto info">Siguiente</span></li>
+      </ol>
+      <p style="margin-top:28px"><a class="enlace-sub" href="etapas/">Ver las nueve etapas</a></p>
+    </div>
+  </section>
+
+  <!-- Cierre -->
+  <section class="cierre-ed" aria-labelledby="h-cierre">
+    <div class="foto"><img src="assets/fotos/doctora-1600.webp" srcset="assets/fotos/doctora-800.webp 800w, assets/fotos/doctora-1600.webp 1600w" sizes="100vw" alt="" width="1600" height="1067" loading="lazy"></div>
+    <div class="marco in">
+      <h2 class="display" id="h-cierre" data-lineas>Abre tu consultorio <em>esta semana.</em></h2>
+      <p>Recorre el prototipo como médico, asistente o paciente, o registra tu consultorio con una cuenta real. Soporte revisa tus credenciales antes de publicar tu página.</p>
+      <div class="acciones">
+        <a class="btn menta btn-flecha" href="app/#/registro">Registrar mi consultorio<span class="circ" aria-hidden="true"><svg><use href="#i-flecha"/></svg><svg><use href="#i-flecha"/></svg></span></a>
+        <a class="btn contorno" href="demo/">Probar el prototipo</a>
       </div>
     </div>
   </section>
 </main>
 
-<footer>
-  <div class="envoltura">
-    <img src="assets/logo/altair-health-inverso.svg" alt="Altair Health" width="134" height="26">
-    <span>© <span id="anio">2026</span> Altair Health · Diseñado por <a href="https://dgpglobalgroup.com" target="_blank" rel="noopener">DGP Global Group</a></span>
+<footer class="pie-ed">
+  <div class="marco">
+    <div class="arriba">
+      <div><img src="assets/logo/altair-health-inverso.svg" alt="Altair Health" width="155" height="30"><p style="margin:16px 0 0;max-width:34ch">Consultorio digital para médicos en Venezuela: agenda, historia clínica, récipes y portal del paciente.</p></div>
+      <nav aria-label="Producto"><b>Producto</b><a href="#agenda">Agenda</a><a href="#quien-ve">Permisos</a><a href="#recipe">Récipe</a><a href="#precio">Precio</a></nav>
+      <nav aria-label="Acceso"><b>Acceso</b><a href="app/">Entrar</a><a href="app/#/registro">Registrar consultorio</a><a href="app/#/acceso?tipo=paciente">Portal del paciente</a></nav>
+      <nav aria-label="Proyecto"><b>Proyecto</b><a href="etapas/">Etapas</a><a href="demo/">Prototipo</a></nav>
+    </div>
+    <p class="gigante" aria-hidden="true">Altair <em>Health</em></p>
+    <div class="abajo"><span>© <span id="anio">2026</span> Altair Health</span><span>Diseñado por <a href="https://dgpglobalgroup.com" target="_blank" rel="noopener">DGP Global Group</a></span></div>
   </div>
 </footer>
 
 <script src="assets/supabase.js"></script>
 <script src="demo/datos.js"></script>
 <script src="assets/animaciones.js"></script>
+<script src="assets/vendor/gsap-3.12.5.min.js" defer></script>
+<script src="assets/vendor/ScrollTrigger-3.12.5.min.js" defer></script>
+<script src="assets/vendor/lenis-1.1.13.min.js" defer></script>
+<script src="assets/sitio.js" defer></script>
 <script>
 (function () {
   var D = window.AltairDatos; D.cargar();
   var R = window.Altair.reducido;
   document.getElementById('anio').textContent = new Date().getFullYear();
-
-  /* Encabezado, estrella que gira y riel del día: un solo ciclo de scroll */
-  var cab = document.getElementById('cab'), root = document.documentElement, dia = document.getElementById('dia'), corriendo = false;
-  function alDesplazar() {
-    corriendo = false;
-    var y = window.scrollY;
-    cab.classList.toggle('borde', y > 8);
-    if (!R) root.style.setProperty('--giro', (y * 0.03).toFixed(2));
-    var r = dia.getBoundingClientRect(), vh = window.innerHeight;
-    var p = Math.max(0, Math.min(1, (vh * 0.62 - r.top) / r.height));
-    dia.style.setProperty('--p', R ? 1 : p.toFixed(3));
-    var filas = dia.children;
-    for (var i = 0; i < filas.length; i++) { var fr = filas[i].getBoundingClientRect(); filas[i].classList.toggle('on', R || fr.top + 18 < vh * 0.62); }
-  }
-  window.addEventListener('scroll', function () { if (!corriendo) { corriendo = true; requestAnimationFrame(alDesplazar); } }, { passive: true });
-  window.addEventListener('resize', alDesplazar);
-  alDesplazar();
-
-  /* Sección activa en el menú, con marcador que se desliza */
-  var nav = document.getElementById('nav'), marc = nav.querySelector('.marcador'), enlaces = nav.querySelectorAll('a');
-  function marcar(a) {
-    enlaces.forEach(function (x) { x.classList.toggle('activo', x === a); });
-    if (!a) { marc.style.opacity = 0; return; }
-    marc.style.opacity = 1; marc.style.width = a.offsetWidth + 'px'; marc.style.transform = 'translateX(' + a.offsetLeft + 'px)';
-  }
-  if ('IntersectionObserver' in window) {
-    var secs = Array.prototype.map.call(enlaces, function (a) { return document.querySelector(a.getAttribute('href')); });
-    var io = new IntersectionObserver(function () {
-      var mejor = null, linea = window.innerHeight * 0.35;
-      secs.forEach(function (s, i) { var r = s.getBoundingClientRect(); if (r.top <= linea && r.bottom > linea) mejor = enlaces[i]; });
-      marcar(mejor);
-    }, { threshold: [0, 0.2, 0.5, 0.8, 1], rootMargin: '-30% 0px -60% 0px' });
-    secs.forEach(function (s) { io.observe(s); });
-  }
 
   /* El buscador del récipe se escribe solo cuando aparece */
   var tec = document.getElementById('tecleo');
@@ -723,6 +392,7 @@
         var abre = !li.classList.contains('abierta');
         lis.forEach(function (o) { o.classList.remove('abierta'); o.querySelector('.fila').setAttribute('aria-expanded', 'false'); });
         if (abre) { pintar(li); li.classList.add('abierta'); this.setAttribute('aria-expanded', 'true'); }
+        if (window.ScrollTrigger) setTimeout(function () { window.ScrollTrigger.refresh(); }, 450);
       });
     });
     var ab = placas.querySelector('li.abierta'); if (ab) pintar(ab);
@@ -732,12 +402,11 @@
     N.directorio().then(function (lista) {
       if (!lista || !lista.length) return activar();
       placas.innerHTML = lista.map(function (m, i) {
-        return '<li class="' + (i === 0 ? 'abierta ' : '') + 'revela riel visto" style="--i:' + (i + 3) + '" data-slug="' + esc(m.slug) + '">' +
+        return '<li class="' + (i === 0 ? 'abierta' : '') + '" data-slug="' + esc(m.slug) + '">' +
           '<button class="placa fila" type="button" aria-expanded="' + (i === 0) + '" aria-controls="tn-' + i + '"><span class="piso">' + esc(m.piso) + '</span><span class="cons">' + esc(m.numero) + '</span>' +
           '<span><span class="nom grabado">' + esc(m.nombre) + '</span><span class="esp">' + esc(m.especialidad) + '</span></span><span class="luz on" aria-hidden="true"></span></button>' +
           '<div class="turnos" id="tn-' + i + '"><div><div class="turnos-in"></div></div></div></li>';
       }).join('');
-      var pie = document.querySelector('.tablero-pie'); if (pie) pie.lastChild.textContent = ' Médicos de muestra con turnos en línea. Se ven solo las horas libres, nunca quién ocupa las demás.';
       activar();
     }, function () { placas.querySelectorAll('li').forEach(function (li) { li.setAttribute('data-local', ''); }); activar(); });
   } else activar();

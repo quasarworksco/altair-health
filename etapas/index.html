@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Etapas · Altair Health</title>
+<meta name="description" content="Cómo se construye Altair Health: nueve etapas, cada una probada antes de seguir. Qué está listo hoy y qué viene después.">
+<meta name="theme-color" content="#10263e">
+<link rel="canonical" href="https://altairhealth.dgp-link.com/etapas/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_VE">
+<meta property="og:title" content="Etapas · Altair Health">
+<meta property="og:description" content="Nueve etapas, cada una probada antes de seguir. Qué está listo hoy y qué viene después.">
+<meta property="og:url" content="https://altairhealth.dgp-link.com/etapas/">
+<meta property="og:image" content="https://altairhealth.dgp-link.com/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/logo/altair-health-icono.svg" type="image/svg+xml">
+<link rel="icon" href="../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/estilos.css">
+<link rel="stylesheet" href="../assets/sitio.css">
+<style>
+  .cab-etapas { padding: calc(var(--header-h) + var(--trial) + clamp(56px, 9vw, 120px)) 0 clamp(48px, 6vw, 80px); }
+  .cab-etapas .reticula > * { grid-column: 1 / -1; }
+  @media (min-width: 900px) { .cab-etapas .display { grid-column: 1 / span 9; } .cab-etapas .lead { grid-column: 1 / span 6; } }
+  .ed .franja-foto { display: grid; grid-template-columns: 2fr 1fr; gap: clamp(12px, 2vw, 24px); margin-bottom: clamp(56px, 8vw, 110px); }
+  .franja-foto .foto-ed { aspect-ratio: auto; height: clamp(220px, 34vw, 480px); }
+  @media (max-width: 600px) { .franja-foto { grid-template-columns: 1fr; } .franja-foto .foto-ed + .foto-ed { display: none; } }
+</style>
+</head>
+<body class="ed">
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+<div class="progreso" aria-hidden="true"><i></i></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-flecha" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol></defs></svg>
+
+<header class="cab-ed claro-fijo" id="cab">
+  <div class="marco in">
+    <a class="logo" href="../" aria-label="Altair Health, inicio"><img class="clr" src="../assets/logo/altair-health-inverso.svg" alt="" width="155" height="30"><img class="osc" src="../assets/logo/altair-health.svg" alt="Altair Health" width="155" height="30"></a>
+    <nav aria-label="Secciones">
+      <a href="../#agenda">Agenda</a>
+      <a href="../#quien-ve">Quién ve qué</a>
+      <a href="../#un-dia">Un día de consulta</a>
+      <a href="../#precio">Precio</a>
+      <a href="./" aria-current="page">Etapas</a>
+    </nav>
+    <div class="acc">
+      <a class="btn sec entrar" href="../app/">Entrar</a>
+      <a class="btn" href="../demo/">Probar el prototipo</a>
+    </div>
+  </div>
+</header>
+
+<main id="contenido">
+  <section class="cab-etapas">
+    <div class="marco reticula" style="row-gap:24px">
+      <nav class="etiqueta" aria-label="Ruta"><a href="../" style="color:inherit">Inicio</a><span aria-hidden="true">/</span><b>Etapas</b></nav>
+      <h1 class="display d2" data-lineas>Nueve etapas, <em>cada una probada.</em></h1>
+      <p class="lead">Altair Health guarda historias clínicas, así que nada se publica sin pasar sus pruebas: dos consultorios ficticios que intentan abrir lo ajeno, invitaciones vencidas, permisos que se retiran con la sesión abierta.</p>
+    </div>
+  </section>
+
+  <div class="marco franja-foto">
+    <figure class="foto-ed"><img src="../assets/fotos/consulta-paciente-1600.webp" srcset="../assets/fotos/consulta-paciente-800.webp 800w, ../assets/fotos/consulta-paciente-1600.webp 1600w" sizes="(min-width: 600px) 66vw, 100vw" alt="Médica revisando un documento junto a su paciente" width="1600" height="1042"></figure>
+    <figure class="foto-ed"><img src="../assets/fotos/estetoscopio-800.webp" alt="Estetoscopio sobre una mesa blanca" width="800" height="532" loading="lazy"></figure>
+  </div>
+
+  <section class="sec pegada" aria-labelledby="h-lista">
+    <div class="marco">
+      <h2 class="visually-hidden" id="h-lista">Lista de etapas</h2>
+      <div class="avance"><span><b>2 de 9 etapas</b> listas y probadas · la agenda pública ya funciona en el servidor</span><div class="barra"><i style="--v:22%"></i></div></div>
+      <ol class="etapas-ed">
+        <li class="etapa lista"><span class="n">00</span><div><h3>Alcance y prototipo</h3><p>Un prototipo navegable con datos ficticios para recorrer el consultorio como médico, asistente o paciente.</p>
+          <ul class="det"><li>Cuatro recorridos guiados con «qué se guarda, quién lo ve y cuándo se publica»</li><li>Plantillas de medicina general: consulta, ficha, récipe, órdenes e informes</li><li>36 pruebas automáticas en el teléfono</li></ul>
+          <div class="enlaces"><a class="enlace-sub" href="../demo/">Abrir el prototipo</a></div></div><span class="piloto libre">Lista</span></li>
+
+        <li class="etapa lista"><span class="n">01</span><div><h3>Consultorios, cuentas y permisos</h3><p>Cuentas reales: el médico registra su consultorio, invita a su asistente y da acceso al portal a sus pacientes.</p>
+          <ul class="det"><li>Registro de médico y verificación profesional manual por soporte</li><li>Segundo paso obligatorio para médico y asistente (aplicación de verificación)</li><li>Invitaciones de un solo uso que vencen en 48 horas</li><li>Permisos administrativos separados del permiso clínico; retirarlos corta la sesión abierta</li><li>Portal del paciente con cédula y contraseña; bitácora de cada cambio</li><li>83 pruebas contra el servidor y en el navegador</li></ul>
+          <div class="enlaces"><a class="enlace-sub" href="../app/#/registro">Registrar mi consultorio</a><a class="enlace-sub" href="../app/">Entrar</a></div></div><span class="piloto libre">Lista</span></li>
+
+        <li class="etapa"><span class="n">02</span><div><h3>Pacientes e historia clínica</h3><p>Consultas con fecha, profesional, motivo, signos vitales, evaluación, diagnóstico, plan y seguimiento. Borrador automático, cierre y notas posteriores con autor.</p></div><span class="piloto info">Siguiente</span></li>
+        <li class="etapa"><span class="n">03</span><div><h3>Archivos y publicación</h3><p>Carga privada de PDF, JPG y PNG. La asistente sube, el médico confirma el destinatario y publica. Retirar del portal deja el incidente registrado.</p></div><span class="piloto">En plan</span></li>
+        <li class="etapa"><span class="n">04</span><div><h3>PDFs y catálogo venezolano</h3><p>Récipe, órdenes, referencia, informe y constancia con folio y paginación. Catálogo de medicamentos editable con genérico, marca y presentación.</p></div><span class="piloto">En plan</span></li>
+        <li class="etapa"><span class="n">05</span><div><h3>Firma, sello y emisión</h3><p>Impresión para firma y sello físicos. La firma electrónica queda apagada hasta que se valide su uso en Venezuela.</p></div><span class="piloto">En plan</span></li>
+        <li class="etapa"><span class="n">06</span><div><h3>Suscripción y administración</h3><p>Plan mensual por médico, período de gracia y panel de soporte con acceso clínico excepcional registrado.</p></div><span class="piloto">En plan</span></li>
+        <li class="etapa"><span class="n">07</span><div><h3>Página pública y agenda</h3><p>Turnos calculados en el servidor, sin solapamientos, con cancelación y reprogramación desde un enlace.</p>
+          <ul class="det"><li>Ya en línea: directorio, página pública, turnos libres y reserva atómica</li></ul></div><span class="piloto pend">Avanzada</span></li>
+        <li class="etapa"><span class="n">08</span><div><h3>Piloto y lanzamiento</h3><p>Un grupo pequeño de consultorios, con revisión legal local antes de guardar datos de pacientes reales.</p></div><span class="piloto">En plan</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="cierre-ed" aria-labelledby="h-cierre">
+    <div class="foto"><img src="../assets/fotos/doctor-1600.webp" srcset="../assets/fotos/doctor-800.webp 800w, ../assets/fotos/doctor-1600.webp 1600w" sizes="100vw" alt="" width="1600" height="1067" loading="lazy"></div>
+    <div class="marco in">
+      <h2 class="display d2" id="h-cierre" data-lineas>Tu consultorio, <em>con cuentas reales.</em></h2>
+      <p>Regístrate como médico, activa tu segundo paso e invita a tu asistente. Soporte revisa tus credenciales antes de publicar tu página.</p>
+      <div class="acciones">
+        <a class="btn menta btn-flecha" href="../app/#/registro">Registrar mi consultorio<span class="circ" aria-hidden="true"><svg><use href="#i-flecha"/></svg><svg><use href="#i-flecha"/></svg></span></a>
+        <a class="btn contorno" href="../">Volver al inicio</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="pie-ed">
+  <div class="marco">
+    <div class="abajo" style="border-top:0;padding-top:0"><span>© <span id="anio">2026</span> Altair Health</span><span>Diseñado por <a href="https://dgpglobalgroup.com" target="_blank" rel="noopener">DGP Global Group</a></span></div>
+  </div>
+</footer>
+<script>document.getElementById('anio').textContent = new Date().getFullYear();</script>
+<script src="../assets/vendor/gsap-3.12.5.min.js" defer></script>
+<script src="../assets/vendor/ScrollTrigger-3.12.5.min.js" defer></script>
+<script src="../assets/vendor/lenis-1.1.13.min.js" defer></script>
+<script src="../assets/sitio.js" defer></script>
+<script src="../assets/dgp-trial.js" data-expires="2026-12-05T23:59:59-04:00" data-site="Altair health" defer></script>
+</body>
+</html>

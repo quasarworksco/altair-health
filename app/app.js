@@ -138,9 +138,11 @@
       : nota('pend', '<b>Verificación profesional pendiente.</b> Mientras soporte revisa tus credenciales puedes configurar todo, pero tu página no se publica.')) + '</div>' : '';
     return '<div class="shell">' + lat + '<main class="principal" id="contenido"><div class="principal-in">' + top + av + contenido + '</div></main>' + nav + '</div>';
   }
+  /* Pantallas de acceso: formulario a la izquierda y fotografía a la derecha en escritorio */
   function suelta(contenido, ancho) {
-    return '<main class="publica" id="contenido" style="max-width:' + (ancho || 480) + 'px"><a class="marca" href="#/" style="color:var(--tinta);margin-bottom:24px">' + logo() + '</a>' + contenido +
-      '<p class="texto-2 chico" style="margin-top:32px">© ' + new Date().getFullYear() + ' Altair Health · Diseñado por <a href="https://dgpglobalgroup.com" target="_blank" rel="noopener">DGP Global Group</a></p></main>';
+    return '<div class="acceso-ed"><main class="publica" id="contenido" style="max-width:' + (ancho || 480) + 'px"><a class="marca" href="../" style="color:var(--tinta);margin-bottom:24px" aria-label="Altair Health, inicio">' + logo() + '</a>' + contenido +
+      '<p class="texto-2 chico" style="margin-top:32px">© ' + new Date().getFullYear() + ' Altair Health · Diseñado por <a href="https://dgpglobalgroup.com" target="_blank" rel="noopener">DGP Global Group</a></p></main>' +
+      '<figure class="acceso-foto" aria-hidden="true"><img src="../assets/fotos/consulta-clara-1600.webp" alt="" width="1600" height="1067"><figcaption><span class="grabado">Altair Health</span><b>La consulta, a la vista. La historia clínica, <em class="acento">bajo llave.</em></b></figcaption></figure></div>';
   }
   function bloqueo(t, x) { return '<div class="bloqueo-pantalla caja"><div class="vacio-estado">' + ico('candado') + '<h1 tabindex="-1" style="font-size:20px">' + t + '</h1><p>' + x + '</p><a class="btn sec" href="#/">Volver al inicio</a></div></div>'; }
   function esqueleto(n) { var h = ''; for (var i = 0; i < (n || 3); i++) h += '<div class="esqueleto"></div>'; return h; }
@@ -303,7 +305,7 @@
           '<label class="campo"><span>Teléfono del consultorio (opcional)</span><input name="telefono" inputmode="tel"></label><div data-err></div>' +
           '<button class="btn" type="submit">Crear consultorio</button></form>' +
           '<p class="texto-2 chico" style="margin-top:14px">Plan piloto: USD 30 al mes por médico + USD 70 de instalación. No se cobra nada desde aquí.</p>';
-      return { titulo: 'Registro de médico', html: suelta('<div class="pag-cab"><div><h1 tabindex="-1">Registra tu consultorio</h1></div></div>' + pasos + h, 560) };
+      return { titulo: 'Registro de médico', html: suelta('<div class="pag-cab"><div><h1 tabindex="-1">Registra tu <em class="acento">consultorio</em></h1></div></div>' + pasos + h, 560) };
     });
   });
   FORMS['registro-cuenta'] = function (f, d) {

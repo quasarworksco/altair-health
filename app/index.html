@@ -14,7 +14,7 @@
 <link rel="icon" href="../assets/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/estilos.css">
 <link rel="stylesheet" href="../demo/app.css">
 <style>
@@ -23,6 +23,20 @@
   .app-real .caja-cab > div, .app-real .item > * { min-width: 0; }
   .app-real .caja-cab span, .app-real .item .t, .app-real .item .s, .app-real .usuario b { overflow-wrap: anywhere; }
   .app-real .item .d { flex-wrap: wrap; }
+  .acceso-foto { display: none; }
+  @media (min-width: 1000px) {
+    .acceso-ed { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 100dvh; }
+    .acceso-ed .publica { width: 100%; align-self: center; padding-top: calc(48px + var(--dgp-trial-h, 0px)); }
+    .acceso-foto { display: block; position: sticky; top: 0; height: 100dvh; margin: 0; overflow: hidden; background: var(--tinta); }
+    .acceso-foto img { width: 100%; height: 100%; object-fit: cover; filter: saturate(.85); animation: acercar 1.6s var(--ease) both; }
+    .acceso-foto::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(16,38,62,.1) 30%, rgba(10,24,40,.85) 100%); }
+    .acceso-foto figcaption { position: absolute; z-index: 1; left: 48px; right: 48px; bottom: 48px; color: var(--tinta-tx); display: grid; gap: 14px; }
+    .acceso-foto figcaption .grabado { font-size: 12px; letter-spacing: .16em; color: var(--libre-luz); }
+    .acceso-foto figcaption b { font-weight: 500; font-size: clamp(32px, 3.2vw, 48px); line-height: 1.04; letter-spacing: -.04em; max-width: 16ch; }
+    .acceso-foto figcaption em { color: var(--libre-luz); }
+  }
+  @keyframes acercar { from { transform: scale(1.08); opacity: .4; } }
+  @media (prefers-reduced-motion: reduce) { .acceso-foto img { animation: none; } }
   .qr-2p { display: grid; place-items: center; background: #fff; border: 1px solid var(--linea); border-radius: 12px; padding: 14px; }
   .qr-2p img { width: 180px; height: 180px; }
   .secreto { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; word-break: break-all; background: var(--fondo-2, #f3f6f9); padding: 8px 10px; border-radius: 8px; }

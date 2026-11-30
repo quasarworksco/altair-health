@@ -26,6 +26,42 @@
         ],
         "createdAt": "2026-11-29T04:44:15.843Z",
         "reason": "falso positivo: las secciones .lamina son hojas de ancho completo de la página, no tarjetas"
+      },
+      {
+        "rule": "kicker-above-heading",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-11-30T14:53:59.467Z",
+        "reason": "Estándar de diseño DGP (CONTEXTO-DGP.md): secciones numeradas como folios y acento en serif itálica, igual que el sitio de referencia allinoneadvisor.net"
+      },
+      {
+        "rule": "italic-serif-display",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-11-30T14:53:59.483Z",
+        "reason": "Estándar de diseño DGP (CONTEXTO-DGP.md): secciones numeradas como folios y acento en serif itálica, igual que el sitio de referencia allinoneadvisor.net"
+      },
+      {
+        "rule": "kicker-above-heading",
+        "value": "*",
+        "files": [
+          "etapas/index.html"
+        ],
+        "createdAt": "2026-11-30T14:53:59.495Z",
+        "reason": "Estándar de diseño DGP (CONTEXTO-DGP.md): secciones numeradas como folios y acento en serif itálica, igual que el sitio de referencia allinoneadvisor.net"
+      },
+      {
+        "rule": "italic-serif-display",
+        "value": "*",
+        "files": [
+          "etapas/index.html"
+        ],
+        "createdAt": "2026-11-30T14:53:59.509Z",
+        "reason": "Estándar de diseño DGP (CONTEXTO-DGP.md): secciones numeradas como folios y acento en serif itálica, igual que el sitio de referencia allinoneadvisor.net"
       }
     ]
   }

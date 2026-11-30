@@ -1,55 +1,61 @@
 # Altair Health · sistema visual
 
-Un solo sistema para el sitio (`index.html`) y el prototipo (`demo/`). Lo compartido vive en `assets/estilos.css` (tokens y componentes) y `assets/animaciones.js` (entradas al hacer scroll, avisos y hora de Caracas). Las páginas nuevas (`/admin`, `/entrega`) deben cargar esos dos archivos y reutilizar estas piezas.
+Un solo sistema para todo el sitio: la página principal (`index.html`), las etapas (`etapas/`), la aplicación real (`app/`) y el prototipo (`demo/`).
+- **Tokens y componentes compartidos:** `assets/estilos.css` (colores, botones, campos, pilotos, avisos).
+- **Páginas editoriales** (inicio, etapas y las que vengan): `assets/sitio.css` y `assets/sitio.js` (GSAP + ScrollTrigger + Lenis, alojados en `assets/vendor/`).
+- **Aplicación y prototipo:** `demo/app.css` sobre los mismos tokens.
 
 ## Idea
-Directorio de un centro médico: un panel azul tinta con placas de aluminio grabadas (piso, consultorio, médico) y pilotos que se encienden cuando un turno está libre. La estructura siempre está a la vista: cada registro dice quién lo ve.
+**La consulta, a la vista; la historia clínica, bajo llave.** Un consultorio venezolano contado como una revista médica: fotografía real a sangre, tipografía grande y tranquila, líneas finas de expediente y números de sección como folios. El azul noche del logo es la noche del consultorio cerrado; el verde petróleo y la menta son la luz de «turno libre» y «publicado». Nada brilla sin motivo: el color aparece cuando algo está listo.
 
-## Colors (variables en `:root`)
-Salen del logo en `assets/logo/` (azul noche #10263E, verde petróleo #087B76, menta #74E0CC, blanco frío #F7FBFA).
-
+## Paleta (tres colores y sus tonos)
 | Rol | Variable | Valor |
 |---|---|---|
-| Panel (suelo oscuro, cabeceras de tabla, botón principal) | `--tinta` / `--tinta-2` / `--tinta-3` | #10263e / #16314f / #1f4466 |
-| Texto sobre panel | `--tinta-tx` / `--tinta-tx2` | #f7fbfa / #a7bfc6 |
-| Placa de aluminio | `--placa` / `--placa-2` / `--placa-borde` / `--grabado` | #e8f0ef / #d6e2e1 / #bfd0ce / #173a4a |
-| Muro claro (fondo) y papel | `--muro` / `--papel` | #f3f8f7 / #ffffff |
-| Texto | `--tx` / `--tx2` / `--tx3` | #10263e / #445a69 / #566b78 |
-| Libre, listo, publicado (verde petróleo y menta del logo) | `--libre` / `--libre-luz` / `--libre-fondo` | #087b76 / #74e0cc / #e1f4f1 |
-| Pendiente de aprobación | `--pend` / `--pend-luz` / `--pend-fondo` | #845404 / #f0b43c / #fbf0db |
-| Anulado, retirado, error | `--anul` / `--anul-fondo` | #a8403a / #f8e4e2 |
-| Información, enlaces | `--info` / `--info-fondo` | #1f5f9e / #e2edf8 |
+| Noche (secciones oscuras, texto principal, botón) | `--tinta` | #10263e |
+| Papel (fondo editorial) | `--papel-ed` | #f6f8f7 |
+| Acento: libre, publicado, énfasis | `--libre` / `--libre-luz` | #087b76 / #74e0cc |
+| Texto secundario | `--tx2` / `--tx3` | #445a69 / #566b78 |
+| Líneas finas | `--linea` / `--linea-osc` | #d3e1df / rgba(247,251,250,.16) |
 
-Significado fijo, igual que en el panel de DGP: verde = listo o publicado, ámbar = espera aprobación, rojo = anulado o retirado, azul = lo demás.
+Estados (iguales en todo DGP): verde = listo o publicado, ámbar = espera aprobación, rojo = anulado o retirado, azul = lo demás. Se usan solo en datos, nunca como decoración.
 
-## Typography
-- **Plus Jakarta Sans** (la letra del logotipo): titulares `.titular` en 800 con tracking -.025em, texto y controles. Cuerpo 16 px, mínimo 13 px en notas. En titulares, `Altair.puntuacion()` acerca el punto y la coma (`.pt`).
-- **Archivo** (eje de ancho 62–125): solo placas grabadas en mayúsculas `.grabado` (80%, tracking .06em), folios, pisos y montos.
-- Números de hora, folio, cédula y piso: `font-variant-numeric: tabular-nums` (`.num`).
+## Tipografía
+- **Plus Jakarta Sans** (la letra del logotipo). Titulares de display en peso 500 con tracking −0.045em, de 44 px (celular) a 136 px (escritorio). Texto 16–19 px, peso 400.
+- **Instrument Serif** itálica, solo para una o dos palabras de énfasis por titular («bajo llave», «sin llamar»). Nunca en párrafos.
+- **Archivo** estrecha en mayúsculas para etiquetas de sección `(01) Agenda`, folios, pisos y montos (`.grabado`, `.etiqueta`).
+- Números con `tabular-nums`.
 
-## Components
-- Logo: `assets/logo/altair-health.svg` en fondos claros, `-inverso.svg` en oscuros, `-icono.svg` para favicon y espacios cuadrados.
-- `.placa`: aluminio con brillo superior y sombra de 1 px. Encabezados de ficha, consultorio, médico en el directorio, resumen de cita.
-- `.piloto` (+ `.libre`, `.pend`, `.anul`, `.info`): estado con luz.
-- `.vis` (+ `.paciente`, `.publico`): placa de visibilidad «Solo personal» / «Visible para el paciente».
-- `.btn` (+ `.sec`, `.claro`, `.libre`, `.peligro`, `.fantasma`, `.chico`, `.ancho`): 48 px de alto mínimo.
-- `.campo` con `input/select/textarea`: 48 px, foco azul con halo.
-- `.aviso` (toasts) vía `Altair.avisar(texto)`.
-- Prototipo (`demo/app.css`): `.caja`, `.lista/.item`, `.transparencia` (qué se guarda · quién lo ve · cuándo se publica), `.nota`, `.interruptor`, `.franja` (agenda), `.doc-hoja` (documento imprimible con récipe e indicaciones separados), `.guia` (recorrido), `dialog.modal`.
-- Radios: placa 5 px, controles 10 px, cajas 14 px.
+## Fotografía
+Fotos reales de consultas ambulatorias (Unsplash, licencia libre), en `assets/fotos/` como WebP de 800 y 1600 px con `srcset`. Médicos con pacientes, manos, el teléfono en la mano del médico. Nada de quirófanos ni ilustraciones. Tratamiento: ligera desaturación y un velo azul noche cuando llevan texto encima.
 
-## Motion
-- Láminas: cada sección es una hoja (`.lamina` + `.clara` / `.oscura` / `.muro`) con esquinas superiores de 32 px que se monta sobre la anterior y se asienta al entrar (`.revela.asienta`).
-- Titulares suben desde una máscara (`.revela.mascara`); el contenido entra escalonado con `style="--i:n"` (70 ms por paso).
-- Un día de consulta: riel que se llena con el scroll y luces que se encienden por fila.
-- Precio: montos que suben (`data-contar`). Barra de avance de lectura `.progreso`. Marcador del menú que se desliza a la sección activa. Estrella del logo de fondo que gira lento con el scroll.
-- Curva `--ease: cubic-bezier(.16,1,.3,1)`; 160 ms (hover, presión) y 280 ms (paneles).
-- Entradas `.revela` al hacer scroll (18 px, 600 ms), una vez.
-- Momento propio: las placas del directorio se abren en su riel (`grid-template-rows`) y los turnos libres se encienden con un fundido corto escalonado.
-- `prefers-reduced-motion`: todo se reduce a 1 ms.
+## Composición
+- Retícula de 12 columnas con márgenes amplios; columnas asimétricas (etiqueta a la izquierda, contenido desde la columna 5).
+- Secciones numeradas `(01)…(09)` como folios de expediente.
+- Listas con **líneas finas** en vez de tarjetas: servicios en filas grandes con número, descripción y flecha en círculo.
+- Bandas oscuras (`.banda-osc`) para el «día de consulta», las reglas y el cierre.
+- Marquesina de palabras del producto entre secciones.
+
+## Componentes
+- Logo: `assets/logo/altair-health.svg` (claro), `-inverso.svg` (oscuro), `-icono.svg` (favicon).
+- `.btn` en píldora (radio 999 px), 48 px de alto; `.btn-flecha` lleva un círculo con flecha que se desplaza al pasar el cursor.
+- `.fila-serv`: fila de servicio con número, título grande, descripción y flecha.
+- `.placa`, `.piloto`, `.vis`, `.campo`, `.aviso`: como antes, compartidos con la app.
+- Directorio en vivo (`#placas`): conectado a Supabase, muestra solo horas libres.
+
+## Movimiento (GSAP + ScrollTrigger + Lenis)
+- **Lenis**: desplazamiento suave (duración 1.1). Se apaga con `prefers-reduced-motion`.
+- **Titulares**: cada línea sube desde una máscara (`.lineas`), 0.9 s, `expo.out`, 0.08 s entre líneas.
+- **Fotos**: se descubren con `clip-path` de abajo hacia arriba y tienen parallax suave (−8 % a 8 %).
+- **Promesa**: las palabras pasan de gris a tinta con el scroll (scrub).
+- **Día de consulta**: riel que se llena con el scroll y filas que se encienden.
+- **Números**: suben al entrar (`data-contar`).
+- **Marquesina**: avanza sola y acelera con la velocidad del scroll.
+- **Encabezado**: transparente sobre la foto, se vuelve papel al bajar y se esconde al bajar rápido.
+- Hover: flechas que se desplazan 4 px, filas que corren 8 px; 160–280 ms con `cubic-bezier(.16,1,.3,1)`.
+- `prefers-reduced-motion`: todo aparece completo y quieto.
 
 ## Barra de prueba de DGP
-`--trial: var(--dgp-trial-h, 0px)` se suma al `top` del encabezado fijo, a `scroll-padding-top`, al `padding-top` del hero, a la barra del prototipo y al enlace «Saltar al contenido».
+`--trial: var(--dgp-trial-h, 0px)` se suma al `top` del encabezado fijo, a `scroll-padding-top`, al `padding-top` del hero, a la barra de progreso y al enlace «Saltar al contenido».
 
 ## Reglas
 Sin emojis (iconos SVG de trazo 1.9). Sin texto en degradado. Mobile first: 390 px sin desbordes. Datos ficticios siempre marcados.

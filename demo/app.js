@@ -23,7 +23,7 @@
   function hc(h) { return D.hora12(h).replace(' a. m.', ' am').replace(' p. m.', ' pm'); }
   function iniciales(n) { return n.replace(/^(Dra?\.)\s*/i, '').split(/\s+/).slice(0, 2).map(function (x) { return x[0]; }).join('').toUpperCase(); }
 
-  var P = 'fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"';
+  var TRAZO = 'fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"';
   var ICONOS = {
     inicio: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-6h4v6"/>',
     buscar: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
@@ -67,7 +67,7 @@
     bloquear: '<circle cx="12" cy="12" r="9"/><path d="m5.7 5.7 12.6 12.6"/>',
     usuario: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.2-6 8-6s7 2 8 6"/>'
   };
-  function ico(n, cls) { return '<svg viewBox="0 0 24 24" ' + P + ' aria-hidden="true"' + (cls ? ' class="' + cls + '"' : '') + '>' + (ICONOS[n] || '') + '</svg>'; }
+  function ico(n, cls) { return '<svg viewBox="0 0 24 24" ' + TRAZO + ' aria-hidden="true"' + (cls ? ' class="' + cls + '"' : '') + '>' + (ICONOS[n] || '') + '</svg>'; }
 
   /* ---------- Sesión y permisos ---------- */
   function usuario() { var s = S().sesion; return s.usuario ? por('usuarios', s.usuario) : null; }
@@ -284,7 +284,7 @@
   ruta('', function () {
     return { titulo: 'Inicio del prototipo', html: '<main class="lobby" id="contenido">' +
       '<a class="marca" href="../" style="color:var(--tinta);margin-bottom:28px">' + logo() + '</a>' +
-      '<h1 tabindex="-1">Recorre el consultorio digital.</h1>' +
+      '<h1 tabindex="-1">Recorre el consultorio <em class="acento">digital.</em></h1>' +
       '<p class="bajada">Elige un recorrido. Una guía te acompaña y en cada paso te dice qué se guarda, quién lo ve y cuándo se publica. Todo es ficticio y se queda en este navegador: no se registran pacientes reales ni se cobra dinero.</p>' +
       '<ol class="recorridos">' + RECORRIDOS.map(function (r, i) {
         return '<li><button class="placa" type="button" data-a="recorrido" data-id="' + r.id + '"><span class="n">' + ['Médico', 'Asistente', 'Médico', 'Paciente'][i] + '</span><span><span class="t">' + esc(r.titulo) + '</span><span class="s">' + esc(r.sub) + ' ' + r.pasos.length + ' pasos.</span></span><span class="ir">' + ico('flecha') + '</span></button></li>';

@@ -387,7 +387,7 @@
   ACC['descargar-emitido'] = function (el) {
     var d = portalDocs.filter(function (x) { return x.id === el.dataset.id; })[0]; if (!d || !d.contenido || !d.contenido.emision) return;
     var em = d.contenido.emision; d.estado = 'publicado';
-    window.AltairPDF.descargar(pdfDoc(d, { mb: em.membrete, pac: em.paciente, fecha: em.fecha }), (d.folio || 'documento') + '.pdf');
+    window.AltairPDF.descargar(pdfDoc(d, { mb: em.membrete, pac: em.paciente, fecha: em.fecha, est: em.estampado }), (d.folio || 'documento') + '.pdf');
   };
   ruta('portal', function () {
     return cargarCuenta().then(function () {
@@ -785,7 +785,7 @@
   /* Datos que salen en el documento: si ya se emitió, los congelados; si no, los actuales */
   function fuenteDoc(d, cons, p) {
     var em = (d.contenido || {}).emision;
-    if (em) return { mb: em.membrete, pac: em.paciente, fecha: em.fecha, autor: em.autor };
+    if (em) return { mb: em.membrete, pac: em.paciente, fecha: em.fecha, autor: em.autor, est: em.estampado };
     return { mb: cons, pac: { nombre: p.nombre + ' ' + p.apellido, cedula: p.tipo_doc + '-' + p.cedula, nacimiento: p.nacimiento }, fecha: d.creado, autor: '' };
   }
   function cuerpoDoc(d) {
@@ -810,7 +810,7 @@
       '<div style="text-align:right;flex:none"><span class="texto-2 chico">Folio</span><b style="display:block;color:var(--tinta)" class="num">' + esc(d.folio || 'Sin emitir') + '</b><span class="texto-2 chico">' + esc(soloFecha(String(f.fecha || '').slice(0, 10))) + '</span></div></div>' +
       '<div style="display:flex;flex-wrap:wrap;gap:6px 18px;padding:10px 0;border-bottom:1px solid var(--linea);color:var(--tx2);font-size:13px"><span>Paciente <b style="color:var(--tinta)">' + esc(pac.nombre) + '</b></span><span>C.I. <b class="num" style="color:var(--tinta)">' + esc(ciTxt(pac.cedula)) + '</b></span>' + (pac.nacimiento ? '<span>Edad <b class="num" style="color:var(--tinta)">' + edad(pac.nacimiento) + '</b></span>' : '') + '</div>' +
       (d.tipo === 'recipe' ? '' : '<h2 style="margin:14px 0 0;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--tx3)">' + esc(TIPOS_DOC[d.tipo] || d.titulo) + '</h2>') + cuerpoDoc(d) +
-      '<div style="margin-top:40px;display:flex;justify-content:flex-end"><span style="border-top:1px solid var(--tx3);padding-top:6px;font-size:12px;color:var(--tx3);min-width:200px;text-align:center">Firma y sello del médico</span></div>' +
+      '<div style="margin-top:40px;display:flex;justify-content:flex-end"><div style="min-width:200px;text-align:center">' + (f.est ? '<div style="display:flex;gap:10px;justify-content:center;align-items:flex-end;margin-bottom:4px">' + ['firma', 'sello'].filter(function (k) { return f.est[k]; }).map(function (k) { return '<img src="' + esc(f.est[k].datos) + '" alt="' + (k === 'firma' ? 'Firma' : 'Sello') + ' del médico" style="max-height:64px;width:auto">'; }).join('') + '</div>' : '') + '<span style="display:block;border-top:1px solid var(--tx3);padding-top:6px;font-size:12px;color:var(--tx3)">Firma y sello del médico</span></div></div>' +
       (d.estado === 'anulado' || d.estado === 'sustituido' ? '<p style="margin:16px 0 0;color:var(--anul);font-weight:700">DOCUMENTO ' + esc(d.estado.toUpperCase()) + (d.motivo ? ': ' + esc(d.motivo) : '') + '</p>' : '') + '</figure>';
   }
   function pdfDoc(d, f) {
@@ -830,9 +830,12 @@
       b.push({ t: (k.estudio || '') + ' ' + (k.region || ''), neg: true }); if (k.indicacion) b.push({ t: 'Indicación clínica: ' + k.indicacion, antes: 6 });
     } else if (d.tipo === 'referencia') { b.push({ t: 'Referido a: ' + (k.destino || ''), neg: true }); b.push({ t: k.texto || '', antes: 6 }); }
     else b.push({ t: k.texto || '' });
-    b.push({ firma: 'Firma y sello del médico', sub: f.mb.profesional || f.mb.nombre });
+    var imagenes = [];
+    if (f.est && f.est.firma) imagenes.push({ nombre: 'Firma', datos: f.est.firma.datos, w: f.est.firma.w, h: f.est.firma.h });
+    if (f.est && f.est.sello) imagenes.push({ nombre: 'Sello', datos: f.est.sello.datos, w: f.est.sello.w, h: f.est.sello.h });
+    b.push({ firma: 'Firma y sello del médico', sub: f.mb.profesional || f.mb.nombre, imagenes: imagenes.map(function (i) { return i.nombre; }) });
     if (d.estado === 'anulado' || d.estado === 'sustituido') b.push({ t: 'DOCUMENTO ' + d.estado.toUpperCase() + ': ' + (d.motivo || ''), neg: true, color: [0.66, 0.25, 0.23], antes: 12 });
-    return { titulo: (TIPOS_DOC[d.tipo] || 'Documento') + ' ' + (d.folio || ''), marca: d.folio ? '' : 'BORRADOR SIN EMITIR', membrete: { nombre: f.mb.profesional || f.mb.nombre, lineas: lineasMembrete(f.mb) }, folio: d.folio || '', fecha: soloFecha(String(f.fecha || '').slice(0, 10)), bloques: b };
+    return { titulo: (TIPOS_DOC[d.tipo] || 'Documento') + ' ' + (d.folio || ''), marca: d.folio ? '' : 'BORRADOR SIN EMITIR', pie: 'Altair Health', imagenes: imagenes, membrete: { nombre: f.mb.profesional || f.mb.nombre, lineas: lineasMembrete(f.mb) }, folio: d.folio || '', fecha: soloFecha(String(f.fecha || '').slice(0, 10)), bloques: b };
   }
   var docAbierto = null;
   function vistaEmitido(d, m) {
@@ -862,8 +865,12 @@
   ACC['doc-imprimir'] = function () { document.body.classList.add('imprimiendo'); window.print(); setTimeout(function () { document.body.classList.remove('imprimiendo'); }, 500); };
   ACC['doc-revision'] = function (el) { rpc('altair_enviar_revision', { p_id: el.dataset.id }).then(function () { avisar('Enviado a revisión del médico'); render(); }, function (e) { avisar(msg(e)); }); };
   ACC['doc-aprobar'] = function (el) {
-    dialogo({ titulo: 'Aprobar y emitir', texto: 'Se asigna folio y se guarda una versión final con tu nombre y la fecha. Ya no se edita: para corregir, se anula o se sustituye.', confirmar: 'Aprobar y emitir',
-      alAceptar: function () { return rpc('altair_aprobar_documento', { p_id: el.dataset.id }).then(function (fol) { avisar('Emitido ' + fol); render(); }); } });
+    sb.from('altair_firmas').select('firma').eq('consultorio_id', miembro().consultorio_id).maybeSingle().then(function (r) {
+      var hay = !!(r.data && r.data.firma);
+      dialogo({ titulo: 'Aprobar y emitir', texto: 'Se asigna folio y se guarda una versión final con tu nombre y la fecha. Ya no se edita: para corregir, se anula o se sustituye.', confirmar: 'Aprobar y emitir',
+        cuerpo: hay ? '<label class="check"><input type="checkbox" name="firma"> Estampar mi firma y sello cargados</label><p class="texto-2 chico" style="margin:0">Si no lo marcas, se imprime para firmar y sellar a mano.</p>' : '<p class="texto-2 chico" style="margin:0">Se imprime para firmar y sellar a mano. Puedes cargar tu firma y sello en Consultorio.</p>',
+        alAceptar: function (d, f) { return rpc('altair_aprobar_documento', { p_id: el.dataset.id, p_con_firma: !!(f.firma && f.firma.checked) }).then(function (fol) { avisar('Emitido ' + fol); render(); }); } });
+    });
   };
   ACC['doc-anular'] = function (el) {
     dialogo({ titulo: 'Anular documento', texto: 'Queda marcado como anulado, con el motivo y tu nombre. Si estaba publicado, el paciente deja de verlo.', peligro: true, confirmar: 'Anular',
@@ -1009,6 +1016,50 @@
       } });
   };
 
+
+  /* ---------- Firma y sello (Etapa 5) ---------- */
+  function pintarFirmas() {
+    var cont = document.getElementById('firmas'); if (!cont) return;
+    sb.from('altair_firmas').select('firma,sello,actualizado').eq('consultorio_id', miembro().consultorio_id).maybeSingle().then(falla).then(function (f) {
+      f = f || {};
+      cont.innerHTML = '<div class="rejilla-form dos">' + [['firma', 'Firma'], ['sello', 'Sello']].map(function (x) {
+        var v = f[x[0]];
+        return '<div class="campo"><span>' + x[1] + '</span><div style="border:1px dashed var(--linea);border-radius:10px;min-height:110px;display:grid;place-items:center;background:#fff;padding:8px">' + (v ? '<img src="' + esc(v.datos) + '" alt="' + x[1] + ' cargada" style="max-height:96px;width:auto">' : '<span class="texto-2 chico">Sin cargar</span>') + '</div>' +
+          '<label class="btn sec chico" style="margin-top:8px;justify-self:start">' + (v ? 'Cambiar' : 'Cargar imagen') + '<input type="file" accept="image/png,image/jpeg" data-firma="' + x[0] + '" class="visually-hidden"></label>' +
+          (v ? '<button class="btn chico fantasma" data-a="quitar-firma" data-k="' + x[0] + '">Quitar</button>' : '') + '</div>';
+      }).join('') + '</div>' + (f.actualizado ? '<p class="texto-2 chico" style="margin:10px 0 0">Actualizado ' + esc(fecha(f.actualizado)) + '. Los documentos ya emitidos conservan la firma con la que se emitieron.</p>' : '<p class="texto-2 chico" style="margin:10px 0 0">Usa una foto o escaneo con fondo blanco. Se guarda reducida, en JPEG.</p>');
+    }, function (e) { cont.innerHTML = error(e); });
+  }
+  /* Convierte la imagen a JPEG con fondo blanco, máximo 600 px de ancho */
+  function aJpeg(file) {
+    return new Promise(function (ok, mal) {
+      var img = new Image(), url = window.URL.createObjectURL(file);
+      img.onload = function () {
+        var esc_ = Math.min(1, 600 / img.naturalWidth), w = Math.round(img.naturalWidth * esc_), h = Math.round(img.naturalHeight * esc_);
+        var c = document.createElement('canvas'); c.width = w; c.height = h; var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(img, 0, 0, w, h);
+        window.URL.revokeObjectURL(url); ok({ datos: c.toDataURL('image/jpeg', 0.86), w: w, h: h });
+      };
+      img.onerror = function () { window.URL.revokeObjectURL(url); mal(new Error('La imagen no se pudo leer.')); };
+      img.src = url;
+    });
+  }
+  document.addEventListener('change', function (ev) {
+    var el = ev.target; if (!el.dataset || !el.dataset.firma || !el.files[0]) return;
+    var k = el.dataset.firma, file = el.files[0];
+    if (file.size > 5 * 1048576) { avisar('La imagen pasa de 5 MB.'); return; }
+    tipoReal(file).then(function (t) {
+      if (!t || t[0] === 'application/pdf') throw new Error('Usa una imagen PNG o JPG.');
+      return aJpeg(file);
+    }).then(function (j) {
+      var fila = { consultorio_id: miembro().consultorio_id, actualizado: new Date().toISOString() }; fila[k] = j;
+      return sb.from('altair_firmas').upsert(fila, { onConflict: 'consultorio_id' }).then(falla);
+    }).then(function () { avisar(k === 'firma' ? 'Firma cargada' : 'Sello cargado'); pintarFirmas(); }, function (e) { avisar(msg(e)); });
+  });
+  ACC['quitar-firma'] = function (el) {
+    var fila = { consultorio_id: miembro().consultorio_id, actualizado: new Date().toISOString() }; fila[el.dataset.k] = null;
+    sb.from('altair_firmas').upsert(fila, { onConflict: 'consultorio_id' }).then(falla).then(function () { avisar('Quitado'); pintarFirmas(); }, function (e) { avisar(msg(e)); });
+  };
+
   /* ---------- Consultorio ---------- */
   ruta('m/consultorio', function () {
     return personal('consultorio', 'medico', function (m) {
@@ -1019,7 +1070,11 @@
           campo('nombre', 'Nombre del consultorio', ' required') + campo('direccion', 'Dirección') + '<div class="rejilla-form dos">' + campo('piso', 'Piso') + campo('numero', 'Número') + '</div>' +
           '<div class="rejilla-form dos">' + campo('telefono', 'Teléfono', ' inputmode="tel"') + campo('correo', 'Correo', ' type="email"') + '</div>' + campo('logo', 'Logo (enlace a la imagen)', ' type="url" placeholder="https://"') +
           '<label class="campo"><span>Descripción</span><textarea name="descripcion">' + esc(c.descripcion || '') + '</textarea></label><div data-err></div><button class="btn" type="submit">Guardar</button></form>' +
-          '<p class="texto-2 chico" style="margin-top:12px">Dirección de tu página: <b>' + esc(c.slug) + '</b> · Verificación: <b>' + esc(c.verificacion) + '</b></p>' };
+          '<p class="texto-2 chico" style="margin-top:12px">Dirección de tu página: <b>' + esc(c.slug) + '</b> · Verificación: <b>' + esc(c.verificacion) + '</b></p>' +
+          '<div class="caja" style="margin-top:24px"><div class="caja-cab"><div><h2>Firma y sello cargados</h2><span class="texto-2 chico">Solo tú los ves. Al aprobar un documento decides si se estampan; si no, se imprime para firmar a mano.</span></div><span class="vis">' + ico('candado') + 'Solo el médico</span></div>' +
+          '<div class="caja-cuerpo" id="firmas"><p class="texto-2 chico" style="margin:0">Cargando…</p></div>' +
+          '<div class="caja-cuerpo" style="border-top:1px solid var(--linea-2)">' + nota('', '<b>Firma electrónica: desactivada.</b> Se activará cuando se valide su uso en Venezuela para cada tipo de documento.') + '</div></div>',
+          after: pintarFirmas };
       });
     });
   });

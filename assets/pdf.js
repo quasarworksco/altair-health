@@ -44,8 +44,11 @@
   }
 
   /* bloques: [{t:'texto', tam:11, neg:false, color:[r,g,b], antes:4, sangria:0}] o {regla:true} */
+  /* Imagen JPEG desde «data:image/jpeg;base64,…» como cadena binaria */
+  function jpeg(dataUrl) { var b = String(dataUrl || '').split(',')[1]; return b ? atob(b) : ''; }
   function crear(doc) {
-    var paginas = [], ops = [], y = 0;
+    var paginas = [], ops = [], y = 0, IMG = {};
+    (doc.imagenes || []).forEach(function (im) { var bin = jpeg(im.datos); if (bin && im.w && im.h) IMG[im.nombre] = { bin: bin, w: im.w, h: im.h }; });
     function cabecera() {
       ops = [];
       ops.push('0.12 0.24 0.36 rg');
@@ -67,8 +70,12 @@
         y -= 6; ops.push('0.84 0.87 0.9 RG 0.6 w ' + M + ' ' + y + ' m ' + (W - M) + ' ' + y + ' l S'); y -= 12; return;
       }
       if (b.firma) {
-        if (y < M + 110) nueva();
-        y -= 54;
+        /* Firma y sello cargados (JPEG) sobre la línea de firma, si el médico los autorizó */
+        var imgs = (b.imagenes || []).filter(function (n) { return IMG[n]; }), alto = imgs.length ? 70 : 0;
+        if (y < M + 110 + alto) nueva();
+        y -= 54 + alto;
+        var x = W - M - 200;
+        imgs.forEach(function (n) { var im = IMG[n], h = Math.min(64, 96 * im.h / im.w), w = h * im.w / im.h; ops.push('q ' + w.toFixed(1) + ' 0 0 ' + h.toFixed(1) + ' ' + x.toFixed(1) + ' ' + (y + 4).toFixed(1) + ' cm /' + n + ' Do Q'); x += w + 12; });
         ops.push('0.3 0.36 0.42 RG 0.8 w ' + (W - M - 200) + ' ' + y + ' m ' + (W - M) + ' ' + y + ' l S');
         ops.push('0.29 0.36 0.43 rg BT /F1 9 Tf ' + (W - M - 200) + ' ' + (y - 13) + ' Td (' + enc(b.firma) + ') Tj ET');
         if (b.sub) ops.push('BT /F1 8 Tf ' + (W - M - 200) + ' ' + (y - 25) + ' Td (' + enc(b.sub) + ') Tj ET');
@@ -89,7 +96,8 @@
     paginas = paginas.map(function (o, i) {
       var pie = (doc.folio ? 'Folio ' + doc.folio + '   ·   ' : '') + doc.fecha + '   ·   Página ' + (i + 1) + ' de ' + total;
       o.push('0.4 0.47 0.54 rg BT /F1 8 Tf ' + M + ' ' + (M - 20) + ' Td (' + enc(pie) + ') Tj ET');
-      o.push('BT /F1 8 Tf ' + (W - M - ancho('Altair Health - prototipo', 8)) + ' ' + (M - 20) + ' Td (' + enc('Altair Health - prototipo') + ') Tj ET');
+      var marcaPie = doc.pie === undefined ? 'Altair Health - prototipo' : doc.pie;
+      o.push('BT /F1 8 Tf ' + (W - M - ancho(marcaPie, 8)) + ' ' + (M - 20) + ' Td (' + enc(marcaPie) + ') Tj ET');
       return o.join('\n');
     });
 
@@ -97,16 +105,18 @@
     objs[1] = '<< /Type /Catalog /Pages 2 0 R >>';
     objs[3] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';
     objs[4] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>';
-    var kids = [];
+    var kids = [], nombres = Object.keys(IMG), base = 5 + total * 2;
+    var xobj = nombres.length ? ' /XObject << ' + nombres.map(function (n, j) { return '/' + n + ' ' + (base + j) + ' 0 R'; }).join(' ') + ' >>' : '';
     paginas.forEach(function (contenido, i) {
       var pn = 5 + i * 2, cn = pn + 1;
       kids.push(pn + ' 0 R');
-      objs[pn] = '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + W + ' ' + H + '] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ' + cn + ' 0 R >>';
+      objs[pn] = '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + W + ' ' + H + '] /Resources << /Font << /F1 3 0 R /F2 4 0 R >>' + xobj + ' >> /Contents ' + cn + ' 0 R >>';
       objs[cn] = '<< /Length ' + contenido.length + ' >>\nstream\n' + contenido + '\nendstream';
     });
+    nombres.forEach(function (n, j) { var im = IMG[n]; objs[base + j] = '<< /Type /XObject /Subtype /Image /Width ' + im.w + ' /Height ' + im.h + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + im.bin.length + ' >>\nstream\n' + im.bin + '\nendstream'; });
     objs[2] = '<< /Type /Pages /Kids [' + kids.join(' ') + '] /Count ' + total + ' >>';
     var info = objs.length;
-    objs[info] = '<< /Title (' + enc(doc.titulo) + ') /Producer (Altair Health prototipo) >>';
+    objs[info] = '<< /Title (' + enc(doc.titulo) + ') /Producer (' + (doc.pie === undefined ? 'Altair Health prototipo' : 'Altair Health') + ') >>';
 
     var pdf = '%PDF-1.4\n', offs = [];
     for (var n = 1; n < objs.length; n++) { offs[n] = pdf.length; pdf += n + ' 0 obj\n' + objs[n] + '\nendobj\n'; }

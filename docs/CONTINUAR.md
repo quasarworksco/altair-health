@@ -19,8 +19,12 @@ Bucket privado `altair-archivos` (10 MB, PDF/JPG/PNG) con ruta `<consultorio>/<p
 ## Etapa 4: lista (30 nov 2026)
 Documentos emitidos en `altair_documentos` (récipe, orden de laboratorio, orden de imagen, referencia, informe, constancia, resumen). Flujo: `altair_crear_documento` (permiso `preparar`) → `altair_guardar_documento` (borrador que se guarda solo) → `altair_enviar_revision` (asistente) → `altair_aprobar_documento` (médico: folio por consultorio en `altair_folios` y copia congelada de membrete y paciente en `contenido.emision`) → `altair_publicar_documento` → `altair_anular_documento` / `altair_sustituir_documento` (nueva versión con `sustituye`). Catálogo `altair_medicamentos` (12 de muestra marcados «sin verificar» + los del consultorio) y `altair_favoritos`. PDF en el navegador con `assets/pdf.js` (compartido con el prototipo) desde el contenido congelado. 25 pruebas.
 
-## Siguiente paso: Etapa 5
-Firma, sello y emisión: imagen de firma y sello del médico en Storage privado (solo él la sube y la usa), impresión con espacio para firma física, firma electrónica apagada hasta validarse en Venezuela. Después: Etapa 6 (suscripción y panel de soporte), Etapa 7 (agenda del personal en el servidor) y Etapa 8 (piloto).
+## Etapa 5: lista (30 nov 2026)
+Firma y sello cargados en `altair_firmas` (solo el médico: RLS con `altair_es_medico`), guardados como JPEG reducido en el navegador. `altair_aprobar_documento(p_id, p_con_firma)` copia la firma y el sello a `contenido.emision.estampado` al emitir; cambiarlos después no altera lo emitido. `assets/pdf.js` ahora incrusta imágenes JPEG y acepta `marca` y `pie` (los documentos reales no dicen «prototipo»). Firma electrónica: apagada. 13 pruebas.
+Ojo: en `app/app.js` la constante `URL` es la dirección de Supabase; para el `URL` del navegador usa `window.URL`.
+
+## Siguiente paso: Etapa 6
+Suscripción y administración: estado del plan del consultorio (activa, gracia, cancelada) con eventos de pago idempotentes (`altair_eventos_pago`), panel de soporte con lista de consultorios, verificación y acceso clínico excepcional registrado en la bitácora. Después: Etapa 7 (agenda del personal en el servidor) y Etapa 8 (piloto).
 
 ## Pendientes de configuración (dueño)
 - Crear su cuenta en `/app` y pedir que se agregue a `altair_admins` (para aprobar médicos en `/app/#/admin`).
@@ -31,7 +35,7 @@ Firma, sello y emisión: imagen de firma y sello del médico en Storage privado 
 Correo, WhatsApp y redes de Altair Health · forma de cobro · documentos de verificación profesional · fuente del catálogo de medicamentos · formato legal del récipe.
 
 ## Mensaje para empezar en la otra cuenta
-> Lee `docs/CONTINUAR.md` y los archivos que menciona. Seguimos con la Etapa 5 de Altair Health (firma, sello y emisión) en Supabase, proyecto dgp-linkshop, tablas `altair_*`. No toques nada de LinkShop. Al terminar, prueba, une a `main` y publica.
+> Lee `docs/CONTINUAR.md` y los archivos que menciona. Seguimos con la Etapa 6 de Altair Health (suscripción y administración) en Supabase, proyecto dgp-linkshop, tablas `altair_*`. No toques nada de LinkShop. Al terminar, prueba, une a `main` y publica.
 
 ## Qué necesita la otra cuenta de Claude
 1. Acceso de GitHub al repositorio `quasarworksco/altair-health`.

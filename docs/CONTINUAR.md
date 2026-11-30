@@ -2,21 +2,27 @@
 
 Léelo junto con `AGENTS.md`, `CONTEXTO-DGP.md`, `PRODUCT.md`, `DESIGN.md`, `supabase/README.md` y `docs/etapa-0.md`.
 
-## Estado al 29 nov 2026
-- **Sitio:** https://altairhealth.dgp-link.com (GitHub Pages desde `main`). Prototipo en `/demo`.
-- **Hecho:** Etapa 0 completa (página principal + prototipo navegable con cuatro recorridos). Logo de `assets/logo/`, paleta y animaciones en `DESIGN.md`. Precio del plan piloto: USD 30 al mes por médico + USD 70 de instalación (pago único).
-- **Supabase:** proyecto `dgp-linkshop` (ref `oubyfnzvtbfhduiynqia`), compartido con LinkShop. Todo lo de Altair lleva el prefijo `altair_`. En línea: directorio, página pública, turnos libres, reservas atómicas y enlace de gestión (`assets/supabase.js`).
-- **Cuentas:** el disparador de LinkShop ignora las cuentas con metadato `app: 'altair'`. Toda cuenta de Altair debe crearse con esa marca.
-- **Pruebas:** 36 comprobaciones de Playwright (reservas contra Supabase, permisos, publicación, descargas). Después de probar, borrar las citas de prueba (`nombre`/`contacto` con «prueba»).
+## Estado al 30 nov 2026
+- **Sitio:** https://altairhealth.dgp-link.com (GitHub Pages desde `main`). Rediseño editorial según el Estándar de diseño DGP: fotografía real (`assets/fotos/`), GSAP + ScrollTrigger + Lenis en `assets/vendor/`, estilos en `assets/sitio.css` y movimiento en `assets/sitio.js`. Sistema en `DESIGN.md`.
+- **Páginas:** inicio (`/`), etapas (`/etapas/`), aplicación real (`/app/`), prototipo (`/demo/`).
+- **Etapa 0 y Etapa 1: listas.** `/app` tiene cuentas reales en Supabase: registro de médico, verificación por soporte, segundo paso (TOTP) obligatorio para el personal, invitaciones de asistente y de paciente (un solo uso, 48 h), permisos administrativos y clínico separados, cerrar sesiones, revocar acceso, fichas de pacientes (alta, corrección, archivo), portal del paciente con cédula y contraseña, y bitácora.
+- **Supabase:** proyecto `dgp-linkshop` (ref `oubyfnzvtbfhduiynqia`), compartido con LinkShop. Todo lo de Altair lleva el prefijo `altair_`. Migraciones de la Etapa 1: `altair_etapa1_cuentas`, `altair_mi_cuenta_sesion`, `altair_comprobar_activacion` (copia en `supabase/migraciones/`).
+- **Cuentas:** se crean con `app: 'altair'` (LinkShop no les crea perfil). Pacientes: correo interno `p.<tipo><cedula>.<slug>@portal.altairhealth.dgp-link.com` (ver `altair_correo_portal`).
+- **Pruebas:** 45 del servidor y 38 en el navegador (390 px). Datos de prueba borrados: solo quedan los 3 consultorios de muestra.
 
-## Siguiente paso: Etapa 1
-Cuentas reales en Supabase Auth (médico, asistente, paciente) con `app: 'altair'`, tabla `altair_miembros`, y pasar fichas, consultas, documentos y la agenda del personal del navegador a las tablas `altair_*` (las políticas RLS por pertenencia ya existen). Plan paso a paso en `docs/etapa-1-plan.md`. La guía completa del producto, con todas las etapas, está en `docs/guia-producto.md`.
+## Siguiente paso: Etapa 2
+Pacientes e historia clínica: consultas en `altair_consultas` con borrador automático, cierre y notas posteriores, línea de tiempo. Reutilizar las pantallas del prototipo (`demo/personal.js`) dentro de `/app`. Las políticas RLS por permiso (`altair_puede(c, 'clinico')`) ya están.
+
+## Pendientes de configuración (dueño)
+- Crear su cuenta en `/app` y pedir que se agregue a `altair_admins` (para aprobar médicos en `/app/#/admin`).
+- En Supabase → Authentication → URL Configuration: agregar `https://altairhealth.dgp-link.com/app/` a las direcciones de redirección (recuperar contraseña). Para correos reales hace falta un SMTP propio.
+- Activar en Supabase la protección de contraseñas filtradas (HaveIBeenPwned).
 
 ## Pendientes del dueño
 Correo, WhatsApp y redes de Altair Health · forma de cobro · documentos de verificación profesional · fuente del catálogo de medicamentos · formato legal del récipe.
 
 ## Mensaje para empezar en la otra cuenta
-> Lee `docs/CONTINUAR.md`, `docs/etapa-1-plan.md` y los archivos que mencionan. Seguimos con la Etapa 1 de Altair Health: cuentas reales en Supabase (proyecto dgp-linkshop, tablas `altair_*`, cuentas con `app: 'altair'`). No toques nada de LinkShop. Al terminar, prueba, une a `main` y publica.
+> Lee `docs/CONTINUAR.md` y los archivos que menciona. Seguimos con la Etapa 2 de Altair Health (pacientes e historia clínica) en Supabase, proyecto dgp-linkshop, tablas `altair_*`. No toques nada de LinkShop. Al terminar, prueba, une a `main` y publica.
 
 ## Qué necesita la otra cuenta de Claude
 1. Acceso de GitHub al repositorio `quasarworksco/altair-health`.

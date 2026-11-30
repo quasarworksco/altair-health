@@ -1,5 +1,7 @@
 # Etapa 1 · Plan de trabajo (consultorios, cuentas y permisos)
 
+> **Estado: lista (30 nov 2026).** Ver `docs/CONTINUAR.md`. MFA obligatorio y cierre de sesiones se hicieron en la base de datos (sin Edge Function): las políticas exigen `aal2` y que la sesión exista en `auth.sessions`.
+
 Fuente: «Etapa 1» en `docs/guia-producto.md`. Base: Supabase `dgp-linkshop`, tablas `altair_*` (ver `supabase/README.md`).
 
 ## Reglas que no se rompen

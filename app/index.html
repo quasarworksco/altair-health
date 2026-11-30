@@ -133,6 +133,62 @@
   .seguridad a { margin-left: auto; font-weight: 600; }
   .reportar { border-top: 1px solid var(--linea-2); padding-top: 16px; }
   @media (prefers-reduced-motion: reduce) { .kpis.entra .kpi { animation: none; } .kpi { transition: none; } .kpi:hover { transform: none; } .tip-graf { transition: none; } }
+  /* ---------- Marco de la app: menú lateral, barra superior y transiciones ---------- */
+  @media (min-width: 960px) {
+    .app-real .lateral { top: var(--trial); height: calc(100dvh - var(--trial)); padding: 22px 14px 18px; gap: 22px; background: linear-gradient(180deg, var(--tinta) 0%, #082340 100%); }
+    .app-real .lateral .marca { padding: 4px 10px 6px; }
+  }
+  .app-real .lateral nav a { position: relative; transition: background var(--t-rapido) ease, color var(--t-rapido) ease, transform var(--t-medio) var(--ease); }
+  .app-real .lateral nav a:hover { transform: translateX(2px); }
+  .app-real .lateral nav a[aria-current="page"] { background: rgba(56, 189, 248, .14); color: #fff; }
+  .app-real .lateral nav a[aria-current="page"] svg { color: var(--libre-luz); }
+  .app-real .lateral nav a[aria-current="page"]::before { content: ''; position: absolute; left: -14px; top: 9px; bottom: 9px; width: 3px; border-radius: 0 3px 3px 0; background: var(--libre-luz); animation: indicador .32s var(--ease) both; }
+  @keyframes indicador { from { transform: scaleY(.2); opacity: 0; } }
+  .app-real .lateral .usuario { display: grid; gap: 4px; font-size: 12.5px; line-height: 1.4; }
+  .seguro-lat { display: inline-flex; align-items: center; gap: 7px; color: var(--tinta-tx); font-weight: 600; font-size: 13px; }
+  .seguro-lat svg { width: 16px; height: 16px; color: var(--libre-luz); }
+  .barra-sup { display: none; }
+  @media (min-width: 960px) {
+    .app-real .principal { padding-top: 0; }
+    .barra-sup { position: sticky; top: var(--trial); z-index: 40; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 68px; margin: 0 -40px 30px; padding: 0 40px;
+      background: rgba(245, 249, 253, .82); backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px); border-bottom: 1px solid var(--linea); }
+    .barra-ctx { min-width: 0; } .barra-ctx .grabado { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; font-weight: 700; color: var(--tx3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+    .barra-der { display: flex; align-items: center; gap: 10px; }
+    .barra-der .seguro { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; color: var(--libre); background: var(--libre-fondo); padding: 5px 10px; border-radius: 20px; }
+    .barra-der .seguro svg { width: 14px; height: 14px; }
+  }
+  .yo { display: inline-flex; align-items: center; gap: 10px; padding: 4px 12px 4px 4px; border-radius: 40px; color: inherit; text-decoration: none; min-width: 0; transition: background var(--t-rapido) ease; }
+  .yo:hover { background: var(--linea-2); }
+  .yo .avatar { width: 38px; height: 38px; font-size: 13.5px; flex: none; }
+  .yo-t { display: grid; line-height: 1.2; min-width: 0; }
+  .yo-t b { font-size: 14px; color: var(--tx); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 22ch; }
+  .yo-t small { font-size: 12px; color: var(--tx3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 26ch; }
+  .top-movil .yo { padding: 3px 3px 3px 10px; text-align: right; }
+  .top-movil .yo .avatar { width: 36px; height: 36px; }
+  .btn-ico { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--linea); background: var(--papel); color: var(--tx2); cursor: pointer; transition: background var(--t-rapido), color var(--t-rapido), transform var(--t-rapido); }
+  .btn-ico:hover { color: var(--anul); background: var(--anul-fondo); border-color: transparent; }
+  .btn-ico:active { transform: scale(.94); }
+  .btn-ico svg { width: 18px; height: 18px; }
+  /* Cambio de pantalla: el encabezado entra primero y el contenido lo sigue */
+  .principal-in.entra > *, .publica.entra > * { animation: pagina-entra .42s var(--ease) both; }
+  .principal-in.entra > :nth-child(2), .publica.entra > :nth-child(2) { animation-delay: 40ms; }
+  .principal-in.entra > :nth-child(3), .publica.entra > :nth-child(3) { animation-delay: 80ms; }
+  .principal-in.entra > :nth-child(4), .publica.entra > :nth-child(4) { animation-delay: 120ms; }
+  .principal-in.entra > :nth-child(n+5), .publica.entra > :nth-child(n+5) { animation-delay: 160ms; }
+  @keyframes pagina-entra { from { opacity: 0; transform: translateY(10px); } }
+  .caja { transition: box-shadow var(--t-medio) var(--ease), border-color var(--t-medio) ease; }
+  @media (prefers-reduced-motion: reduce) { .principal-in.entra > *, .publica.entra > *, .app-real .lateral nav a[aria-current="page"]::before { animation: none; } .app-real .lateral nav a:hover { transform: none; } }
+  .accion-grande { padding: 12px 18px; }
+  .accion-grande .ag-t { display: grid; gap: 2px; min-width: 0; }
+  .accion-grande .ag-t small { font-weight: 500; font-size: 13px; color: var(--tinta-tx2); line-height: 1.35; }
+  .accion-grande.clara .ag-t small { color: var(--tx2); }
+  .accion-grande.clara > svg { color: var(--libre); }
+  .accion-grande .ag-f { margin-left: auto; display: grid; opacity: .55; transition: transform var(--t-medio) var(--ease), opacity var(--t-rapido); }
+  .accion-grande .ag-f svg { width: 18px; height: 18px; }
+  .accion-grande:hover .ag-f { transform: translateX(3px); opacity: 1; }
+  @media (prefers-reduced-motion: reduce) { .accion-grande:hover .ag-f { transform: none; } }
+  @media (min-width: 720px) { .app-real .prioridad { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1240px) { .app-real .prioridad { grid-template-columns: repeat(4, minmax(0, 1fr)); } .app-real .prioridad .accion-grande { align-items: flex-start; flex-wrap: wrap; min-height: 128px; padding: 18px; } .app-real .prioridad .ag-f { position: absolute; right: 16px; top: 18px; } .app-real .prioridad .accion-grande { position: relative; flex-direction: column; gap: 10px; } }
 </style>
 </head>
 <body class="app-real">

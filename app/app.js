@@ -135,14 +135,19 @@
     var lat = '<aside class="lateral" aria-label="Menú"><a class="marca" href="#/">' + logo(true) + '</a>' +
       (c ? '<div class="placa cons-placa"><span class="grabado">' + esc(c.nombre) + '</span><small>' + esc(c.especialidad || '') + '</small></div>' : '') +
       '<nav>' + links.map(function (l) { return '<a href="#/' + l[0] + '"' + (sec === l[3] ? ' aria-current="page"' : '') + '>' + ico(l[1]) + l[2] + '</a>'; }).join('') + '</nav>' +
-      '<div class="usuario"><b>' + esc((m && m.nombre) || cuenta.correo) + '</b><span>' + (m ? (m.rol === 'medico' ? 'Médico' : 'Asistente') : 'Soporte') + ' · dos pasos activos</span><div style="margin-top:10px"><button class="btn chico fantasma" style="color:var(--tinta-tx2);padding:0" data-a="salir">' + ico('salir') + 'Cerrar sesión</button></div></div></aside>';
+      '<div class="usuario"><span class="seguro-lat">' + ico('escudo') + 'Sesión protegida</span><span>Dos pasos activos · se cierra sola tras ' + (cuenta.admin && !m ? 15 : 30) + ' min sin uso</span></div></aside>';
+    var nombre = (m && m.nombre) || (cuenta.admin_info && cuenta.admin_info.nombre) || String(cuenta.correo || '').split('@')[0];
+    var rol = m ? (m.rol === 'medico' ? 'Médico' : 'Asistente') : 'Soporte Altair';
+    var barra = '<div class="barra-sup"><div class="barra-ctx"><span class="grabado">' + esc(c ? c.nombre : 'Soporte Altair') + '</span></div>' +
+      '<div class="barra-der"><span class="seguro">' + ico('candado') + 'Conexión cifrada</span><a class="yo" href="#/cuenta" title="Mi cuenta"><span class="avatar">' + esc(iniciales(nombre) || 'A') + '</span><span class="yo-t"><b>' + esc(nombre) + '</b><small>' + esc(rol) + '</small></span></a>' +
+      '<button class="btn-ico" type="button" data-a="salir" aria-label="Cerrar sesión" title="Cerrar sesión">' + ico('salir') + '</button></div></div>';
     var inf = links.slice(0, 4); if (links.length > 4) inf = inf.slice(0, 3).concat([['cuenta', 'mas', 'Más', 'mas']]);
     var nav = '<nav class="nav-inf' + (inf.length === 3 ? ' n3' : '') + '" aria-label="Menú">' + inf.map(function (l) { return '<a href="#/' + (l[3] === 'mas' ? 'mas' : l[0]) + '"' + (sec === l[3] ? ' aria-current="page"' : '') + '>' + ico(l[1]) + l[2] + '</a>'; }).join('') + '</nav>';
-    var top = '<div class="top-movil"><a class="marca" href="#/">' + logo() + '</a><small>' + esc(c ? c.nombre : 'Soporte Altair') + '<br>' + esc(((m && m.nombre) || '').split(' ').slice(0, 2).join(' ')) + '</small></div>';
+    var top = '<div class="top-movil"><a class="marca" href="#/">' + logo() + '</a><a class="yo" href="#/cuenta" aria-label="Mi cuenta"><span class="yo-t"><b>' + esc(nombre.split(' ').slice(0, 2).join(' ')) + '</b><small>' + esc(c ? c.nombre : rol) + '</small></span><span class="avatar">' + esc(iniciales(nombre) || 'A') + '</span></a></div>';
     var av = c && c.verificacion !== 'verificado' ? '<div style="margin-bottom:18px">' + (c.verificacion === 'rechazado'
       ? nota('anul', '<b>Verificación rechazada.</b> ' + esc(c.nota_verificacion || 'Revisa tus datos profesionales y escríbenos.'))
       : nota('pend', '<b>Verificación profesional pendiente.</b> Mientras soporte revisa tus credenciales puedes configurar todo, pero tu página no se publica.')) + '</div>' : '';
-    return '<div class="shell">' + lat + '<main class="principal" id="contenido"><div class="principal-in">' + top + av + contenido + '</div></main>' + nav + '</div>';
+    return '<div class="shell">' + lat + '<main class="principal" id="contenido">' + barra + '<div class="principal-in">' + top + av + contenido + '</div></main>' + nav + '</div>';
   }
   /* Pantallas de acceso: formulario a la izquierda y fotografía a la derecha en escritorio */
   function suelta(contenido, ancho) {
@@ -168,7 +173,7 @@
     app.innerHTML = o.html;
     document.title = (o.titulo || 'Altair Health') + ' · Altair Health';
     var r = parse().path;
-    if (r !== ultima) { window.scrollTo(0, 0); var h1 = q('h1', app); if (h1) h1.focus({ preventScroll: true }); }
+    if (r !== ultima) { window.scrollTo(0, 0); var h1 = q('h1', app); if (h1) h1.focus({ preventScroll: true }); var pi = q('.principal-in', app) || q('.publica', app); if (pi) pi.classList.add('entra'); }
     ultima = r; window.Altair.observar(app); if (o.after) o.after();
   }
   function render() {
@@ -431,7 +436,7 @@
 
         var avisoPlan = pl && pl.efectivo !== 'activa' ? '<div style="margin-bottom:16px">' + nota(pl.efectivo === 'pendiente' || pl.efectivo === 'gracia' ? 'pend' : 'anul', '<b>' + esc((ESTADO_PLAN[pl.efectivo] || [pl.efectivo])[0]) + '.</b> <a href="#/m/plan">Ver plan y pagos</a>') + '</div>' : '';
         return { titulo: 'Escritorio', html: cab('Hola, ' + esc((m.nombre || '').split(' ').slice(0, 2).join(' ')), esc(c.nombre)) + avisoPlan +
-          '<div class="prioridad">' + accesos.map(function (a) { return '<a class="accion-grande" href="#/' + a[0] + '">' + ico(a[1]) + '<span><b>' + a[2] + '</b><small>' + a[3] + '</small></span></a>'; }).join('') + '</div>' +
+          '<div class="prioridad">' + accesos.map(function (a, i) { return '<a class="accion-grande' + (i ? ' clara' : '') + '" href="#/' + a[0] + '">' + ico(a[1]) + '<span class="ag-t"><b>' + a[2] + '</b><small>' + a[3] + '</small></span><span class="ag-f">' + ico('flecha') + '</span></a>'; }).join('') + '</div>' +
           '<div class="cols">' +
           (npac != null ? '<div class="caja caja-cuerpo"><span class="texto-2 chico">Pacientes activos</span><div style="font-size:34px;font-weight:800" class="num" data-contar="' + (npac || 0) + '">' + (npac || 0) + '</div></div>' : '') +
           (cs ? '<div class="caja"><div class="caja-cab"><h2>Citas de hoy</h2><a class="texto-2 chico" href="#/m/agenda">Ver agenda</a></div>' + (cs.length ? '<ul class="lista">' + cs.map(function (x) { return '<li class="item"><span class="t">' + esc(x.nombre) + '</span><span class="s">' + esc(fecha(x.inicio)) + '</span><span class="d">' + piloto(x.estado, x.estado === 'confirmada' ? 'libre' : '') + '</span></li>'; }).join('') + '</ul>' : vacio('agenda', 'Sin citas hoy', 'Las reservas de tu página pública aparecen aquí.')) + '</div>' : '') +

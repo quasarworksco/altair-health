@@ -35,6 +35,17 @@
     .acceso-foto figcaption b { font-weight: 500; font-size: clamp(32px, 3.2vw, 48px); line-height: 1.04; letter-spacing: -.04em; max-width: 16ch; }
     .acceso-foto figcaption em { color: var(--libre-luz); }
   }
+  .hoja-doc .mitades { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; padding-top: 14px; }
+  .hoja-doc .mitades > div + div { border-left: 1px solid var(--linea); padding-left: 20px; }
+  .hoja-doc .mitades h3 { margin: 0 0 10px; font-family: var(--f-placa); font-stretch: 85%; font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--tx3); }
+  .hoja-doc .med { font-weight: 700; color: var(--tinta); }
+  .hoja-doc .pres { color: var(--tx2); font-size: 12.5px; }
+  @media (max-width: 520px) { .hoja-doc .mitades { grid-template-columns: minmax(0, 1fr); } .hoja-doc .mitades > div + div { border-left: 0; padding-left: 0; border-top: 1px solid var(--linea); padding-top: 14px; } }
+  @media print {
+    body.imprimiendo * { visibility: hidden !important; }
+    body.imprimiendo .hoja-doc, body.imprimiendo .hoja-doc * { visibility: visible !important; }
+    body.imprimiendo .hoja-doc { position: absolute; left: 0; top: 0; width: 100%; border: 0 !important; padding: 0 !important; }
+  }
   @keyframes acercar { from { transform: scale(1.08); opacity: .4; } }
   @media (prefers-reduced-motion: reduce) { .acceso-foto img { animation: none; } }
   .qr-2p { display: grid; place-items: center; background: #fff; border: 1px solid var(--linea); border-radius: 12px; padding: 14px; }
@@ -54,6 +65,7 @@
 <script src="../assets/animaciones.js"></script>
 <script src="../assets/supabase.js"></script>
 <script src="../assets/vendor/supabase-2.45.4.js"></script>
+<script src="../assets/pdf.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

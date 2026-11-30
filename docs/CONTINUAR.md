@@ -16,8 +16,11 @@ Consultas en `altair_consultas` desde `/app`: borrador que se guarda solo (cada 
 ## Etapa 3: lista (30 nov 2026)
 Bucket privado `altair-archivos` (10 MB, PDF/JPG/PNG) con ruta `<consultorio>/<paciente>/<archivo>`. Políticas en `storage.objects`: sube quien tiene `cargar`; leen el personal con `cargar` o `clinico` y el paciente solo si el documento está publicado para él (`altair__paciente_puede_archivo`). Funciones: `altair_registrar_archivo`, `altair_publicar_documento` (exige verificación profesional y confirmar el destinatario), `altair_retirar_documento` (incidente en bitácora), `altair_descartar_documento`, `altair_documentos_consultorio`. La app revisa los primeros bytes del archivo. Descarga del paciente con enlace firmado de 60 s. Migraciones `altair_etapa3_archivos` y `altair_etapa3_descarga_paciente`. 24 pruebas.
 
-## Siguiente paso: Etapa 4
-PDFs y catálogo: récipe, orden de laboratorio, orden de imagen, referencia, informe, constancia y resumen en `altair_documentos` (tipo y `contenido` congelado al emitir), folio por consultorio, anular y sustituir con motivo, catálogo de medicamentos (`altair_medicamentos`) editable con favoritos. Reutilizar `demo/pdf.js` y el editor de documentos de `demo/personal.js`.
+## Etapa 4: lista (30 nov 2026)
+Documentos emitidos en `altair_documentos` (récipe, orden de laboratorio, orden de imagen, referencia, informe, constancia, resumen). Flujo: `altair_crear_documento` (permiso `preparar`) → `altair_guardar_documento` (borrador que se guarda solo) → `altair_enviar_revision` (asistente) → `altair_aprobar_documento` (médico: folio por consultorio en `altair_folios` y copia congelada de membrete y paciente en `contenido.emision`) → `altair_publicar_documento` → `altair_anular_documento` / `altair_sustituir_documento` (nueva versión con `sustituye`). Catálogo `altair_medicamentos` (12 de muestra marcados «sin verificar» + los del consultorio) y `altair_favoritos`. PDF en el navegador con `assets/pdf.js` (compartido con el prototipo) desde el contenido congelado. 25 pruebas.
+
+## Siguiente paso: Etapa 5
+Firma, sello y emisión: imagen de firma y sello del médico en Storage privado (solo él la sube y la usa), impresión con espacio para firma física, firma electrónica apagada hasta validarse en Venezuela. Después: Etapa 6 (suscripción y panel de soporte), Etapa 7 (agenda del personal en el servidor) y Etapa 8 (piloto).
 
 ## Pendientes de configuración (dueño)
 - Crear su cuenta en `/app` y pedir que se agregue a `altair_admins` (para aprobar médicos en `/app/#/admin`).
@@ -28,7 +31,7 @@ PDFs y catálogo: récipe, orden de laboratorio, orden de imagen, referencia, in
 Correo, WhatsApp y redes de Altair Health · forma de cobro · documentos de verificación profesional · fuente del catálogo de medicamentos · formato legal del récipe.
 
 ## Mensaje para empezar en la otra cuenta
-> Lee `docs/CONTINUAR.md` y los archivos que menciona. Seguimos con la Etapa 4 de Altair Health (PDFs y catálogo) en Supabase, proyecto dgp-linkshop, tablas `altair_*`. No toques nada de LinkShop. Al terminar, prueba, une a `main` y publica.
+> Lee `docs/CONTINUAR.md` y los archivos que menciona. Seguimos con la Etapa 5 de Altair Health (firma, sello y emisión) en Supabase, proyecto dgp-linkshop, tablas `altair_*`. No toques nada de LinkShop. Al terminar, prueba, une a `main` y publica.
 
 ## Qué necesita la otra cuenta de Claude
 1. Acceso de GitHub al repositorio `quasarworksco/altair-health`.

@@ -1,5 +1,5 @@
-/* Altair Health · generador de PDF mínimo para el prototipo.
-   En producción los PDFs se generan en el servidor. Aquí se arma un PDF real,
+/* Altair Health · generador de PDF (prototipo y aplicación).
+   Los documentos reales se generan desde el contenido congelado al emitirlos. Aquí se arma un PDF real,
    tamaño carta, con membrete, paginación, folio y la marca «Documento de demostración». */
 (function () {
   'use strict';
@@ -53,9 +53,9 @@
       ops.push('0.29 0.36 0.43 rg');
       var yy = H - M - 15;
       (doc.membrete.lineas || []).forEach(function (l) { ops.push('BT /F1 9 Tf ' + M + ' ' + yy + ' Td (' + enc(l) + ') Tj ET'); yy -= 12; });
-      ops.push('0.66 0.25 0.23 rg');
-      var marca = 'DOCUMENTO DE DEMOSTRACION - DATOS FICTICIOS';
-      ops.push('BT /F2 8 Tf ' + (W - M - ancho(marca, 8, true)) + ' ' + (H - M) + ' Td (' + enc(marca) + ') Tj ET');
+      /* Marca superior derecha: el prototipo la usa para «demostración»; los documentos reales no la llevan */
+      var marca = doc.marca === undefined ? 'DOCUMENTO DE DEMOSTRACION - DATOS FICTICIOS' : doc.marca;
+      if (marca) { ops.push('0.66 0.25 0.23 rg'); ops.push('BT /F2 8 Tf ' + (W - M - ancho(marca, 8, true)) + ' ' + (H - M) + ' Td (' + enc(marca) + ') Tj ET'); }
       ops.push('0.76 0.8 0.84 RG 0.8 w ' + M + ' ' + (yy - 4) + ' m ' + (W - M) + ' ' + (yy - 4) + ' l S');
       y = yy - 26;
     }

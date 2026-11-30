@@ -167,7 +167,7 @@ Projects help you organize your work and collaborate with your team.
 
 ## Empty State Design
 
-A first-use empty state carries all five parts below. The other types listed after them need fewer: a user-cleared state stays light, and a no-results state mostly needs a way out.
+Every empty state needs:
 
 ### What Will Be Here
 "Your recent projects will appear here"
@@ -195,18 +195,17 @@ Illustration or icon (not just text on blank page)
 
 ### Technical approaches:
 
-**Tooltip libraries**: Floating UI, Tippy.js
-**Tour libraries**: Driver.js, React Joyride (both MIT)
+**Tooltip libraries**: Tippy.js, Popper.js
+**Tour libraries**: Intro.js, Shepherd.js, React Joyride
 **Modal patterns**: Focus trap, backdrop, ESC to close
 **Progress tracking**: LocalStorage for "seen" states
 **Analytics**: Track completion, drop-off points
 
 **Storage patterns**:
 ```javascript
-// Namespace keys by account id + onboarding version, so a shared browser
-// doesn't let one account's progress hide onboarding for another.
-localStorage.setItem('onboarding-completed:v1:' + userId, 'true');
-localStorage.setItem('feature-tooltip-seen-reports:v1:' + userId, 'true');
+// Track which onboarding steps user has seen
+localStorage.setItem('onboarding-completed', 'true');
+localStorage.setItem('feature-tooltip-seen-reports', 'true');
 ```
 
 Show onboarding once: track completion and respect dismissals.
@@ -232,4 +231,4 @@ Test with real users:
 - **Completion rate**: Are users completing? (If low, simplify)
 - **Time to value**: How long until users get first value?
 
-When users hit the aha moment fast and don't drop off, hand off to `$impeccable polish` for the final pass.
+When users hit the aha moment fast and don't drop off, hand off to `/impeccable polish` for the final pass.

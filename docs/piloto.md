@@ -18,7 +18,7 @@ Lo técnico está listo y probado. Este documento dice cómo arrancar con un gru
 ## 2. Alta de un consultorio del piloto
 1. El médico se registra en `altairhealth.dgp-link.com/app/#/registro` y activa su segundo paso.
 2. Soporte revisa sus credenciales (M.P.P.S., C.M.) en **Soporte → Consultorios** y aprueba.
-3. El médico paga instalación y primer mes (USD 100). Soporte registra el pago en **Plan y pagos** con la referencia del comprobante.
+3. El médico paga instalación y primer mes (USD 85: USD 70 de instalación + USD 15 del primer mes, en bolívares a tasa BCV o en Binance). Soporte registra el pago en **Plan y pagos** con la referencia del comprobante.
 4. El médico configura **Horarios y servicios**, carga su firma y sello (opcional) y publica su **Página pública** (`/medicos/<su-nombre>`).
 5. Invita a su asistente desde **Equipo** (enlace de un solo uso, 48 h).
 6. Comparte el enlace de su página en WhatsApp, Instagram y Google Business.

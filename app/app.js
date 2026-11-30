@@ -312,12 +312,12 @@
           '<button class="btn" type="submit">Crear cuenta</button></form><p class="texto-2 chico" style="margin-top:14px">¿Ya tienes cuenta? <a href="#/acceso">Entra</a>.</p>'
         : '<form class="caja caja-cuerpo rejilla-form" data-form="registro-consultorio" novalidate>' +
           '<label class="campo"><span>Nombre profesional</span><input name="profesional" required value="' + esc(sessionStorage.getItem('altair-nombre') || '') + '" placeholder="Dra. Ana García"></label>' +
-          '<label class="campo"><span>Especialidad</span><input name="especialidad" required value="Medicina general"></label>' +
+          '<label class="campo"><span>Especialidad</span><input name="especialidad" required value="Medicina general" list="especialidades" autocomplete="off"></label>' + listaEspecialidades() +
           '<label class="campo"><span>Credenciales (M.P.P.S., C.M.)</span><input name="credenciales" placeholder="M.P.P.S. 00000 · C.M. 0000"><small class="texto-2">Soporte las verifica a mano antes de publicar tu página.</small></label>' +
           '<label class="campo"><span>Nombre del consultorio (opcional)</span><input name="nombre"></label>' +
           '<label class="campo"><span>Teléfono del consultorio (opcional)</span><input name="telefono" inputmode="tel"></label><div data-err></div>' +
           '<button class="btn" type="submit">Crear consultorio</button></form>' +
-          '<p class="texto-2 chico" style="margin-top:14px">Plan piloto: USD 30 al mes por médico + USD 70 de instalación. No se cobra nada desde aquí.</p>';
+          '<p class="texto-2 chico" style="margin-top:14px">Plan piloto: USD 15 al mes por médico + USD 70 de instalación, en bolívares a tasa BCV o en Binance. No se cobra nada desde aquí.</p>';
       return { titulo: 'Registro de médico', html: suelta('<div class="pag-cab"><div><h1 tabindex="-1">Registra tu <em class="acento">consultorio</em></h1></div></div>' + pasos + h, 560) };
     });
   });
@@ -1216,7 +1216,8 @@
   function dinero(n, m) { return n == null ? '' : (m || 'USD') + ' ' + Number(n).toLocaleString('es-VE', { minimumFractionDigits: 0, maximumFractionDigits: 2 }); }
   ruta('m/plan', function () {
     return personal('plan', 'medico', function (m) {
-      return rpc('altair_mi_plan', { c: m.consultorio_id }).then(function (pl) {
+      return Promise.all([rpc('altair_mi_plan', { c: m.consultorio_id }), tasaBCV(), rpc('altair_cobro').catch(function () { return null; })]).then(function (rr) {
+        var pl = rr[0], tasa = rr[1], cobro = rr[2] || {};
         var e = ESTADO_PLAN[pl.efectivo] || [pl.efectivo, ''], P = pl.plan;
         var aviso = pl.efectivo === 'pendiente' ? nota('pend', '<b>Tu plan espera el primer pago</b> (instalación más el primer mes: ' + esc(dinero(Number(P.instalacion) + Number(P.precio_mensual), P.moneda)) + '). Puedes configurar todo; la página se publica cuando el pago esté registrado y tu verificación aprobada.') :
           pl.efectivo === 'gracia' ? nota('pend', '<b>Período de gracia.</b> Registra tu pago antes del ' + esc(soloFecha(pl.gracia_hasta || pl.renueva)) + ' para no suspender tu página.') :
@@ -1226,7 +1227,7 @@
         return { titulo: 'Plan y pagos', html: cab('Plan y pagos', esc(P.nombre), piloto(e[0], e[1])) + aviso +
           '<div class="cols" style="margin-top:16px"><div class="pila"><div class="caja caja-cuerpo"><div style="display:flex;align-items:baseline;gap:8px"><span class="texto-2">' + esc(P.moneda) + '</span><b style="font-size:48px;letter-spacing:-.04em;line-height:1">' + esc(String(P.precio_mensual)) + '</b><span class="texto-2">/ mes</span></div>' +
           '<p class="texto-2 chico" style="margin:6px 0 0">Instalación: ' + esc(dinero(P.instalacion, P.moneda)) + ' (pago único) · hasta ' + P.asistentes + ' asistentes · ' + P.almacenamiento_gb + ' GB para archivos</p></div>' +
-          '<div class="caja"><div class="caja-cab"><h2>Cómo pagar</h2></div><div class="caja-cuerpo pila"><p style="margin:0">Pagas por Zelle, PayPal, Binance (USDT), transferencia o Pago Móvil. Envía el comprobante y soporte lo registra: tu plan se actualiza al instante.</p><a class="btn libre" href="https://wa.me/12398231738?text=' + encodeURIComponent('Hola, quiero pagar mi plan de Altair Health (' + m.consultorio.nombre + ').') + '" target="_blank" rel="noopener">Enviar comprobante por WhatsApp</a></div></div>' +
+          htmlPagar(P, pl, tasa, cobro, m) +
           '<div class="caja"><div class="caja-cab"><div><h2>Tus datos son tuyos</h2><span class="texto-2 chico">Si cancelas, tu página se oculta pero nada se borra. Puedes exportar todo en cualquier momento.</span></div></div><div class="caja-cuerpo" style="display:grid;gap:8px"><button class="btn sec" data-a="exportar">' + ico('docs') + 'Exportar mis datos (JSON y CSV)</button><p class="texto-2 chico" style="margin:0">Incluye pacientes, consultas, documentos emitidos, citas y bitácora. Los archivos cargados se descargan uno por uno desde Documentos.</p></div></div></div>' +
           '<div class="caja"><div class="caja-cab"><h2>Pagos registrados</h2></div>' + (pl.pagos.length ? '<ul class="lista">' + pl.pagos.map(function (x) { return '<li class="item apila"><span class="t">' + esc(TIPO_PAGO[x.tipo] || x.tipo) + (x.monto != null ? ' · ' + esc(dinero(x.monto, x.moneda)) : '') + '</span><span class="s">' + esc(fecha(x.fecha)) + (x.metodo ? ' · ' + esc(x.metodo) : '') + '</span></li>'; }).join('') + '</ul>' : '<div class="caja-cuerpo texto-2 chico">Aún no hay pagos registrados.</div>') + '</div></div>' };
       });
@@ -1266,8 +1267,15 @@
   };
   ruta('admin/planes', function () {
     return personal('admin', 'admin', function () {
-      return sb.from('altair_planes').select('*').then(falla).then(function (l) {
-        return { titulo: 'Planes', html: cab('Soporte') + pestanasAdmin('planes') + l.map(function (p) {
+      return Promise.all([sb.from('altair_planes').select('*').then(falla), rpc('altair_cobro'), tasaBCV()]).then(function (rr) {
+        var l = rr[0], cb = rr[1] || {}, tasa = rr[2], v = function (o, k) { return esc((o || {})[k] || ''); };
+        var campo = function (n, t, val, ph) { return '<label class="campo"><span>' + t + '</span><input name="' + n + '" value="' + val + '"' + (ph ? ' placeholder="' + ph + '"' : '') + '></label>'; };
+        var formCobro = '<form class="caja caja-cuerpo rejilla-form" data-form="cobro" novalidate style="margin-bottom:16px"><h2 style="margin:0;font-size:18px">Datos de cobro</h2><p class="texto-2 chico" style="margin:0">Los médicos los ven en Plan y pagos, con el monto en bolívares a la tasa BCV del día' + (tasa ? ' (hoy Bs. ' + esc(Number(tasa.bs_por_usd).toLocaleString('es-VE', { maximumFractionDigits: 4 })) + ' por dólar)' : '') + '. Deja vacío lo que no uses.</p>' +
+          '<b>Pago Móvil</b><div class="rejilla-form dos">' + campo('pm_banco', 'Banco', v(cb.pago_movil, 'banco'), 'Banco de Venezuela (0102)') + campo('pm_telefono', 'Teléfono', v(cb.pago_movil, 'telefono'), '0414-0000000') + campo('pm_documento', 'Cédula o RIF', v(cb.pago_movil, 'documento')) + campo('pm_titular', 'Titular', v(cb.pago_movil, 'titular')) + '</div>' +
+          '<b>Transferencia</b><div class="rejilla-form dos">' + campo('tr_banco', 'Banco', v(cb.transferencia, 'banco')) + campo('tr_cuenta', 'Número de cuenta', v(cb.transferencia, 'cuenta')) + campo('tr_documento', 'Cédula o RIF', v(cb.transferencia, 'documento')) + campo('tr_titular', 'Titular', v(cb.transferencia, 'titular')) + '</div>' +
+          '<b>Binance (USDT)</b><div class="rejilla-form dos">' + campo('bn_pay_id', 'Binance Pay ID', v(cb.binance, 'pay_id')) + campo('bn_correo', 'Correo de Binance', v(cb.binance, 'correo')) + campo('bn_red', 'Red (si aceptas depósitos)', v(cb.binance, 'red'), 'TRC20') + '</div>' +
+          '<label class="campo"><span>Nota para el médico (opcional)</span><input name="nota" value="' + esc(cb.nota || '') + '"></label><div data-err></div><button class="btn" type="submit">Guardar datos de cobro</button></form>';
+        return { titulo: 'Planes', html: cab('Soporte') + pestanasAdmin('planes') + formCobro + l.map(function (p) {
           return '<form class="caja caja-cuerpo rejilla-form" data-form="plan" data-id="' + esc(p.id) + '" novalidate style="margin-bottom:16px"><label class="campo"><span>Nombre</span><input name="nombre" value="' + esc(p.nombre) + '" required></label>' +
             '<div class="rejilla-form dos"><label class="campo"><span>Precio mensual</span><input name="precio" inputmode="decimal" value="' + esc(String(p.precio_mensual)) + '" required></label><label class="campo"><span>Instalación</span><input name="instalacion" inputmode="decimal" value="' + esc(String(p.instalacion)) + '" required></label></div>' +
             '<div class="rejilla-form dos"><label class="campo"><span>Moneda</span><input name="moneda" value="' + esc(p.moneda) + '" required maxlength="4"></label><label class="campo"><span>Asistentes incluidos</span><input type="number" name="asistentes" min="0" value="' + p.asistentes + '"></label></div>' +
@@ -1335,13 +1343,43 @@
       confirmar: 'Enviar', alAceptar: function (d) { return rpc('altair_pedir_ayuda', { c: miembro().consultorio_id, p_asunto: d.asunto, p_texto: d.texto }).then(function () { avisar('Solicitud enviada. Te respondemos pronto.'); render(); }); } });
   };
 
+
+  var ESPECIALIDADES = ['Medicina general', 'Medicina interna', 'Medicina familiar', 'Pediatría', 'Ginecología y obstetricia', 'Cardiología', 'Dermatología', 'Endocrinología', 'Gastroenterología', 'Neumonología', 'Neurología', 'Nefrología', 'Urología', 'Traumatología y ortopedia', 'Oftalmología', 'Otorrinolaringología', 'Psiquiatría', 'Reumatología', 'Oncología', 'Hematología', 'Infectología', 'Geriatría', 'Cirugía general', 'Medicina física y rehabilitación', 'Nutrición clínica', 'Alergología e inmunología', 'Medicina deportiva', 'Medicina ocupacional'];
+  function listaEspecialidades() { return '<datalist id="especialidades">' + ESPECIALIDADES.map(function (e) { return '<option value="' + e + '">'; }).join('') + '</datalist>'; }
+  /* ---------- Tasa BCV y datos de cobro ---------- */
+  var tasaCache = null;
+  function tasaBCV() {
+    if (tasaCache) return Promise.resolve(tasaCache);
+    return fetch(URL + '/functions/v1/altair-tasa', { headers: { apikey: CLAVE } }).then(function (r) { return r.ok ? r.json() : null; }).then(function (t) { tasaCache = t && t.bs_por_usd ? t : null; return tasaCache; }, function () { return null; });
+  }
+  function bs(usd, tasa) { return tasa ? 'Bs. ' + (Number(usd) * Number(tasa.bs_por_usd)).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : ''; }
+  function htmlPagar(P, pl, tasa, cobro, m) {
+    var primer = pl.efectivo === 'pendiente', usd = primer ? Number(P.instalacion) + Number(P.precio_mensual) : Number(P.precio_mensual);
+    var dato = function (t, o, campos) { var f = campos.filter(function (k) { return o && o[k[0]]; }); return f.length ? '<div style="border-top:1px solid var(--linea-2);padding-top:12px"><b>' + t + '</b><dl style="display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:6px 0 0;font-size:14.5px">' + f.map(function (k) { return '<dt class="texto-2">' + k[1] + '</dt><dd style="margin:0;font-weight:600" class="num">' + esc(o[k[0]]) + '</dd>'; }).join('') + '</dl></div>' : ''; };
+    var metodos = dato('Pago Móvil', cobro.pago_movil, [['banco', 'Banco'], ['telefono', 'Teléfono'], ['documento', 'Cédula o RIF'], ['titular', 'Titular']]) +
+      dato('Transferencia en bolívares', cobro.transferencia, [['banco', 'Banco'], ['cuenta', 'Cuenta'], ['documento', 'Cédula o RIF'], ['titular', 'Titular']]) +
+      dato('Binance (USDT)', cobro.binance, [['pay_id', 'Binance Pay ID'], ['correo', 'Correo'], ['red', 'Red']]);
+    return '<div class="caja"><div class="caja-cab"><div><h2>Cómo pagar</h2><span class="texto-2 chico">' + (primer ? 'Primer pago: instalación más el primer mes' : 'Mensualidad') + '</span></div></div><div class="caja-cuerpo pila">' +
+      '<div style="display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline"><div><span class="texto-2 chico">En dólares o USDT</span><div style="font-size:26px;font-weight:700" class="num">' + esc(dinero(usd, 'USD')) + '</div></div>' +
+      (tasa ? '<div><span class="texto-2 chico">En bolívares, tasa BCV ' + esc(Number(tasa.bs_por_usd).toLocaleString('es-VE', { maximumFractionDigits: 4 })) + ' del ' + esc(soloFecha(tasa.fecha)) + '</span><div style="font-size:26px;font-weight:700" class="num">' + esc(bs(usd, tasa)) + '</div></div>' : '<div class="texto-2 chico">La tasa del BCV no respondió. Te confirmamos el monto en bolívares por WhatsApp.</div>') + '</div>' +
+      (metodos || '<p class="texto-2" style="margin:0">Pagas en bolívares (Pago Móvil o transferencia) o en Binance (USDT). Escríbenos y te enviamos los datos.</p>') +
+      (cobro.nota ? '<p class="texto-2 chico" style="margin:0">' + esc(cobro.nota) + '</p>' : '') +
+      '<a class="btn libre" href="https://wa.me/12398231738?text=' + encodeURIComponent('Hola, envío el comprobante de pago de mi plan de Altair Health (' + m.consultorio.nombre + ').') + '" target="_blank" rel="noopener">Enviar comprobante por WhatsApp</a>' +
+      '<p class="texto-2 chico" style="margin:0">Soporte registra tu pago con la referencia del comprobante y tu plan se actualiza al instante.</p></div></div>';
+  }
+  ACC['guardar-cobro'] = function () {};
+  FORMS['cobro'] = function (f, d) {
+    var g = function (pre, ks) { var o = {}; ks.forEach(function (k) { if (d[pre + k]) o[k] = d[pre + k]; }); return o; };
+    return rpc('altair_admin_guardar_cobro', { p_pago_movil: g('pm_', ['banco', 'telefono', 'documento', 'titular']), p_transferencia: g('tr_', ['banco', 'cuenta', 'documento', 'titular']), p_binance: g('bn_', ['pay_id', 'correo', 'red']), p_nota: d.nota || null }).then(function () { avisar('Datos de cobro guardados'); });
+  };
+
   /* ---------- Consultorio ---------- */
   ruta('m/consultorio', function () {
     return personal('consultorio', 'medico', function (m) {
       return sb.from('altair_consultorios').select('*').eq('id', m.consultorio_id).single().then(falla).then(function (c) {
         var campo = function (n, t, extra) { return '<label class="campo"><span>' + t + '</span><input name="' + n + '" value="' + esc(c[n] || '') + '"' + (extra || '') + '></label>'; };
         return { titulo: 'Consultorio', html: cab('Datos del consultorio', 'Alimentan el membrete de tus documentos y tu página pública.') +
-          '<form class="caja caja-cuerpo rejilla-form" data-form="consultorio" novalidate>' + campo('profesional', 'Nombre profesional', ' required') + campo('especialidad', 'Especialidad', ' required') + campo('credenciales', 'Credenciales (M.P.P.S., C.M.)') +
+          '<form class="caja caja-cuerpo rejilla-form" data-form="consultorio" novalidate>' + campo('profesional', 'Nombre profesional', ' required') + campo('especialidad', 'Especialidad', ' required list="especialidades" autocomplete="off"') + listaEspecialidades() + campo('credenciales', 'Credenciales (M.P.P.S., C.M.)') +
           campo('nombre', 'Nombre del consultorio', ' required') + campo('direccion', 'Dirección') + '<div class="rejilla-form dos">' + campo('piso', 'Piso') + campo('numero', 'Número') + '</div>' +
           '<div class="rejilla-form dos">' + campo('telefono', 'Teléfono', ' inputmode="tel"') + campo('correo', 'Correo', ' type="email"') + '</div>' + campo('logo', 'Logo (enlace a la imagen)', ' type="url" placeholder="https://"') +
           '<label class="campo"><span>Descripción</span><textarea name="descripcion">' + esc(c.descripcion || '') + '</textarea></label><div data-err></div><button class="btn" type="submit">Guardar</button></form>' +

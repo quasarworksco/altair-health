@@ -39,7 +39,7 @@ Consultas presenciales; el médico documenta durante o después de la visita. Lo
 - Estados de documento: borrador, listo para imprimir, publicado, anulado, sustituido.
 - Récipe electrónico desactivado. Catálogo de medicamentos con datos de muestra hasta tener fuente revisada (referencia: INHRR).
 - Datos ficticios en desarrollo, pruebas y demos. Los botones de prueba no registran pacientes reales ni cobran.
-- Plan piloto: USD 30 al mes por médico, más USD 70 de instalación y creación de la instancia (pago único). Confirmado por el dueño.
+- Plan piloto: USD 15 al mes por médico (cambiado el 30 nov 2026), más USD 70 de instalación y creación de la instancia (pago único). Se cobra en bolívares a la tasa oficial del BCV del día (Pago Móvil o transferencia) o en Binance (USDT). Confirmado por el dueño.
 - Pendiente: proveedor de pagos, documentos de verificación profesional, políticas de conservación.
 
 ## Brand Commitments

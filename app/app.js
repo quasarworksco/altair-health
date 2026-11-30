@@ -391,6 +391,7 @@
     var d = portalDocs.filter(function (x) { return x.id === el.dataset.id; })[0]; if (!d || !d.contenido || !d.contenido.emision) return;
     var em = d.contenido.emision; d.estado = 'publicado';
     window.AltairPDF.descargar(pdfDoc(d, { mb: em.membrete, pac: em.paciente, fecha: em.fecha, est: em.estampado }), (d.folio || 'documento') + '.pdf');
+    rpc('altair_registrar_descarga', { p_doc: d.id }).catch(function () {});
   };
   ruta('portal', function () {
     return cargarCuenta().then(function () {
@@ -401,7 +402,7 @@
         return { titulo: 'Mi portal', html: '<main class="publica" id="contenido" style="max-width:760px">' +
           '<div class="pub-top"><a class="marca" href="#/portal">' + logo() + '</a><div class="acc"><button class="chip" data-a="salir">' + ico('salir') + 'Salir</button></div></div>' +
           '<div class="placa ficha-placa"><div class="monograma">' + esc(iniciales(c.profesional)) + '</div><div><span class="grabado">' + esc(c.nombre) + '</span><div class="datos"><span>Hola, ' + esc(x.nombre) + '</span><span>C.I. <b>' + esc(cedulaTxt(x.tipo_doc, x.cedula)) + '</b></span></div></div></div>' +
-          '<div class="pila" style="margin-top:20px"><div class="caja"><div class="caja-cab"><h2>Mis documentos</h2></div>' + (p.documentos.length ? '<ul class="lista">' + p.documentos.map(function (d) { return '<li class="item"><span class="t">' + esc(d.titulo) + '</span><span class="s">' + esc(d.folio || CLASES[d.clase] || 'Documento') + ' · publicado ' + esc(fecha(d.publicado)) + '</span><span class="d">' + (d.ruta ? '<button class="btn chico" data-a="descargar" data-ruta="' + esc(d.ruta) + '" data-nombre="' + esc(d.titulo) + '">' + ico('docs') + 'Descargar</button>' : d.contenido ? '<button class="btn chico" data-a="descargar-emitido" data-id="' + d.id + '">' + ico('docs') + 'Descargar PDF</button>' : '') + '</span></li>'; }).join('') + '</ul>' : vacio('docs', 'Aún no hay documentos', 'Cuando tu médico publique un informe o resultado, aparecerá aquí.')) + '</div>' +
+          '<div class="pila" style="margin-top:20px"><div class="caja"><div class="caja-cab"><h2>Mis documentos</h2></div>' + (p.documentos.length ? '<ul class="lista">' + p.documentos.map(function (d) { return '<li class="item"><span class="t">' + esc(d.titulo) + '</span><span class="s">' + esc(d.folio || CLASES[d.clase] || 'Documento') + ' · publicado ' + esc(fecha(d.publicado)) + '</span><span class="d">' + (d.ruta ? '<button class="btn chico" data-a="descargar" data-id="' + d.id + '" data-ruta="' + esc(d.ruta) + '" data-nombre="' + esc(d.titulo) + '">' + ico('docs') + 'Descargar</button>' : d.contenido ? '<button class="btn chico" data-a="descargar-emitido" data-id="' + d.id + '">' + ico('docs') + 'Descargar PDF</button>' : '') + '</span></li>'; }).join('') + '</ul>' : vacio('docs', 'Aún no hay documentos', 'Cuando tu médico publique un informe o resultado, aparecerá aquí.')) + '</div>' +
           '<div class="caja"><div class="caja-cab"><h2>Mis citas</h2></div>' + (p.citas.length ? '<ul class="lista">' + p.citas.map(function (ci) { return '<li class="item"><span class="t">' + esc(ci.servicio || 'Cita') + '</span><span class="s">' + esc(fecha(ci.inicio)) + '</span><span class="d">' + piloto(ci.estado, ci.estado === 'confirmada' ? 'libre' : '') + '</span></li>'; }).join('') + '</ul>' : vacio('agenda', 'Sin citas enlazadas', 'Puedes reservar desde la página de tu médico.', c.slug ? '<a class="btn sec" href="../medicos/#/p/' + esc(c.slug) + '">Ver la página</a>' : '')) + '</div></div>' +
           '<div style="margin-top:20px"><button class="btn sec" data-a="salir" data-salir-portal>' + ico('salir') + 'Cerrar sesión</button></div>' +
           '<p class="texto-2 chico" style="margin-top:32px">© ' + new Date().getFullYear() + ' Altair Health · Diseñado por <a href="https://dgpglobalgroup.com" target="_blank" rel="noopener">DGP Global Group</a></p></main>' };
@@ -776,6 +777,7 @@
     el.disabled = true;
     sb.storage.from('altair-archivos').createSignedUrl(el.dataset.ruta, 60, { download: el.dataset.nombre }).then(falla).then(function (u) {
       el.disabled = false; var a = document.createElement('a'); a.href = u.signedUrl; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove();
+      if (el.dataset.id) rpc('altair_registrar_descarga', { p_doc: el.dataset.id }).catch(function () {});
     }, function (e) { el.disabled = false; avisar('No se pudo descargar: ' + msg(e)); });
   };
 
@@ -1210,7 +1212,7 @@
   /* ---------- Suscripción, exportación y soporte (Etapa 6) ---------- */
   var ESTADO_PLAN = { pendiente: ['Pendiente del primer pago', 'pend'], activa: ['Activo', 'libre'], gracia: ['En período de gracia', 'pend'], suspendida: ['Suspendido', 'anul'], cancelada: ['Cancelado', 'anul'] };
   var TIPO_PAGO = { alta: 'Alta (instalación + primer mes)', renovacion: 'Renovación mensual', cobro_fallido: 'Cobro fallido', cancelacion: 'Cancelación', reactivacion: 'Reactivación' };
-  function pestanasAdmin(act) { return '<div class="chips" style="margin-bottom:16px">' + [['admin', 'consultorios', 'Consultorios'], ['admin/planes', 'planes', 'Planes'], ['admin/soporte', 'soporte', 'Acceso de soporte']].map(function (x) { return '<a class="chip' + (act === x[1] ? ' activo' : '') + '" href="#/' + x[0] + '">' + x[2] + '</a>'; }).join('') + '</div>'; }
+  function pestanasAdmin(act) { return '<div class="chips" style="margin-bottom:16px">' + [['admin', 'consultorios', 'Consultorios'], ['admin/metricas', 'metricas', 'Métricas del piloto'], ['admin/solicitudes', 'solicitudes', 'Solicitudes'], ['admin/planes', 'planes', 'Planes'], ['admin/soporte', 'soporte', 'Acceso de soporte']].map(function (x) { return '<a class="chip' + (act === x[1] ? ' activo' : '') + '" href="#/' + x[0] + '">' + x[2] + '</a>'; }).join('') + '</div>'; }
   function dinero(n, m) { return n == null ? '' : (m || 'USD') + ' ' + Number(n).toLocaleString('es-VE', { minimumFractionDigits: 0, maximumFractionDigits: 2 }); }
   ruta('m/plan', function () {
     return personal('plan', 'medico', function (m) {
@@ -1298,6 +1300,39 @@
           (x.consultas.length ? x.consultas.map(function (q) { return '<div style="border-top:1px solid var(--linea-2);padding-top:10px"><b>' + esc(fecha(q.creada)) + ' · ' + esc(q.tipo) + ' · ' + esc(q.estado) + '</b><p style="margin:4px 0 0;white-space:pre-wrap">' + esc([q.datos.motivo, q.datos.diagnostico, q.datos.plan].filter(Boolean).join('\n')) + '</p></div>'; }).join('') : '<p class="texto-2" style="margin:0">Sin consultas.</p>') +
           '<p class="texto-2 chico" style="margin:0">Documentos: ' + x.documentos.length + '</p></div></div>';
       }); } });
+  };
+
+
+  /* ---------- Piloto: métricas, solicitudes y ayuda (Etapa 8) ---------- */
+  var METRICAS = [['reservas_web', 'Reservas desde la página'], ['reservas_confirmadas', 'Reservas confirmadas'], ['atendidas', 'Citas atendidas'], ['inasistencias', 'Inasistencias'], ['consultas_cerradas', 'Consultas cerradas'], ['minutos_por_visita', 'Minutos por visita (mediana)'], ['documentos_emitidos', 'Documentos emitidos'], ['publicados', 'Publicados al portal'], ['pacientes_invitados', 'Pacientes invitados'], ['pacientes_activados', 'Pacientes que activaron su portal'], ['descargas', 'Descargas del portal'], ['solicitudes_soporte', 'Solicitudes de soporte'], ['renovaciones', 'Renovaciones'], ['cobros_fallidos', 'Cobros fallidos']];
+  ruta('admin/metricas', function (qs) {
+    return personal('admin', 'admin', function () {
+      var hasta = qs.hasta || hoyCaracas(), desde = qs.desde || sumarDias(hasta, -29);
+      return rpc('altair_metricas', { p_desde: desde, p_hasta: hasta }).then(function (x) {
+        return { titulo: 'Métricas del piloto', html: cab('Soporte') + pestanasAdmin('metricas') +
+          '<form data-form="metricas" class="rejilla-form dos" style="margin-bottom:16px;align-items:end"><label class="campo"><span>Desde</span><input type="date" name="desde" value="' + desde + '"></label><label class="campo"><span>Hasta</span><input type="date" name="hasta" value="' + hasta + '"></label><button class="btn sec chico" type="submit" style="justify-self:start">Ver período</button></form>' +
+          '<div class="caja caja-cuerpo" style="display:flex;gap:24px;flex-wrap:wrap;margin-bottom:16px"><div><span class="texto-2 chico">Consultorios</span><div style="font-size:32px;font-weight:700" class="num">' + x.consultorios + '</div></div><div><span class="texto-2 chico">Con plan activo</span><div style="font-size:32px;font-weight:700" class="num">' + x.consultorios_activos + '</div></div><div><span class="texto-2 chico">Solicitudes abiertas</span><div style="font-size:32px;font-weight:700" class="num">' + x.solicitudes_abiertas + '</div></div></div>' +
+          '<div class="caja"><ul class="lista">' + METRICAS.map(function (k) { return '<li class="item"><span class="t">' + k[1] + '</span><span class="d num" style="font-weight:700;font-size:18px">' + (x[k[0]] == null ? '—' : esc(String(x[k[0]]))) + '</span></li>'; }).join('') + '</ul></div>' +
+          '<p class="texto-2 chico" style="margin-top:12px">Solo conteos y tiempos. Ningún dato clínico sale de la base ni se envía a herramientas de análisis.</p>' };
+      });
+    });
+  });
+  FORMS['metricas'] = function (f, d) { ir('admin/metricas?desde=' + d.desde + '&hasta=' + d.hasta); };
+  ruta('admin/solicitudes', function () {
+    return personal('admin', 'admin', function () {
+      return rpc('altair_admin_solicitudes').then(function (l) {
+        return { titulo: 'Solicitudes', html: cab('Soporte') + pestanasAdmin('solicitudes') + '<div class="caja">' + (l.length ? '<ul class="lista">' + l.map(function (x) { return '<li class="item apila"><span class="t">' + esc(x.asunto) + ' · ' + esc(x.consultorio) + '</span><span class="s" style="white-space:pre-wrap">' + esc(x.texto) + (x.respuesta ? '\nRespuesta: ' + esc(x.respuesta) : '') + '\n' + esc((x.autor || '') + ' · ' + fecha(x.creada)) + '</span><span class="d">' + (x.estado === 'abierta' ? piloto('Abierta', 'pend') + '<button class="btn chico" data-a="responder-sol" data-id="' + x.id + '">Responder</button>' : piloto('Resuelta', 'libre')) + '</span></li>'; }).join('') + '</ul>' : vacio('info', 'Sin solicitudes', 'Cuando un consultorio pida ayuda, aparecerá aquí.')) + '</div>' };
+      });
+    });
+  });
+  ACC['responder-sol'] = function (el) {
+    dialogo({ titulo: 'Responder y cerrar', cuerpo: '<label class="campo"><span>Respuesta (la ve el médico)</span><textarea name="respuesta"></textarea></label>', confirmar: 'Marcar resuelta',
+      alAceptar: function (d) { return rpc('altair_responder_solicitud', { p_id: el.dataset.id, p_respuesta: d.respuesta || null }).then(function () { avisar('Solicitud resuelta'); render(); }); } });
+  };
+  ACC['pedir-ayuda'] = function () {
+    dialogo({ titulo: 'Pedir ayuda', texto: 'Llega al equipo de soporte de Altair. No escribas datos clínicos de pacientes.',
+      cuerpo: '<label class="campo"><span>Asunto</span><input name="asunto" required maxlength="120"></label><label class="campo"><span>Qué pasó</span><textarea name="texto" required minlength="5"></textarea></label>',
+      confirmar: 'Enviar', alAceptar: function (d) { return rpc('altair_pedir_ayuda', { c: miembro().consultorio_id, p_asunto: d.asunto, p_texto: d.texto }).then(function () { avisar('Solicitud enviada. Te respondemos pronto.'); render(); }); } });
   };
 
   /* ---------- Consultorio ---------- */
@@ -1410,6 +1445,7 @@
     return personal('cuenta', null, function () {
       return { titulo: 'Mi cuenta', html: cab('Mi cuenta') + '<div class="pila"><div class="caja caja-cuerpo"><span class="texto-2 chico">Correo</span><div style="font-weight:600">' + esc(cuenta.correo) + '</div></div>' +
         '<div class="caja"><div class="caja-cab"><h2>Seguridad</h2></div><div class="caja-cuerpo" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sec" data-a="cambiar-clave">' + ico('candado') + 'Cambiar contraseña</button><button class="btn sec" data-a="salir-todo">' + ico('salir') + 'Cerrar todas mis sesiones</button></div></div>' +
+        (miembro() ? '<div class="caja"><div class="caja-cab"><div><h2>Ayuda</h2><span class="texto-2 chico">Escríbele al equipo de soporte de Altair. Te respondemos aquí y por correo.</span></div></div><div class="caja-cuerpo"><button class="btn sec" data-a="pedir-ayuda">' + ico('enviar') + 'Pedir ayuda</button></div></div>' : '') +
         '<div><button class="btn fantasma" data-a="salir">' + ico('salir') + 'Cerrar sesión</button></div></div>' };
     });
   });

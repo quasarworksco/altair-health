@@ -20,6 +20,7 @@
 | (Etapa 5) | `altair_etapa5_firma_sello` | Firma y sello del médico (`altair_firmas`, solo el médico) y aprobar con la opción de estamparlos. |
 | (Etapa 7) | `altair_etapa7_agenda_personal`, `altair_etapa7_contacto_opcional` | Agenda del personal, configuración de horarios, servicios, reglas y feriados, y publicar u ocultar la página. |
 | (Etapa 6) | `altair_etapa6_suscripcion` | Estados del plan, eventos de pago idempotentes registrados por soporte, exportación, planes configurables y acceso clínico excepcional auditado. |
+| (Etapa 8) | `altair_etapa8_piloto` | Métricas del piloto sin datos clínicos, registro de descargas y solicitudes de ayuda. |
 
 ## Qué está en línea y qué no
 - **En línea (Supabase):** directorio de la página principal, página pública del médico, turnos libres, reservas, enlace de gestión (cancelar y reprogramar), precio del plan.

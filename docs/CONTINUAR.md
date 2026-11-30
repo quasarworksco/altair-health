@@ -30,8 +30,11 @@ Pendiente del dueño: proveedor de SMS o correo para confirmar el contacto del v
 ## Etapa 6: lista (30 nov 2026)
 Suscripción sin pasarela: soporte registra cada pago en `/app/#/admin/consultorio/<id>` con `altair_registrar_evento_pago` (la clave `tipo:método:referencia` evita duplicados). Estados: `pendiente` (consultorio nuevo) → `activa` → `gracia` (cobro fallido o 7 días tras vencer) → `suspendida` (efectiva, calculada en `altair__estado_plan`) / `cancelada` (oculta la página, conserva los datos) → reactivación. Publicar exige plan activo o en gracia. El médico ve `Plan y pagos` y exporta todo (`altair_exportar`, JSON y CSV). Soporte: planes configurables (`altair_admin_guardar_plan`) y acceso clínico excepcional con motivo (`altair_soporte_ficha`), que queda en la bitácora del médico. 25 pruebas.
 
-## Siguiente paso: Etapa 8 (piloto)
-Lo técnico está listo. Falta lo del dueño: cuenta de soporte, proveedor de SMS/correo, revisión legal, fuente oficial del catálogo y formato legal del récipe. Luego, un grupo pequeño de consultorios reales.
+## Etapa 8: preparada (30 nov 2026)
+Métricas sin contenido clínico (`altair_metricas`), registro de descargas (`altair_descargas`, `altair_registrar_descarga`), solicitudes de ayuda (`altair_solicitudes`, `altair_pedir_ayuda`, `altair_responder_solicitud`). Recorrido completo de aceptación probado en 57 s. Procedimiento en `docs/piloto.md`. Falta lo del dueño (sección 1 de ese documento) y arrancar con consultorios reales.
+
+## Pruebas (scratchpad de la sesión, no en el repositorio)
+Etapa 1: 34 + 45 de servidor · Etapa 2: 24 · Etapa 3: 24 · Etapa 4: 25 · Etapa 5: 13 · Etapa 6: 25 · Etapa 7: 22 · Etapa 8 (recorrido completo): 15. Borrar los datos de prueba al terminar (`prueba.*@pruebas.altairhealth.dgp-link.com`); los archivos de Storage se borran con la API de Storage, no con SQL.
 
 ## Pendientes de configuración (dueño)
 - Crear su cuenta en `/app` y pedir que se agregue a `altair_admins` (para aprobar médicos en `/app/#/admin`).
@@ -42,7 +45,7 @@ Lo técnico está listo. Falta lo del dueño: cuenta de soporte, proveedor de SM
 Correo, WhatsApp y redes de Altair Health · forma de cobro · documentos de verificación profesional · fuente del catálogo de medicamentos · formato legal del récipe.
 
 ## Mensaje para empezar en la otra cuenta
-> Lee `docs/CONTINUAR.md` y los archivos que menciona. Seguimos con la Etapa 8 de Altair Health (piloto) en Supabase, proyecto dgp-linkshop, tablas `altair_*`. No toques nada de LinkShop. Al terminar, prueba, une a `main` y publica.
+> Lee `docs/CONTINUAR.md` y los archivos que menciona. Las 9 etapas están construidas. Seguimos con el piloto de Altair Health (docs/piloto.md) en Supabase, proyecto dgp-linkshop, tablas `altair_*`. No toques nada de LinkShop. Al terminar, prueba, une a `main` y publica.
 
 ## Qué necesita la otra cuenta de Claude
 1. Acceso de GitHub al repositorio `quasarworksco/altair-health`.

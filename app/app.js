@@ -27,7 +27,7 @@
     var m = (e && (e.message || e.msg || e.error_description)) || String(e || 'Error');
     var T = [[/Invalid login credentials/i, 'Correo o contraseña incorrectos.'], [/already registered|already been registered/i, 'Ya existe una cuenta con ese correo. Entra con tu contraseña.'],
       [/Password should be at least/i, 'La contraseña debe tener al menos 8 caracteres.'], [/rate limit|too many/i, 'Demasiados intentos. Espera unos minutos y vuelve a probar.'],
-      [/Invalid TOTP|invalid.*code|expired.*code/i, 'El código no es válido. Revisa la hora del teléfono y escribe el código actual.'],
+      [/Invalid TOTP|invalid.*code|expired.*code/i, 'El código no es válido. Revisa la hora del teléfono y escribe el código actual.'], [/IP addresses mismatch/i, 'Tu conexión cambió durante la verificación. Escribe el código otra vez.'],
       [/JWT|session.*not found|refresh_token/i, 'Tu sesión terminó. Entra de nuevo.'], [/Invitación usada/i, 'Esta invitación ya se usó. Pide una nueva al consultorio.'],
       [/Invitación vencida/i, 'Esta invitación venció. Pide una nueva al consultorio.'], [/Invitación anulada/i, 'Esta invitación fue anulada.'], [/duplicate key.*cedula/i, 'Ya hay un paciente con esa cédula en el consultorio.']];
     for (var i = 0; i < T.length; i++) if (T[i][0].test(m)) return T[i][1];
@@ -122,6 +122,7 @@
     if (m) {
       links.push(['m', 'inicio', 'Escritorio', 'escritorio']);
       if (puede('pacientes') || puede('agenda') || puede('clinico')) links.push(['m/pacientes', 'pacientes', 'Pacientes', 'pacientes']);
+      if (puede('clinico') || puede('cargar')) links.push(['m/documentos', 'docs', 'Documentos', 'documentos']);
       if (esMedico()) links.push(['m/consultorio', 'consultorio', 'Consultorio', 'consultorio'], ['m/equipo', 'equipo', 'Equipo', 'equipo'], ['m/bitacora', 'bitacora', 'Bitácora', 'bitacora']);
     }
     if (cuenta && cuenta.admin) links.push(['admin', 'escudo', 'Verificación', 'admin']);
@@ -258,8 +259,15 @@
       });
     });
   });
+  /* Si la red cambia de IP entre el desafío y la verificación (datos móviles), se reintenta solo */
+  function verificarCodigo(factor, codigo, intentos) {
+    return sb.auth.mfa.challengeAndVerify({ factorId: factor, code: codigo }).then(function (r) {
+      if (r.error && /IP addresses mismatch/i.test(r.error.message) && intentos > 0) return verificarCodigo(factor, codigo, intentos - 1);
+      return falla(r);
+    });
+  }
   FORMS['mfa-verificar'] = function (f, d) {
-    return sb.auth.mfa.challengeAndVerify({ factorId: f.dataset.factor, code: d.codigo }).then(falla).then(cargarCuenta).then(function () { avisar('Segundo paso verificado'); ir(destino()); });
+    return verificarCodigo(f.dataset.factor, d.codigo, 4).then(cargarCuenta).then(function () { avisar('Segundo paso verificado'); ir(destino()); });
   };
 
   /* ---------- Recuperación de contraseña ---------- */
@@ -382,7 +390,7 @@
         return { titulo: 'Mi portal', html: '<main class="publica" id="contenido" style="max-width:760px">' +
           '<div class="pub-top"><a class="marca" href="#/portal">' + logo() + '</a><div class="acc"><button class="chip" data-a="salir">' + ico('salir') + 'Salir</button></div></div>' +
           '<div class="placa ficha-placa"><div class="monograma">' + esc(iniciales(c.profesional)) + '</div><div><span class="grabado">' + esc(c.nombre) + '</span><div class="datos"><span>Hola, ' + esc(x.nombre) + '</span><span>C.I. <b>' + esc(cedulaTxt(x.tipo_doc, x.cedula)) + '</b></span></div></div></div>' +
-          '<div class="pila" style="margin-top:20px"><div class="caja"><div class="caja-cab"><h2>Mis documentos</h2></div>' + (p.documentos.length ? '<ul class="lista">' + p.documentos.map(function (d) { return '<li class="item"><span class="t">' + esc(d.titulo) + '</span><span class="s">Publicado ' + esc(fecha(d.publicado)) + '</span></li>'; }).join('') + '</ul>' : vacio('docs', 'Aún no hay documentos', 'Cuando tu médico publique un informe o resultado, aparecerá aquí.')) + '</div>' +
+          '<div class="pila" style="margin-top:20px"><div class="caja"><div class="caja-cab"><h2>Mis documentos</h2></div>' + (p.documentos.length ? '<ul class="lista">' + p.documentos.map(function (d) { return '<li class="item"><span class="t">' + esc(d.titulo) + '</span><span class="s">' + esc(CLASES[d.clase] || 'Documento') + ' · publicado ' + esc(fecha(d.publicado)) + '</span><span class="d">' + (d.ruta ? '<button class="btn chico" data-a="descargar" data-ruta="' + esc(d.ruta) + '" data-nombre="' + esc(d.titulo) + '">' + ico('docs') + 'Descargar</button>' : '') + '</span></li>'; }).join('') + '</ul>' : vacio('docs', 'Aún no hay documentos', 'Cuando tu médico publique un informe o resultado, aparecerá aquí.')) + '</div>' +
           '<div class="caja"><div class="caja-cab"><h2>Mis citas</h2></div>' + (p.citas.length ? '<ul class="lista">' + p.citas.map(function (ci) { return '<li class="item"><span class="t">' + esc(ci.servicio || 'Cita') + '</span><span class="s">' + esc(fecha(ci.inicio)) + '</span><span class="d">' + piloto(ci.estado, ci.estado === 'confirmada' ? 'libre' : '') + '</span></li>'; }).join('') + '</ul>' : vacio('agenda', 'Sin citas enlazadas', 'Puedes reservar desde la página de tu médico.', c.slug ? '<a class="btn sec" href="../demo/#/p/' + esc(c.slug) + '">Ver la página</a>' : '')) + '</div></div>' +
           '<div style="margin-top:20px"><button class="btn sec" data-a="salir" data-salir-portal>' + ico('salir') + 'Cerrar sesión</button></div>' +
           '<p class="texto-2 chico" style="margin-top:32px">© ' + new Date().getFullYear() + ' Altair Health · Diseñado por <a href="https://dgpglobalgroup.com" target="_blank" rel="noopener">DGP Global Group</a></p></main>' };
@@ -398,10 +406,12 @@
       var hoy = new Date(); hoy.setHours(0, 0, 0, 0); var man = new Date(hoy.getTime() + 864e5);
       var citas = puede('agenda') ? sb.from('altair_citas').select('id,inicio,estado,nombre,servicio_id').eq('consultorio_id', cid).gte('inicio', hoy.toISOString()).lt('inicio', man.toISOString()).order('inicio') : Promise.resolve({ data: null });
       var borr = esMedico() ? sb.from('altair_consultas').select('id,creada,actualizada,paciente_id,datos').eq('consultorio_id', cid).eq('estado', 'borrador').eq('profesional', cuenta.user_id).order('actualizada', { ascending: false }).limit(10) : Promise.resolve({ data: null });
-      return Promise.all([pac, citas, borr]).then(function (r) {
-        var npac = r[0].count, cs = r[1].data, bs = r[2].data;
+      var pend = esMedico() ? sb.from('altair_documentos').select('id', { count: 'exact', head: true }).eq('consultorio_id', cid).eq('estado', 'revision') : Promise.resolve({ count: null });
+      return Promise.all([pac, citas, borr, pend]).then(function (r) {
+        var npac = r[0].count, cs = r[1].data, bs = r[2].data, npend = r[3].count;
         var accesos = [];
         if (esMedico()) accesos.push(['m/consulta/nueva', 'docs', 'Nueva consulta', 'Busca al paciente y documenta la visita']);
+        if (esMedico()) accesos.push(['m/documentos', 'docs', 'Documentos pendientes' + (npend ? ' (' + npend + ')' : ''), npend ? 'Resultados que esperan tu revisión' : 'Nada pendiente por revisar']);
         if (puede('pacientes')) accesos.push(['m/pacientes/nuevo', 'nueva', 'Nuevo paciente', 'Ficha con identificación y contacto']);
         if (puede('pacientes') || puede('agenda') || puede('clinico')) accesos.push(['m/pacientes', 'buscar', 'Buscar paciente', 'Por cédula o nombre']);
 
@@ -411,7 +421,7 @@
           (npac != null ? '<div class="caja caja-cuerpo"><span class="texto-2 chico">Pacientes activos</span><div style="font-size:34px;font-weight:800" class="num" data-contar="' + (npac || 0) + '">' + (npac || 0) + '</div></div>' : '') +
           (cs ? '<div class="caja"><div class="caja-cab"><h2>Citas de hoy</h2></div>' + (cs.length ? '<ul class="lista">' + cs.map(function (x) { return '<li class="item"><span class="t">' + esc(x.nombre) + '</span><span class="s">' + esc(fecha(x.inicio)) + '</span><span class="d">' + piloto(x.estado, x.estado === 'confirmada' ? 'libre' : '') + '</span></li>'; }).join('') + '</ul>' : vacio('agenda', 'Sin citas hoy', 'Las reservas de tu página pública aparecen aquí.')) + '</div>' : '') +
           (bs ? '<div class="caja"><div class="caja-cab"><h2>Consultas sin cerrar</h2></div>' + (bs.length ? '<ul class="lista">' + bs.map(function (b) { return '<li><a class="item apila" href="#/m/consulta/' + b.id + '"><span class="t">' + esc((b.datos && b.datos.motivo) || 'Consulta sin motivo') + '</span><span class="s">Abierta ' + esc(fecha(b.creada)) + '</span><span class="d">' + piloto('Borrador', 'pend') + ico('flecha') + '</span></a></li>'; }).join('') + '</ul>' : '<div class="caja-cuerpo texto-2 chico">Todas tus consultas están cerradas.</div>') + '</div>' : '') +
-          '</div>' + '<div style="margin-top:18px">' + nota('', 'Documentos, archivos y la agenda del personal se suman en las próximas etapas. Mientras tanto puedes verlos en el <a href="../demo/">prototipo</a>.') + '</div>',
+          '</div>' + '<div style="margin-top:18px">' + nota('', 'Récipes en PDF y la agenda del personal se suman en las próximas etapas. Mientras tanto puedes verlos en el <a href="../demo/">prototipo</a>.') + '</div>',
           after: function () { if (window.Altair.observarContadores) window.Altair.observarContadores(app); } };
       });
     });
@@ -476,6 +486,7 @@
         if (!p) return noEsta;
         var e = PORTAL[p.portal] || [p.portal, ''], cl = p.clinico;
         var acc = (esMedico() && !p.archivado ? '<a class="btn" href="#/m/consulta/nueva?p=' + p.id + '">' + ico('nueva') + 'Nueva consulta</a>' : '') +
+          (puede('cargar') && !p.archivado ? '<a class="btn sec" href="#/m/cargar?p=' + p.id + '">' + ico('archivo') + 'Cargar resultado</a>' : '') +
           (puede('pacientes') ? '<a class="btn sec" href="#/m/paciente/' + p.id + '/editar">' + ico('lapiz') + 'Corregir datos</a>' : '');
         var portal = '<div class="caja"><div class="caja-cab"><div><h2>Portal del paciente</h2><span class="texto-2 chico">Entra con su cédula y una contraseña propia.</span></div>' + piloto(e[0], e[1]) + '</div><div class="caja-cuerpo" style="display:flex;gap:8px;flex-wrap:wrap">' +
           (esMedico() ? (p.archivado ? '<span class="texto-2 chico">Restaura la ficha para gestionar el portal.</span>' :
@@ -634,6 +645,123 @@
     }, function (e) { avisar(msg(e)); });
   };
   FORMS['nota'] = function (f, d) { return rpc('altair_nota_consulta', { p_id: f.dataset.id, p_texto: d.texto }).then(function () { avisar('Nota agregada. La consulta original no cambió.'); render(); }); };
+
+
+  /* ---------- Archivos y publicación (Etapa 3) ---------- */
+  var CLASES = { laboratorio: 'Laboratorio', 'informe-radiologico': 'Informe radiológico', 'imagen-referencia': 'Imagen de referencia', otro: 'Otro' };
+  var EST_DOC = { revision: ['Espera aprobación', 'pend'], listo: ['Listo', 'libre'], publicado: ['Publicado', 'libre'], retirado: ['Retirado del portal', 'anul'], anulado: ['Descartado', 'anul'], borrador: ['Borrador', ''], sustituido: ['Sustituido', 'anul'] };
+  function pilotoDoc(e) { var x = EST_DOC[e] || [e, '']; return piloto(x[0], x[1]); }
+  var LIMITE_MB = 10;
+  /* Revisa los primeros bytes: el contenido debe ser de verdad PDF, JPG o PNG */
+  function tipoReal(file) {
+    return file.slice(0, 8).arrayBuffer().then(function (b) {
+      var u = new Uint8Array(b);
+      if (u[0] === 0x25 && u[1] === 0x50 && u[2] === 0x44 && u[3] === 0x46) return ['application/pdf', 'pdf'];
+      if (u[0] === 0x89 && u[1] === 0x50 && u[2] === 0x4E && u[3] === 0x47) return ['image/png', 'png'];
+      if (u[0] === 0xFF && u[1] === 0xD8 && u[2] === 0xFF) return ['image/jpeg', 'jpg'];
+      return null;
+    });
+  }
+  function uuid() { return (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) { var r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); })); }
+  ruta('m/cargar', function (qs) {
+    return personal('documentos', 'cargar', function (m) {
+      if (!qs.p) return { ir: 'm/pacientes' };
+      return Promise.all([cargarPaciente(qs.p), rpc('altair_linea_tiempo', { p_paciente: qs.p }).catch(function () { return null; })]).then(function (r) {
+        var p = r[0], lt = r[1] || {}; if (!p) return noEsta;
+        var visitas = (lt.consultas || []);
+        return { titulo: 'Cargar resultado', html: cab('Cargar resultado', 'Para ' + esc(p.nombre + ' ' + p.apellido) + ' · C.I. ' + esc(cedulaTxt(p.tipo_doc, p.cedula)) + '. Queda en espera hasta que el médico lo revise y lo publique.', null, ['m/paciente/' + p.id, p.nombre + ' ' + p.apellido]) +
+          '<form class="caja caja-cuerpo rejilla-form" data-form="cargar" data-p="' + p.id + '" novalidate>' +
+          '<label class="campo"><span>Archivo (PDF, JPG o PNG, hasta ' + LIMITE_MB + ' MB)</span><input type="file" name="archivo" accept="application/pdf,image/jpeg,image/png" required></label>' +
+          '<label class="campo"><span>Título</span><input name="titulo" required placeholder="Hematología completa"></label>' +
+          '<div class="rejilla-form dos"><label class="campo"><span>Tipo</span><select name="clase">' + Object.keys(CLASES).map(function (k) { return '<option value="' + k + '">' + CLASES[k] + '</option>'; }).join('') + '</select></label>' +
+          '<label class="campo"><span>Fecha del examen</span><input type="date" name="fecha_examen"></label></div>' +
+          '<label class="campo"><span>Origen</span><input name="origen" placeholder="Laboratorio, centro de imágenes…"></label>' +
+          (visitas.length ? '<label class="campo"><span>Visita vinculada (opcional)</span><select name="consulta"><option value="">Sin vincular</option>' + visitas.map(function (v) { return '<option value="' + v.id + '">' + esc((TIPO_VISITA[v.tipo] || 'Consulta') + ' · ' + fecha(v.creada) + (v.motivo ? ' · ' + v.motivo : '')) + '</option>'; }).join('') + '</select></label>' : '') +
+          nota('', 'El informe radiológico es el texto del especialista; la imagen de referencia es la foto o captura del estudio. El visor DICOM llegará más adelante.') +
+          '<div data-err></div><button class="btn" type="submit">' + ico('archivo') + 'Subir para revisión</button></form>' };
+      });
+    });
+  });
+  FORMS['cargar'] = function (f, d) {
+    var file = f.archivo.files[0], m = miembro();
+    if (!file) throw new Error('Elige el archivo.');
+    if (file.size > LIMITE_MB * 1048576) throw new Error('El archivo pasa de ' + LIMITE_MB + ' MB.');
+    return tipoReal(file).then(function (t) {
+      if (!t) throw new Error('El archivo no es un PDF, JPG o PNG válido.');
+      var ruta = m.consultorio_id + '/' + f.dataset.p + '/' + uuid() + '.' + t[1];
+      return sb.storage.from('altair-archivos').upload(ruta, file, { contentType: t[0], upsert: false }).then(falla).then(function () {
+        return rpc('altair_registrar_archivo', { p_ruta: ruta, p_titulo: d.titulo, p_clase: d.clase, p_fecha_examen: d.fecha_examen || null, p_origen: d.origen || null, p_consulta: d.consulta || null });
+      });
+    }).then(function (id) { avisar('Archivo cargado. Espera la aprobación del médico.'); ir('m/documento/' + id); });
+  };
+
+  ruta('m/documentos', function (qs) {
+    return personal('documentos', ['clinico', 'cargar'], function (m) {
+      var f = qs.f || 'revision';
+      return rpc('altair_documentos_consultorio', { c: m.consultorio_id, p_estado: f === 'todos' ? null : f }).then(function (l) {
+        var chips = [['revision', 'Pendientes'], ['publicado', 'Publicados'], ['retirado', 'Retirados'], ['todos', 'Todos']];
+        return { titulo: 'Documentos', html: cab('Documentos', esMedico() ? 'Revisa lo que cargó tu equipo, confirma el destinatario y publícalo en el portal.' : 'Lo que cargaste para revisión del médico.') +
+          '<div class="chips" style="margin-bottom:14px">' + chips.map(function (c) { return '<a class="chip' + (f === c[0] ? ' activo' : '') + '" href="#/m/documentos?f=' + c[0] + '">' + c[1] + '</a>'; }).join('') + '</div>' +
+          '<div class="caja">' + ((l || []).length ? '<ul class="lista">' + l.map(function (d) { return '<li><a class="item apila" href="#/m/documento/' + d.id + '"><span class="t">' + esc(d.titulo) + '</span><span class="s">' + esc(d.paciente.nombre) + ' · C.I. ' + esc(d.paciente.cedula) + ' · ' + esc(CLASES[d.archivo && d.archivo.clase] || d.tipo) + ' · ' + esc(fecha(d.creado)) + (d.autor ? ' · ' + esc(d.autor) : '') + '</span><span class="d">' + pilotoDoc(d.estado) + ico('flecha') + '</span></a></li>'; }).join('') + '</ul>'
+            : vacio('docs', f === 'revision' ? 'Nada pendiente' : 'Sin documentos', f === 'revision' ? 'Cuando tu equipo cargue un resultado, aparecerá aquí para tu revisión.' : 'Prueba con otro filtro.')) + '</div>' };
+      });
+    });
+  });
+
+  ruta('m/documento/:id', function (id) {
+    return personal('documentos', ['clinico', 'cargar'], function () {
+      return sb.from('altair_documentos').select('*').eq('id', id).maybeSingle().then(falla).then(function (d) {
+        if (!d) return noEsta;
+        return cargarPaciente(d.paciente_id).then(function (p) {
+          if (!p) return noEsta;
+          var a = d.archivo || {};
+          var acc = '';
+          if (esMedico() && (d.estado === 'revision' || d.estado === 'listo')) acc = '<button class="btn libre" data-a="publicar-doc" data-id="' + d.id + '" data-p="' + p.id + '" data-nombre="' + esc(p.nombre + ' ' + p.apellido) + '" data-ci="' + esc(cedulaTxt(p.tipo_doc, p.cedula)) + '">' + ico('enviar') + 'Publicar al paciente</button><button class="btn sec" data-a="descartar-doc" data-id="' + d.id + '">Descartar</button>';
+          if (esMedico() && d.estado === 'publicado') acc = '<button class="btn peligro" data-a="retirar-doc" data-id="' + d.id + '">Retirar del portal</button>';
+          var vis = d.estado === 'publicado' ? '<span class="vis paciente">' + ico('usuario') + 'Visible para el paciente</span>' : '<span class="vis">' + ico('candado') + 'Solo personal</span>';
+          return { titulo: d.titulo, html: cab(esc(d.titulo), esc(p.nombre + ' ' + p.apellido) + ' · C.I. ' + esc(cedulaTxt(p.tipo_doc, p.cedula)), pilotoDoc(d.estado), ['m/documentos', 'Documentos']) +
+            '<div class="cols"><div class="pila">' +
+            '<div class="caja"><div class="caja-cab"><h2>Archivo</h2>' + vis + '</div><div class="caja-cuerpo" id="vista-archivo">' + (a.ruta ? '<p class="texto-2 chico" style="margin:0">Cargando vista previa…</p>' : '<p class="texto-2" style="margin:0">Sin archivo.</p>') + '</div></div>' +
+            (d.motivo ? nota(d.estado === 'retirado' ? 'anul' : '', '<b>Motivo:</b> ' + esc(d.motivo)) : '') +
+            '</div><div class="pila"><div class="caja"><div class="caja-cab"><h2>Datos</h2></div><dl class="caja-cuerpo" style="display:grid;gap:10px;margin:0">' +
+            [['Tipo', CLASES[a.clase] || d.tipo], ['Fecha del examen', soloFecha(a.fecha_examen)], ['Origen', a.origen], ['Formato', a.mime === 'application/pdf' ? 'PDF' : a.mime === 'image/png' ? 'PNG' : a.mime === 'image/jpeg' ? 'JPG' : a.mime], ['Tamaño', a.tamano ? (a.tamano / 1048576).toFixed(2).replace('.', ',') + ' MB' : ''], ['Cargado', fecha(d.creado)], ['Publicado', fecha(d.publicado)]].filter(function (x) { return x[1]; }).map(function (x) { return '<div><dt class="texto-2 chico">' + x[0] + '</dt><dd style="margin:2px 0 0;font-weight:600">' + esc(x[1]) + '</dd></div>'; }).join('') +
+            (d.consulta_id ? '<div><dt class="texto-2 chico">Visita</dt><dd style="margin:2px 0 0"><a href="#/m/consulta/' + d.consulta_id + '">Abrir la consulta</a></dd></div>' : '') + '</dl></div>' +
+            (acc ? '<div class="caja caja-cuerpo" style="display:grid;gap:8px">' + acc + '</div>' : (!esMedico() && d.estado === 'revision' ? nota('pend', 'Espera la aprobación del médico. Tú no puedes publicarlo.') : '')) +
+            '</div></div>',
+            after: function () {
+              if (!a.ruta) return;
+              sb.storage.from('altair-archivos').createSignedUrl(a.ruta, 300).then(falla).then(function (u) {
+                var v = document.getElementById('vista-archivo'); if (!v) return;
+                v.innerHTML = (/^image\//.test(a.mime) ? '<img src="' + esc(u.signedUrl) + '" alt="' + esc(d.titulo) + '" style="width:100%;border-radius:8px;border:1px solid var(--linea)">' : '<iframe src="' + esc(u.signedUrl) + '" title="' + esc(d.titulo) + '" style="width:100%;height:520px;border:1px solid var(--linea);border-radius:8px"></iframe>') +
+                  '<p style="margin:10px 0 0"><a href="' + esc(u.signedUrl) + '" target="_blank" rel="noopener">Abrir en otra pestaña</a> <span class="texto-2 chico">· el enlace vence en 5 minutos</span></p>';
+              }, function (e) { var v = document.getElementById('vista-archivo'); if (v) v.innerHTML = error(e); });
+            } };
+        });
+      });
+    });
+  });
+  ACC['publicar-doc'] = function (el) {
+    dialogo({ titulo: 'Publicar al paciente', texto: 'Confirma el destinatario. Al publicar, el documento aparece en su portal y lo puede descargar.',
+      cuerpo: '<div class="placa ficha-placa" style="padding:14px"><div><span class="grabado">' + esc(el.dataset.nombre) + '</span><div class="texto-2 chico">C.I. ' + esc(el.dataset.ci) + '</div></div></div>' +
+        '<label class="check"><input type="checkbox" name="ok" required> Confirmo que este documento es de ' + esc(el.dataset.nombre) + '.</label>',
+      confirmar: 'Publicar', alAceptar: function () { return rpc('altair_publicar_documento', { p_id: el.dataset.id, p_paciente: el.dataset.p }).then(function () { avisar('Publicado en el portal del paciente'); render(); }); } });
+  };
+  ACC['retirar-doc'] = function (el) {
+    dialogo({ titulo: 'Retirar del portal', texto: 'El paciente deja de verlo y de descargarlo. Queda registrado como incidente en la bitácora.', peligro: true, confirmar: 'Retirar',
+      cuerpo: '<label class="campo"><span>Motivo</span><textarea name="motivo" required placeholder="Se publicó a otro paciente por error…"></textarea></label>',
+      alAceptar: function (d) { return rpc('altair_retirar_documento', { p_id: el.dataset.id, p_motivo: d.motivo }).then(function () { avisar('Retirado del portal'); render(); }); } });
+  };
+  ACC['descartar-doc'] = function (el) {
+    dialogo({ titulo: 'Descartar archivo', texto: 'No se publica. Queda en el historial como descartado.', confirmar: 'Descartar',
+      cuerpo: '<label class="campo"><span>Motivo (opcional)</span><input name="motivo"></label>',
+      alAceptar: function (d) { return rpc('altair_descartar_documento', { p_id: el.dataset.id, p_motivo: d.motivo || null }).then(function () { avisar('Archivo descartado'); ir('m/documentos'); }); } });
+  };
+  ACC['descargar'] = function (el) {
+    el.disabled = true;
+    sb.storage.from('altair-archivos').createSignedUrl(el.dataset.ruta, 60, { download: el.dataset.nombre }).then(falla).then(function (u) {
+      el.disabled = false; var a = document.createElement('a'); a.href = u.signedUrl; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove();
+    }, function (e) { el.disabled = false; avisar('No se pudo descargar: ' + msg(e)); });
+  };
 
   /* ---------- Consultorio ---------- */
   ruta('m/consultorio', function () {

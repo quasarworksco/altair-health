@@ -13,8 +13,11 @@ Léelo junto con `AGENTS.md`, `CONTEXTO-DGP.md`, `PRODUCT.md`, `DESIGN.md`, `sup
 ## Etapa 2: lista (30 nov 2026)
 Consultas en `altair_consultas` desde `/app`: borrador que se guarda solo (cada 0,7 s, en el servidor), cierre (`altair_cerrar_consulta`), notas posteriores (`altair_nota_consulta`), línea de tiempo con filtros (`altair_linea_tiempo`). Un disparador impide editar una consulta cerrada y que se cambie el autor o el paciente. Migración `altair_etapa2_historia`. 24 pruebas.
 
-## Siguiente paso: Etapa 3
-Archivos y publicación: bucket privado de Supabase Storage con prefijo `altair-`, carga de PDF/JPG/PNG por la asistente (permiso `cargar`), revisión y publicación por el médico, retiro con incidente, descarga del paciente con enlace firmado que vence. Reutilizar `demo/personal.js` (cargar, documentos).
+## Etapa 3: lista (30 nov 2026)
+Bucket privado `altair-archivos` (10 MB, PDF/JPG/PNG) con ruta `<consultorio>/<paciente>/<archivo>`. Políticas en `storage.objects`: sube quien tiene `cargar`; leen el personal con `cargar` o `clinico` y el paciente solo si el documento está publicado para él (`altair__paciente_puede_archivo`). Funciones: `altair_registrar_archivo`, `altair_publicar_documento` (exige verificación profesional y confirmar el destinatario), `altair_retirar_documento` (incidente en bitácora), `altair_descartar_documento`, `altair_documentos_consultorio`. La app revisa los primeros bytes del archivo. Descarga del paciente con enlace firmado de 60 s. Migraciones `altair_etapa3_archivos` y `altair_etapa3_descarga_paciente`. 24 pruebas.
+
+## Siguiente paso: Etapa 4
+PDFs y catálogo: récipe, orden de laboratorio, orden de imagen, referencia, informe, constancia y resumen en `altair_documentos` (tipo y `contenido` congelado al emitir), folio por consultorio, anular y sustituir con motivo, catálogo de medicamentos (`altair_medicamentos`) editable con favoritos. Reutilizar `demo/pdf.js` y el editor de documentos de `demo/personal.js`.
 
 ## Pendientes de configuración (dueño)
 - Crear su cuenta en `/app` y pedir que se agregue a `altair_admins` (para aprobar médicos en `/app/#/admin`).
@@ -25,7 +28,7 @@ Archivos y publicación: bucket privado de Supabase Storage con prefijo `altair-
 Correo, WhatsApp y redes de Altair Health · forma de cobro · documentos de verificación profesional · fuente del catálogo de medicamentos · formato legal del récipe.
 
 ## Mensaje para empezar en la otra cuenta
-> Lee `docs/CONTINUAR.md` y los archivos que menciona. Seguimos con la Etapa 3 de Altair Health (archivos y publicación) en Supabase, proyecto dgp-linkshop, tablas `altair_*`. No toques nada de LinkShop. Al terminar, prueba, une a `main` y publica.
+> Lee `docs/CONTINUAR.md` y los archivos que menciona. Seguimos con la Etapa 4 de Altair Health (PDFs y catálogo) en Supabase, proyecto dgp-linkshop, tablas `altair_*`. No toques nada de LinkShop. Al terminar, prueba, une a `main` y publica.
 
 ## Qué necesita la otra cuenta de Claude
 1. Acceso de GitHub al repositorio `quasarworksco/altair-health`.

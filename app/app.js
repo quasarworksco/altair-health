@@ -1383,7 +1383,7 @@
     return '<form class="rejilla-form reportar" data-form="reportar-pago" novalidate><div><b>¿Ya pagaste? Repórtalo aquí</b><p class="texto-2 chico" style="margin:4px 0 0">Soporte lo verifica y tu plan se actualiza solo.</p></div>' +
       '<div class="rejilla-form dos"><label class="campo"><span>Moneda</span><select name="moneda" data-usd="' + usd + '" data-bs="' + bsN + '"><option value="VES">Bolívares</option><option value="USDT">USDT (Binance)</option><option value="USD">Dólares</option></select></label><label class="campo"><span>Monto</span><input name="monto" inputmode="decimal" required value="' + (bsN || '') + '"></label></div>' +
       '<div class="rejilla-form dos"><label class="campo"><span>Método</span><select name="metodo"><option>Pago Móvil</option><option>Transferencia</option><option>Binance</option><option>Otro</option></select></label><label class="campo"><span>Referencia</span><input name="referencia" required maxlength="60" autocomplete="off" placeholder="Número de la operación"></label></div>' +
-      '<div class="rejilla-form dos"><label class="campo"><span>Fecha del pago</span><input type="date" name="fecha" required value="' + hoy + '" max="' + hoy + '"></label><label class="campo"><span>Comprobante (foto o PDF)</span><input type="file" name="comprobante" accept="image/jpeg,image/png,image/webp,application/pdf" required></label></div>' +
+      '<div class="rejilla-form dos"><label class="campo"><span>Fecha del pago</span><input type="date" name="fecha" required value="' + hoy + '" max="' + hoy + '"></label><label class="campo"><span>Comprobante (foto o PDF)</span><input type="file" name="comprobante" accept="image/jpeg,image/png,application/pdf" required></label></div>' +
       '<div data-err></div><button class="btn" type="submit">' + ico('enviar') + 'Enviar para verificar</button></form>';
   }
   ACC['guardar-cobro'] = function () {};
@@ -1396,9 +1396,9 @@
     var c = miembro().consultorio_id, file = d.comprobante, monto = numero(d.monto);
     if (!(monto > 0)) throw new Error('Escribe el monto que pagaste.');
     if (!file || !file.size) throw new Error('Adjunta la foto o el PDF del comprobante.');
-    if (file.size > 8 * 1024 * 1024) throw new Error('El comprobante pesa más de 8 MB. Envía una foto más liviana.');
-    var ext = ({ 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'application/pdf': 'pdf' })[file.type];
-    if (!ext) throw new Error('El comprobante debe ser una foto (JPG, PNG o WebP) o un PDF.');
+    if (file.size > 5 * 1024 * 1024) throw new Error('El comprobante pesa más de 5 MB. Envía una foto más liviana o una captura de pantalla.');
+    var ext = ({ 'image/jpeg': 'jpg', 'image/png': 'png', 'application/pdf': 'pdf' })[file.type];
+    if (!ext) throw new Error('El comprobante debe ser una foto (JPG o PNG) o un PDF.');
     var ruta = c + '/' + (window.crypto && crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)) + '.' + ext;
     return sb.storage.from('altair-comprobantes').upload(ruta, file, { contentType: file.type, upsert: false }).then(falla)
       .then(function () { return rpc('altair_reportar_pago', { c: c, p_monto: monto, p_moneda: d.moneda, p_metodo: d.metodo, p_referencia: d.referencia, p_fecha: d.fecha, p_comprobante: ruta }); })

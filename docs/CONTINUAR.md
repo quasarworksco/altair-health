@@ -33,6 +33,16 @@ Suscripción sin pasarela: soporte registra cada pago en `/app/#/admin/consultor
 ## Etapa 8: preparada (30 nov 2026)
 Métricas sin contenido clínico (`altair_metricas`), registro de descargas (`altair_descargas`, `altair_registrar_descarga`), solicitudes de ayuda (`altair_solicitudes`, `altair_pedir_ayuda`, `altair_responder_solicitud`). Recorrido completo de aceptación probado en 57 s. Procedimiento en `docs/piloto.md`. Falta lo del dueño (sección 1 de ese documento) y arrancar con consultorios reales.
 
+## Lista para trabajar (30 nov 2026)
+- **Paleta y fuente:** azul marino, celeste y blanco; una sola fuente (Plus Jakarta Sans). Ver `DESIGN.md`.
+- **Inicio:** sin menciones de prototipo ni de etapas. Botones: «Registrar mi consultorio» y «Hablar con un asesor» (WhatsApp de DGP). El directorio del inicio es un ejemplo ilustrativo que no toca la base. Se quitó la barra de prueba de DGP (`assets/dgp-trial.js`). `/etapas` y `/demo` siguen existiendo, pero sin enlaces y con `noindex`.
+- **Base limpia:** sin consultorios, pacientes, archivos ni cuentas de prueba. Solo queda la cuenta principal de soporte (info@dgpglobalgroup.com), el plan («Plan Consultorio», USD 15) y la tasa BCV.
+- **Centro de control** (`/app/#/admin`): indicadores, ingresos de 6 meses, tasa BCV de 30 días, pagos por verificar con comprobante, médicos por verificar, planes por vencer, solicitudes, últimos pagos y uso.
+- **Pago del médico:** en Plan y pagos reporta monto, moneda, método, referencia, fecha y comprobante (bucket privado `altair-comprobantes`). Soporte aprueba o rechaza; al aprobar se actualiza el plan.
+- **Equipo de soporte** (`/app/#/admin/equipo`): invitar por enlace de un solo uso (48 h, `/app/#/equipo/<token>`), permisos por persona (pagos, verificación, solicitudes, planes, acceso clínico, equipo), desactivar o quitar (cierra sus sesiones). La cuenta principal no se puede modificar. Bitácora de soporte (`altair_admin_bitacora`) con cada acción.
+- **Seguridad:** cada función de soporte exige su permiso en el servidor (`altair_admin_puede`). Cierre por inactividad: 15 min en soporte, 30 min en el consultorio.
+- Migración: `supabase/migraciones/20261130_altair_equipo_admin.sql`. Prueba de punta a punta: 31 de 31.
+
 ## Pruebas (scratchpad de la sesión, no en el repositorio)
 Etapa 1: 34 + 45 de servidor · Etapa 2: 24 · Etapa 3: 24 · Etapa 4: 25 · Etapa 5: 13 · Etapa 6: 25 · Etapa 7: 22 · Etapa 8 (recorrido completo): 15. Borrar los datos de prueba al terminar (`prueba.*@pruebas.altairhealth.dgp-link.com`); los archivos de Storage se borran con la API de Storage, no con SQL.
 

@@ -78,12 +78,12 @@ html.lenis, html.lenis body { height: auto; }
 .cab-ed .acc .btn { min-height: 42px; font-size: 14.5px; padding: 0 18px; }
 .cab-ed:not(.solido):not(.claro-fijo) .btn.sec { background: transparent; color: inherit; border-color: rgba(247, 251, 250, .45); }
 .cab-ed .menu-btn { display: none; }
-@media (max-width: 980px) {
+@media (max-width: 1080px) {
   .cab-ed nav { display: none; }
   .cab-ed .acc { margin-left: auto; }
-  .cab-ed .acc .entrar { display: none; }
+  .cab-ed .in { gap: 12px; }
 }
-@media (max-width: 380px) { .cab-ed .logo { width: 130px; } .cab-ed .logo img { height: 25px; } .cab-ed .acc .btn { padding: 0 14px; } }
+@media (max-width: 420px) { .cab-ed .logo { width: 128px; } .cab-ed .logo img { height: 25px; } .cab-ed .acc { gap: 6px; } .cab-ed .acc .btn { padding: 0 14px; font-size: 14px; } }
 
 /* ---------- Portada ---------- */
 .portada { position: relative; min-height: 100svh; color: var(--tinta-tx); background: var(--tinta); overflow: hidden; display: grid; }
@@ -103,10 +103,13 @@ html.lenis, html.lenis body { height: auto; }
 .portada .desliza::after { content: ''; display: block; width: 1px; height: 64px; margin: 14px auto 0; background: linear-gradient(rgba(247, 251, 250, .7), transparent); animation: gota 2.2s var(--ease-io) infinite; transform-origin: top; }
 @keyframes gota { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); transform-origin: top; } 51% { transform-origin: bottom; } 100% { transform: scaleY(0); transform-origin: bottom; } }
 @media (min-width: 900px) {
-  .portada .pie { grid-template-columns: minmax(0, 1.1fr) auto minmax(0, 1fr); }
-  .portada .partes { display: flex; justify-content: flex-end; gap: 26px; list-style: none; margin: 0; padding: 0; font-family: var(--f-placa); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: rgba(247, 251, 250, .72); }
-  .portada .partes b { color: var(--libre-luz); font-weight: 700; margin-right: 6px; }
+  .portada .pie { grid-template-columns: minmax(0, 1fr) auto; }
   .portada .desliza { display: block; }
+}
+@media (min-width: 1500px) {
+  .portada .pie { grid-template-columns: minmax(0, 1.1fr) auto minmax(0, 1fr); }
+  .portada .partes { display: flex; flex-wrap: wrap; row-gap: 8px; justify-content: flex-end; gap: 26px; list-style: none; margin: 0; padding: 0; font-family: var(--f-placa); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: rgba(247, 251, 250, .72); }
+  .portada .partes b { color: var(--libre-luz); font-weight: 700; margin-right: 6px; }
 }
 
 /* ---------- Secciones ---------- */
@@ -204,9 +207,11 @@ html.lenis, html.lenis body { height: auto; }
 .slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .slot { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; border-radius: 999px; border: 1px solid rgba(56, 189, 248, .32); color: var(--tinta-tx) !important; text-decoration: none; font-weight: 600; font-size: 14px; font-variant-numeric: tabular-nums; animation: slot-in 420ms var(--ease) both; transition: background 160ms ease, border-color 160ms ease; }
 .slot::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--libre-luz); }
+span.slot { cursor: default; }
 .slot:hover { background: rgba(56, 189, 248, .14); border-color: var(--libre-luz); }
 @keyframes slot-in { from { opacity: 0; transform: translateY(6px); } }
-.turnos-acc { display: flex; justify-content: space-between; gap: 12px; margin-top: 12px; font-size: 13.5px; }
+.turnos-acc { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 12px; margin-top: 12px; font-size: 13.5px; }
+.turnos-acc span { color: var(--tinta-tx2); }
 .turnos-acc a { color: var(--libre-luz); font-weight: 600; }
 .vacio { color: var(--tinta-tx2); }
 .tablero-pie { display: flex; gap: 8px; align-items: flex-start; margin: 14px 4px 2px; font-size: 12.5px; color: var(--tinta-tx2); }
@@ -386,3 +391,4 @@ html.lenis, html.lenis body { height: auto; }
   .foto-ed img, .portada .foto img, .cierre-ed .foto img { height: 100%; transform: none !important; }
   .portada .desliza::after { animation: none; }
 }
+@media (max-width: 340px) { .cab-ed .acc .entrar { display: none; } }

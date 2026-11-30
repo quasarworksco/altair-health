@@ -215,8 +215,7 @@
         <li><a href="#consultas"><span class="n">08</span>Otras consultas</a></li>
         <li><a href="#plan"><span class="n">09</span>Plan de acción</a></li>
         <li><a href="#seguridad"><span class="n">10</span>Seguridad y datos</a></li>
-        <li><a href="#tecnico"><span class="n">11</span>Ficha técnica</a></li>
-        <li><a href="#glosario"><span class="n">12</span>Glosario</a></li>
+                <li><a href="#glosario"><span class="n">11</span>Glosario</a></li>
       </ol>
     </details>
   </nav>
@@ -244,18 +243,6 @@
       <div class="tarjeta"><h3>Página pública del médico</h3><p>Cada médico tiene la suya, con sus datos aprobados y su agenda de turnos libres.</p><span class="ruta">/medicos/nombre-del-medico</span></div>
       <div class="tarjeta"><h3>Centro de control</h3><p>El panel de DGP: verificar médicos, aprobar pagos, ver ingresos, atender solicitudes y gestionar el equipo.</p><span class="ruta">/app/#/admin</span></div>
     </div>
-    <h3>Dónde vive cada cosa</h3>
-    <div class="envuelve"><table class="tabla-g apila">
-      <thead><tr><th>Pieza</th><th>Dónde</th><th>Nota</th></tr></thead>
-      <tbody>
-        <tr><td data-t="Pieza">Páginas (sitio y app)</td><td data-t="Dónde">GitHub Pages, repositorio <code>quasarworksco/altair-health</code>, rama <code>main</code></td><td data-t="Nota">Al unir cambios a <code>main</code> se publica solo en 1 o 2 minutos.</td></tr>
-        <tr><td data-t="Pieza">Base de datos, cuentas y archivos</td><td data-t="Dónde">Supabase, proyecto <code>dgp-linkshop</code>, región São Paulo (Brasil)</td><td data-t="Nota">Todo lo de Altair empieza con <code>altair_</code>. El proyecto lo comparte con LinkShop (ver situación S-14).</td></tr>
-        <tr><td data-t="Pieza">Archivos clínicos</td><td data-t="Dónde">Bucket privado <code>altair-archivos</code></td><td data-t="Nota">PDF, JPG o PNG hasta 10 MB. Solo se abren con enlace temporal.</td></tr>
-        <tr><td data-t="Pieza">Comprobantes de pago</td><td data-t="Dónde">Bucket privado <code>altair-comprobantes</code></td><td data-t="Nota">PDF, JPG o PNG hasta 5 MB. Los ve el médico que lo subió y soporte.</td></tr>
-        <tr><td data-t="Pieza">Tasa BCV</td><td data-t="Dónde">Función <code>altair-tasa</code></td><td data-t="Nota">La consulta una vez al día en un servicio público (dolarapi) y la guarda. Ver S-10.</td></tr>
-        <tr><td data-t="Pieza">Dominio</td><td data-t="Dónde"><code>altairhealth.dgp-link.com</code></td><td data-t="Nota">Subdominio de DGP con candado de seguridad (https).</td></tr>
-      </tbody>
-    </table></div>
   </section>
 
   <!-- 02 -->
@@ -704,24 +691,9 @@
     </table></div>
   </section>
 
-  <!-- 11 -->
-  <section class="sec-g revela" id="tecnico" aria-labelledby="h-tec">
-    <span class="num">11 · Ficha técnica</span>
-    <h2 id="h-tec">Para quien <em>siga el trabajo.</em></h2>
-    <ul class="lista-g">
-      <li><b>Repositorio:</b> <code>quasarworksco/altair-health</code>. Publicar = unir a <code>main</code>.</li>
-      <li><b>Estado y reglas para continuar:</b> <code>docs/CONTINUAR.md</code>. Procedimiento del piloto: <code>docs/piloto.md</code>. Diseño: <code>DESIGN.md</code>.</li>
-      <li><b>App:</b> <code>app/index.html</code> y <code>app/app.js</code> (rutas con <code>#/</code>). Página pública del médico: <code>medicos/</code> con <code>demo/app.js</code> en modo público.</li>
-      <li><b>Base:</b> Supabase <code>dgp-linkshop</code> (<code>oubyfnzvtbfhduiynqia</code>), tablas y funciones <code>altair_*</code>. Registro de migraciones en <code>supabase/migraciones/</code>.</li>
-      <li><b>Funciones clave:</b> <code>altair_mi_cuenta</code>, <code>altair_admin_tablero</code>, <code>altair_reportar_pago</code>, <code>altair_revisar_pago</code>, <code>altair_admin_puede</code>, <code>altair_admin_invitar</code>.</li>
-      <li><b>No tocar LinkShop.</b> Todo lo de Altair lleva el prefijo <code>altair_</code> y las cuentas llevan <code>app: 'altair'</code>.</li>
-      <li><b>Páginas sin enlace:</b> <code>/demo</code> (recorrido con datos ficticios), <code>/etapas</code> y esta <code>/guia</code>, todas con <code>noindex</code>.</li>
-    </ul>
-  </section>
-
   <!-- 12 -->
   <section class="sec-g revela" id="glosario" aria-labelledby="h-glos">
-    <span class="num">12 · Glosario</span>
+    <span class="num">11 · Glosario</span>
     <h2 id="h-glos">Palabras <em>que se repiten.</em></h2>
     <div class="envuelve"><table class="tabla-g apila">
       <thead><tr><th>Palabra</th><th>Qué significa aquí</th></tr></thead>

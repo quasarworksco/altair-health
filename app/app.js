@@ -128,7 +128,8 @@
       if (esMedico()) links.push(['m/catalogo', 'docs', 'Catálogo', 'catalogo']);
       if (esMedico()) links.push(['m/consultorio', 'consultorio', 'Consultorio', 'consultorio'], ['m/equipo', 'equipo', 'Equipo', 'equipo'], ['m/bitacora', 'bitacora', 'Bitácora', 'bitacora']);
     }
-    if (cuenta && cuenta.admin) links.push(['admin', 'escudo', 'Verificación', 'admin']);
+    if (esMedico()) links.push(['m/plan', 'reloj', 'Plan y pagos', 'plan']);
+    if (cuenta && cuenta.admin) links.push(['admin', 'escudo', 'Soporte', 'admin']);
     links.push(['cuenta', 'usuario', 'Mi cuenta', 'cuenta']);
     var lat = '<aside class="lateral" aria-label="Menú"><a class="marca" href="#/">' + logo(true) + '</a>' +
       (c ? '<div class="placa cons-placa"><span class="grabado">' + esc(c.nombre) + '</span><small>' + esc(c.especialidad || '') + '</small></div>' : '') +
@@ -416,16 +417,18 @@
       var hoy = new Date(); hoy.setHours(0, 0, 0, 0); var man = new Date(hoy.getTime() + 864e5);
       var citas = puede('agenda') ? sb.from('altair_citas').select('id,inicio,estado,nombre,servicio_id').eq('consultorio_id', cid).gte('inicio', hoy.toISOString()).lt('inicio', man.toISOString()).order('inicio') : Promise.resolve({ data: null });
       var borr = esMedico() ? sb.from('altair_consultas').select('id,creada,actualizada,paciente_id,datos').eq('consultorio_id', cid).eq('estado', 'borrador').eq('profesional', cuenta.user_id).order('actualizada', { ascending: false }).limit(10) : Promise.resolve({ data: null });
+      var plan = esMedico() ? rpc('altair_mi_plan', { c: cid }).catch(function () { return null; }) : Promise.resolve(null);
       var pend = esMedico() ? sb.from('altair_documentos').select('id', { count: 'exact', head: true }).eq('consultorio_id', cid).eq('estado', 'revision') : Promise.resolve({ count: null });
-      return Promise.all([pac, citas, borr, pend]).then(function (r) {
-        var npac = r[0].count, cs = r[1].data, bs = r[2].data, npend = r[3].count;
+      return Promise.all([pac, citas, borr, pend, plan]).then(function (r) {
+        var npac = r[0].count, cs = r[1].data, bs = r[2].data, npend = r[3].count, pl = r[4];
         var accesos = [];
         if (esMedico()) accesos.push(['m/consulta/nueva', 'docs', 'Nueva consulta', 'Busca al paciente y documenta la visita']);
         if (esMedico()) accesos.push(['m/documentos', 'docs', 'Documentos pendientes' + (npend ? ' (' + npend + ')' : ''), npend ? 'Resultados que esperan tu revisión' : 'Nada pendiente por revisar']);
         if (puede('pacientes')) accesos.push(['m/pacientes/nuevo', 'nueva', 'Nuevo paciente', 'Ficha con identificación y contacto']);
         if (puede('pacientes') || puede('agenda') || puede('clinico')) accesos.push(['m/pacientes', 'buscar', 'Buscar paciente', 'Por cédula o nombre']);
 
-        return { titulo: 'Escritorio', html: cab('Hola, ' + esc((m.nombre || '').split(' ').slice(0, 2).join(' ')), esc(c.nombre)) +
+        var avisoPlan = pl && pl.efectivo !== 'activa' ? '<div style="margin-bottom:16px">' + nota(pl.efectivo === 'pendiente' || pl.efectivo === 'gracia' ? 'pend' : 'anul', '<b>' + esc((ESTADO_PLAN[pl.efectivo] || [pl.efectivo])[0]) + '.</b> <a href="#/m/plan">Ver plan y pagos</a>') + '</div>' : '';
+        return { titulo: 'Escritorio', html: cab('Hola, ' + esc((m.nombre || '').split(' ').slice(0, 2).join(' ')), esc(c.nombre)) + avisoPlan +
           '<div class="prioridad">' + accesos.map(function (a) { return '<a class="accion-grande" href="#/' + a[0] + '">' + ico(a[1]) + '<span><b>' + a[2] + '</b><small>' + a[3] + '</small></span></a>'; }).join('') + '</div>' +
           '<div class="cols">' +
           (npac != null ? '<div class="caja caja-cuerpo"><span class="texto-2 chico">Pacientes activos</span><div style="font-size:34px;font-weight:800" class="num" data-contar="' + (npac || 0) + '">' + (npac || 0) + '</div></div>' : '') +
@@ -438,7 +441,7 @@
   });
   ruta('mas', function () {
     return personal('mas', null, function () {
-      var l = [['m/agenda', 'agenda', 'Agenda', puede('agenda')], ['m/agenda/ajustes', 'reloj', 'Horarios y servicios', puede('agenda')], ['m/pagina', 'enlace', 'Página pública', esMedico()], ['m/documentos', 'docs', 'Documentos', puede('clinico') || puede('cargar') || puede('preparar')], ['m/catalogo', 'docs', 'Catálogo de medicamentos', esMedico()], ['m/consultorio', 'consultorio', 'Consultorio', esMedico()], ['m/equipo', 'equipo', 'Equipo', esMedico()], ['m/bitacora', 'bitacora', 'Bitácora', esMedico()], ['admin', 'escudo', 'Verificación', cuenta.admin], ['cuenta', 'usuario', 'Mi cuenta', true]].filter(function (x) { return x[3]; });
+      var l = [['m/agenda', 'agenda', 'Agenda', puede('agenda')], ['m/agenda/ajustes', 'reloj', 'Horarios y servicios', puede('agenda')], ['m/pagina', 'enlace', 'Página pública', esMedico()], ['m/documentos', 'docs', 'Documentos', puede('clinico') || puede('cargar') || puede('preparar')], ['m/catalogo', 'docs', 'Catálogo de medicamentos', esMedico()], ['m/consultorio', 'consultorio', 'Consultorio', esMedico()], ['m/plan', 'reloj', 'Plan y pagos', esMedico()], ['m/equipo', 'equipo', 'Equipo', esMedico()], ['m/bitacora', 'bitacora', 'Bitácora', esMedico()], ['admin', 'escudo', 'Verificación', cuenta.admin], ['cuenta', 'usuario', 'Mi cuenta', true]].filter(function (x) { return x[3]; });
       return { titulo: 'Más', html: cab('Más') + '<ul class="lista caja">' + l.map(function (x) { return '<li><a class="item" href="#/' + x[0] + '"><span class="t">' + x[2] + '</span><span class="d">' + ico('flecha') + '</span></a></li>'; }).join('') + '</ul>' };
     });
   });
@@ -1203,6 +1206,100 @@
     return rpc('altair_guardar_pagina', { c: miembro().consultorio_id, p_publicada: pub, p_campos: k }).then(function () { avisar(pub ? 'Página publicada' : accion === 'ocultar' ? 'Página oculta' : 'Cambios guardados'); render(); });
   };
 
+
+  /* ---------- Suscripción, exportación y soporte (Etapa 6) ---------- */
+  var ESTADO_PLAN = { pendiente: ['Pendiente del primer pago', 'pend'], activa: ['Activo', 'libre'], gracia: ['En período de gracia', 'pend'], suspendida: ['Suspendido', 'anul'], cancelada: ['Cancelado', 'anul'] };
+  var TIPO_PAGO = { alta: 'Alta (instalación + primer mes)', renovacion: 'Renovación mensual', cobro_fallido: 'Cobro fallido', cancelacion: 'Cancelación', reactivacion: 'Reactivación' };
+  function pestanasAdmin(act) { return '<div class="chips" style="margin-bottom:16px">' + [['admin', 'consultorios', 'Consultorios'], ['admin/planes', 'planes', 'Planes'], ['admin/soporte', 'soporte', 'Acceso de soporte']].map(function (x) { return '<a class="chip' + (act === x[1] ? ' activo' : '') + '" href="#/' + x[0] + '">' + x[2] + '</a>'; }).join('') + '</div>'; }
+  function dinero(n, m) { return n == null ? '' : (m || 'USD') + ' ' + Number(n).toLocaleString('es-VE', { minimumFractionDigits: 0, maximumFractionDigits: 2 }); }
+  ruta('m/plan', function () {
+    return personal('plan', 'medico', function (m) {
+      return rpc('altair_mi_plan', { c: m.consultorio_id }).then(function (pl) {
+        var e = ESTADO_PLAN[pl.efectivo] || [pl.efectivo, ''], P = pl.plan;
+        var aviso = pl.efectivo === 'pendiente' ? nota('pend', '<b>Tu plan espera el primer pago</b> (instalación más el primer mes: ' + esc(dinero(Number(P.instalacion) + Number(P.precio_mensual), P.moneda)) + '). Puedes configurar todo; la página se publica cuando el pago esté registrado y tu verificación aprobada.') :
+          pl.efectivo === 'gracia' ? nota('pend', '<b>Período de gracia.</b> Registra tu pago antes del ' + esc(soloFecha(pl.gracia_hasta || pl.renueva)) + ' para no suspender tu página.') :
+          pl.efectivo === 'suspendida' ? nota('anul', '<b>Plan suspendido por falta de pago.</b> Tus datos siguen guardados y puedes exportarlos. Escríbenos para reactivar.') :
+          pl.efectivo === 'cancelada' ? nota('anul', '<b>Plan cancelado.</b> Tu página está oculta. Tus datos se conservan: expórtalos cuando quieras o reactiva el plan.') :
+          nota('libre', '<b>Plan activo.</b> Próxima renovación: ' + esc(soloFecha(pl.renueva)) + '.');
+        return { titulo: 'Plan y pagos', html: cab('Plan y pagos', esc(P.nombre), piloto(e[0], e[1])) + aviso +
+          '<div class="cols" style="margin-top:16px"><div class="pila"><div class="caja caja-cuerpo"><div style="display:flex;align-items:baseline;gap:8px"><span class="texto-2">' + esc(P.moneda) + '</span><b style="font-size:48px;letter-spacing:-.04em;line-height:1">' + esc(String(P.precio_mensual)) + '</b><span class="texto-2">/ mes</span></div>' +
+          '<p class="texto-2 chico" style="margin:6px 0 0">Instalación: ' + esc(dinero(P.instalacion, P.moneda)) + ' (pago único) · hasta ' + P.asistentes + ' asistentes · ' + P.almacenamiento_gb + ' GB para archivos</p></div>' +
+          '<div class="caja"><div class="caja-cab"><h2>Cómo pagar</h2></div><div class="caja-cuerpo pila"><p style="margin:0">Pagas por Zelle, PayPal, Binance (USDT), transferencia o Pago Móvil. Envía el comprobante y soporte lo registra: tu plan se actualiza al instante.</p><a class="btn libre" href="https://wa.me/12398231738?text=' + encodeURIComponent('Hola, quiero pagar mi plan de Altair Health (' + m.consultorio.nombre + ').') + '" target="_blank" rel="noopener">Enviar comprobante por WhatsApp</a></div></div>' +
+          '<div class="caja"><div class="caja-cab"><div><h2>Tus datos son tuyos</h2><span class="texto-2 chico">Si cancelas, tu página se oculta pero nada se borra. Puedes exportar todo en cualquier momento.</span></div></div><div class="caja-cuerpo" style="display:grid;gap:8px"><button class="btn sec" data-a="exportar">' + ico('docs') + 'Exportar mis datos (JSON y CSV)</button><p class="texto-2 chico" style="margin:0">Incluye pacientes, consultas, documentos emitidos, citas y bitácora. Los archivos cargados se descargan uno por uno desde Documentos.</p></div></div></div>' +
+          '<div class="caja"><div class="caja-cab"><h2>Pagos registrados</h2></div>' + (pl.pagos.length ? '<ul class="lista">' + pl.pagos.map(function (x) { return '<li class="item apila"><span class="t">' + esc(TIPO_PAGO[x.tipo] || x.tipo) + (x.monto != null ? ' · ' + esc(dinero(x.monto, x.moneda)) : '') + '</span><span class="s">' + esc(fecha(x.fecha)) + (x.metodo ? ' · ' + esc(x.metodo) : '') + '</span></li>'; }).join('') + '</ul>' : '<div class="caja-cuerpo texto-2 chico">Aún no hay pagos registrados.</div>') + '</div></div>' };
+      });
+    });
+  });
+  function bajar(nombre, tipo, texto) { var b = new Blob([texto], { type: tipo }), u = window.URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = nombre; document.body.appendChild(a); a.click(); setTimeout(function () { window.URL.revokeObjectURL(u); a.remove(); }, 1500); }
+  function csv(filas, cols) { var q = function (v) { v = v == null ? '' : String(v); return /[",\n;]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }; return '﻿' + cols.join(';') + '\n' + filas.map(function (f) { return cols.map(function (c) { return q(f[c]); }).join(';'); }).join('\n'); }
+  ACC['exportar'] = function (el) {
+    el.disabled = true; var c = miembro().consultorio_id, dia = hoyCaracas();
+    rpc('altair_exportar', { c: c }).then(function (x) {
+      bajar('altair-health-' + dia + '.json', 'application/json', JSON.stringify(x, null, 2));
+      setTimeout(function () { bajar('pacientes-' + dia + '.csv', 'text/csv', csv(x.pacientes, ['tipo_doc', 'cedula', 'nombre', 'apellido', 'nacimiento', 'sexo', 'telefono', 'correo', 'antecedentes', 'alergias', 'medicamentos', 'archivado', 'creado'])); }, 600);
+      return rpc('altair_registrar_exportacion', { c: c });
+    }).then(function () { el.disabled = false; avisar('Exportación descargada'); }, function (e) { el.disabled = false; avisar(msg(e)); });
+  };
+
+  ruta('admin/consultorio/:id', function (id) {
+    return personal('admin', 'admin', function () {
+      return Promise.all([rpc('altair_admin_consultorios'), rpc('altair_admin_pagos', { c: id })]).then(function (r) {
+        var c = (r[0] || []).filter(function (x) { return x.id === id; })[0], pg = r[1]; if (!c) return noEsta;
+        var e = ESTADO_PLAN[(c.plan || {}).efectivo] || ['Sin plan', ''];
+        return { titulo: 'Plan · ' + c.profesional, html: cab(esc(c.profesional), esc(c.nombre) + ' · ' + esc(c.correo || ''), piloto(e[0], e[1]), ['admin', 'Soporte']) +
+          '<div class="cols"><form class="caja caja-cuerpo rejilla-form" data-form="evento-pago" data-c="' + c.id + '" novalidate><h2 style="margin:0;font-size:18px">Registrar evento de pago</h2>' +
+          '<label class="campo"><span>Tipo</span><select name="tipo">' + Object.keys(TIPO_PAGO).map(function (k) { return '<option value="' + k + '">' + TIPO_PAGO[k] + '</option>'; }).join('') + '</select></label>' +
+          '<div class="rejilla-form dos"><label class="campo"><span>Monto</span><input name="monto" inputmode="decimal" placeholder="100"></label><label class="campo"><span>Moneda</span><select name="moneda"><option>USD</option><option>VES</option><option>USDT</option></select></label></div>' +
+          '<div class="rejilla-form dos"><label class="campo"><span>Método</span><select name="metodo"><option>Zelle</option><option>PayPal</option><option>Binance</option><option>Transferencia</option><option>Pago Móvil</option><option>Western Union</option><option>Otro</option></select></label><label class="campo"><span>Referencia del comprobante</span><input name="referencia" required placeholder="Número o código del pago"></label></div>' +
+          '<p class="texto-2 chico" style="margin:0">La referencia identifica el evento: si se registra dos veces, no se duplica el cobro ni cambia el estado.</p><div data-err></div><button class="btn" type="submit">Registrar</button></form>' +
+          '<div class="pila"><div class="caja caja-cuerpo"><dl style="display:grid;gap:8px;margin:0">' + [['Estado', e[0]], ['Renueva', soloFecha((c.plan || {}).renueva)], ['Gracia hasta', soloFecha((c.plan || {}).gracia_hasta)], ['Página', c.publicada ? 'Publicada' : 'Oculta'], ['Pacientes', String(c.pacientes)]].filter(function (x) { return x[1]; }).map(function (x) { return '<div style="display:flex;justify-content:space-between;gap:12px"><dt class="texto-2 chico">' + x[0] + '</dt><dd style="margin:0;font-weight:600">' + esc(x[1]) + '</dd></div>'; }).join('') + '</dl></div>' +
+          '<div class="caja"><div class="caja-cab"><h2>Eventos</h2></div>' + ((pg.pagos || []).length ? '<ul class="lista">' + pg.pagos.map(function (x) { return '<li class="item apila"><span class="t">' + esc(TIPO_PAGO[x.tipo] || x.tipo) + (x.monto != null ? ' · ' + esc(dinero(x.monto, x.moneda)) : '') + '</span><span class="s">' + esc(fecha(x.fecha)) + ' · ' + esc(x.metodo || '') + ' · ref. ' + esc(x.referencia || x.id) + '</span></li>'; }).join('') + '</ul>' : '<div class="caja-cuerpo texto-2 chico">Sin eventos.</div>') + '</div></div></div>' };
+      });
+    });
+  });
+  FORMS['evento-pago'] = function (f, d) {
+    var clave = d.tipo + ':' + (d.metodo || '').toLowerCase() + ':' + d.referencia.toLowerCase().replace(/\s+/g, '');
+    return rpc('altair_registrar_evento_pago', { p_id: clave, c: f.dataset.c, p_tipo: d.tipo, p_monto: d.monto ? Number(String(d.monto).replace(',', '.')) : null, p_moneda: d.moneda, p_metodo: d.metodo, p_referencia: d.referencia })
+      .then(function (r) { avisar(r.repetido ? 'Ese pago ya estaba registrado. No se duplicó.' : 'Evento registrado · estado: ' + (ESTADO_PLAN[r.estado] || [r.estado])[0]); render(); });
+  };
+  ruta('admin/planes', function () {
+    return personal('admin', 'admin', function () {
+      return sb.from('altair_planes').select('*').then(falla).then(function (l) {
+        return { titulo: 'Planes', html: cab('Soporte') + pestanasAdmin('planes') + l.map(function (p) {
+          return '<form class="caja caja-cuerpo rejilla-form" data-form="plan" data-id="' + esc(p.id) + '" novalidate style="margin-bottom:16px"><label class="campo"><span>Nombre</span><input name="nombre" value="' + esc(p.nombre) + '" required></label>' +
+            '<div class="rejilla-form dos"><label class="campo"><span>Precio mensual</span><input name="precio" inputmode="decimal" value="' + esc(String(p.precio_mensual)) + '" required></label><label class="campo"><span>Instalación</span><input name="instalacion" inputmode="decimal" value="' + esc(String(p.instalacion)) + '" required></label></div>' +
+            '<div class="rejilla-form dos"><label class="campo"><span>Moneda</span><input name="moneda" value="' + esc(p.moneda) + '" required maxlength="4"></label><label class="campo"><span>Asistentes incluidos</span><input type="number" name="asistentes" min="0" value="' + p.asistentes + '"></label></div>' +
+            '<label class="campo"><span>Almacenamiento (GB)</span><input type="number" name="gb" min="1" value="' + p.almacenamiento_gb + '"></label><div data-err></div><button class="btn" type="submit">Guardar plan</button><p class="texto-2 chico" style="margin:0">El precio de la página principal se actualiza a mano en el sitio.</p></form>';
+        }).join('') };
+      });
+    });
+  });
+  FORMS['plan'] = function (f, d) { return rpc('altair_admin_guardar_plan', { p_id: f.dataset.id, p_nombre: d.nombre, p_precio: Number(String(d.precio).replace(',', '.')), p_instalacion: Number(String(d.instalacion).replace(',', '.')), p_moneda: d.moneda, p_asistentes: Number(d.asistentes), p_almacenamiento: Number(d.gb) }).then(function () { avisar('Plan guardado'); }); };
+  ruta('admin/soporte', function () {
+    return personal('admin', 'admin', function () {
+      return rpc('altair_admin_consultorios').then(function (l) {
+        return { titulo: 'Acceso de soporte', html: cab('Soporte') + pestanasAdmin('soporte') + nota('pend', '<b>Acceso clínico excepcional.</b> Úsalo solo para resolver un caso que pidió el consultorio. Exige motivo y queda en la bitácora del médico, con fecha y motivo.') +
+          '<form class="caja caja-cuerpo rejilla-form" data-form="soporte-buscar" style="margin-top:16px" novalidate><label class="campo"><span>Consultorio</span><select name="c" required>' + l.map(function (c) { return '<option value="' + c.id + '">' + esc(c.profesional + ' · ' + c.nombre) + '</option>'; }).join('') + '</select></label><label class="campo"><span>Cédula del paciente</span><input name="cedula" inputmode="numeric" required></label><div data-err></div><button class="btn sec" type="submit">Buscar</button></form><div id="soporte-res" style="margin-top:16px"></div>' };
+      });
+    });
+  });
+  FORMS['soporte-buscar'] = function (f, d) {
+    return rpc('altair_soporte_buscar', { c: d.c, p_cedula: d.cedula }).then(function (l) {
+      document.getElementById('soporte-res').innerHTML = '<div class="caja">' + (l.length ? '<ul class="lista">' + l.map(function (p) { return '<li class="item"><span class="t">' + esc(p.nombre) + '</span><span class="s">' + esc(p.cedula) + '</span><span class="d"><button class="btn chico peligro" data-a="soporte-abrir" data-c="' + esc(d.c) + '" data-p="' + p.id + '" data-n="' + esc(p.nombre) + '">Abrir con motivo</button></span></li>'; }).join('') + '</ul>' : '<div class="caja-cuerpo texto-2">Sin pacientes con esa cédula en ese consultorio.</div>') + '</div>';
+    });
+  };
+  ACC['soporte-abrir'] = function (el) {
+    dialogo({ titulo: 'Acceso excepcional a ' + esc(el.dataset.n), texto: 'El médico verá en su bitácora que entraste, cuándo y por qué.', peligro: true, confirmar: 'Abrir ficha',
+      cuerpo: '<label class="campo"><span>Motivo</span><textarea name="motivo" required minlength="10" placeholder="El consultorio pidió revisar…"></textarea></label>',
+      alAceptar: function (d) { return rpc('altair_soporte_ficha', { c: el.dataset.c, p_paciente: el.dataset.p, p_motivo: d.motivo }).then(function (x) {
+        var p = x.paciente;
+        document.getElementById('soporte-res').innerHTML = '<div class="caja"><div class="caja-cab"><div><h2>' + esc(p.nombre + ' ' + p.apellido) + '</h2><span class="texto-2 chico">C.I. ' + esc(cedulaTxt(p.tipo_doc, p.cedula)) + ' · solo lectura · acceso registrado</span></div>' + piloto('Acceso de soporte', 'pend') + '</div><div class="caja-cuerpo pila">' +
+          '<p style="margin:0"><b>Antecedentes:</b> ' + esc(p.antecedentes || '—') + ' · <b>Alergias:</b> ' + esc(p.alergias || '—') + '</p>' +
+          (x.consultas.length ? x.consultas.map(function (q) { return '<div style="border-top:1px solid var(--linea-2);padding-top:10px"><b>' + esc(fecha(q.creada)) + ' · ' + esc(q.tipo) + ' · ' + esc(q.estado) + '</b><p style="margin:4px 0 0;white-space:pre-wrap">' + esc([q.datos.motivo, q.datos.diagnostico, q.datos.plan].filter(Boolean).join('\n')) + '</p></div>'; }).join('') : '<p class="texto-2" style="margin:0">Sin consultas.</p>') +
+          '<p class="texto-2 chico" style="margin:0">Documentos: ' + x.documentos.length + '</p></div></div>';
+      }); } });
+  };
+
   /* ---------- Consultorio ---------- */
   ruta('m/consultorio', function () {
     return personal('consultorio', 'medico', function (m) {
@@ -1293,10 +1390,11 @@
     return personal('admin', 'admin', function () {
       return rpc('altair_admin_consultorios').then(function (l) {
         var E = { pendiente: ['Pendiente', 'pend'], verificado: ['Verificado', 'libre'], rechazado: ['Rechazado', 'anul'] };
-        return { titulo: 'Verificación', html: cab('Verificación profesional', 'Revisa las credenciales antes de aprobar. Sin aprobación no se publica la página del médico.') +
+        return { titulo: 'Soporte', html: cab('Soporte', 'Verifica médicos, registra pagos y atiende con acceso excepcional auditado.') + pestanasAdmin('consultorios') +
           '<div class="pila">' + l.map(function (c) { return '<div class="caja"><div class="caja-cab"><div><h2>' + esc(c.profesional) + '</h2><span class="texto-2 chico">' + esc(c.especialidad) + ' · ' + esc(c.credenciales || 'sin credenciales') + ' · ' + esc(c.correo || 'sin médico enlazado') + '</span></div>' + piloto(E[c.verificacion][0], E[c.verificacion][1]) + '</div>' +
             '<div class="caja-cuerpo" style="display:flex;gap:8px;flex-wrap:wrap">' + (c.nota ? '<span class="texto-2 chico" style="flex-basis:100%">Nota: ' + esc(c.nota) + '</span>' : '') +
             (c.verificacion !== 'verificado' ? '<button class="btn libre chico" data-a="verificar" data-id="' + c.id + '" data-v="verificado" data-n="' + esc(c.profesional) + '">Aprobar</button>' : '') +
+            '<a class="btn sec chico" href="#/admin/consultorio/' + c.id + '">Plan y pagos · ' + esc(ESTADO_PLAN[(c.plan || {}).efectivo] ? ESTADO_PLAN[c.plan.efectivo][0] : 'sin plan') + '</a>' +
             (c.verificacion !== 'rechazado' ? '<button class="btn peligro chico" data-a="verificar" data-id="' + c.id + '" data-v="rechazado" data-n="' + esc(c.profesional) + '">Rechazar</button>' : '') + '</div></div>'; }).join('') + '</div>' };
       });
     });

@@ -27,8 +27,11 @@ Ojo: en `app/app.js` la constante `URL` es la dirección de Supabase; para el `U
 Agenda del personal en `/app/#/m/agenda` (permiso `agenda`): `altair_agenda_dia`, `altair_cita_manual` (atómica, choca con la restricción de solapes), `altair_estado_cita` (atendida, inasistencia, cancelada, con historial), `altair_vincular_cita`, `altair_bloquear` / `altair_desbloquear`, `altair_guardar_agenda` y `altair_config_agenda` (horarios, servicios, reglas, feriados). Página pública: `altair_guardar_pagina` (solo el médico; publicar exige verificación). La página pública real vive en `/medicos/` (reutiliza `demo/app.js` con `window.ALTAIR_PUBLICO = true`: sin barra del prototipo, sin código simulado, sin datos ficticios de respaldo). Dirección corta `/medicos/<slug>` gracias a `404.html`. 22 pruebas.
 Pendiente del dueño: proveedor de SMS o correo para confirmar el contacto del visitante y enviar recordatorios (hoy la reserva pública se confirma sin código; el servidor limita las reservas por contacto).
 
-## Siguiente paso: Etapa 6
-Suscripción y administración: estado del plan del consultorio (activa, gracia, cancelada) con eventos de pago idempotentes (`altair_eventos_pago`), panel de soporte con lista de consultorios, verificación y acceso clínico excepcional registrado en la bitácora. Después: Etapa 7 (agenda del personal en el servidor) y Etapa 8 (piloto).
+## Etapa 6: lista (30 nov 2026)
+Suscripción sin pasarela: soporte registra cada pago en `/app/#/admin/consultorio/<id>` con `altair_registrar_evento_pago` (la clave `tipo:método:referencia` evita duplicados). Estados: `pendiente` (consultorio nuevo) → `activa` → `gracia` (cobro fallido o 7 días tras vencer) → `suspendida` (efectiva, calculada en `altair__estado_plan`) / `cancelada` (oculta la página, conserva los datos) → reactivación. Publicar exige plan activo o en gracia. El médico ve `Plan y pagos` y exporta todo (`altair_exportar`, JSON y CSV). Soporte: planes configurables (`altair_admin_guardar_plan`) y acceso clínico excepcional con motivo (`altair_soporte_ficha`), que queda en la bitácora del médico. 25 pruebas.
+
+## Siguiente paso: Etapa 8 (piloto)
+Lo técnico está listo. Falta lo del dueño: cuenta de soporte, proveedor de SMS/correo, revisión legal, fuente oficial del catálogo y formato legal del récipe. Luego, un grupo pequeño de consultorios reales.
 
 ## Pendientes de configuración (dueño)
 - Crear su cuenta en `/app` y pedir que se agregue a `altair_admins` (para aprobar médicos en `/app/#/admin`).
@@ -39,7 +42,7 @@ Suscripción y administración: estado del plan del consultorio (activa, gracia,
 Correo, WhatsApp y redes de Altair Health · forma de cobro · documentos de verificación profesional · fuente del catálogo de medicamentos · formato legal del récipe.
 
 ## Mensaje para empezar en la otra cuenta
-> Lee `docs/CONTINUAR.md` y los archivos que menciona. Seguimos con la Etapa 6 de Altair Health (suscripción y administración) en Supabase, proyecto dgp-linkshop, tablas `altair_*`. No toques nada de LinkShop. Al terminar, prueba, une a `main` y publica.
+> Lee `docs/CONTINUAR.md` y los archivos que menciona. Seguimos con la Etapa 8 de Altair Health (piloto) en Supabase, proyecto dgp-linkshop, tablas `altair_*`. No toques nada de LinkShop. Al terminar, prueba, une a `main` y publica.
 
 ## Qué necesita la otra cuenta de Claude
 1. Acceso de GitHub al repositorio `quasarworksco/altair-health`.

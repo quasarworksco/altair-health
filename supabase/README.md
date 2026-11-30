@@ -19,6 +19,7 @@
 | (Etapa 4) | `altair_etapa4_documentos`, `altair_etapa4_lista_documentos` | Catálogo de medicamentos y favoritos, folios, crear, guardar, enviar a revisión, aprobar (congela membrete y paciente), anular y sustituir documentos. |
 | (Etapa 5) | `altair_etapa5_firma_sello` | Firma y sello del médico (`altair_firmas`, solo el médico) y aprobar con la opción de estamparlos. |
 | (Etapa 7) | `altair_etapa7_agenda_personal`, `altair_etapa7_contacto_opcional` | Agenda del personal, configuración de horarios, servicios, reglas y feriados, y publicar u ocultar la página. |
+| (Etapa 6) | `altair_etapa6_suscripcion` | Estados del plan, eventos de pago idempotentes registrados por soporte, exportación, planes configurables y acceso clínico excepcional auditado. |
 
 ## Qué está en línea y qué no
 - **En línea (Supabase):** directorio de la página principal, página pública del médico, turnos libres, reservas, enlace de gestión (cancelar y reprogramar), precio del plan.
@@ -28,7 +29,8 @@
 - **En línea desde la Etapa 4:** récipes, órdenes, referencias, informes y constancias en PDF con folio; catálogo de medicamentos.
 - **En línea desde la Etapa 5:** firma y sello cargados del médico.
 - **En línea desde la Etapa 7:** agenda del personal y página pública real en `/medicos/<slug>`.
-- **Todavía en el prototipo:** suscripción y pagos (Etapa 6).
+- **En línea desde la Etapa 6:** plan y pagos, exportación de datos y panel de soporte.
+- **El prototipo (`/demo`)** queda solo como recorrido de demostración con datos ficticios.
 
 ## Cuentas de Altair en este proyecto
 El proyecto comparte el sistema de cuentas con LinkShop. Para que un médico, asistente o paciente de Altair **no** reciba perfil de LinkShop, toda cuenta de Altair se crea con el metadato `app: 'altair'`:

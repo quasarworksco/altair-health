@@ -41,6 +41,9 @@ Métricas sin contenido clínico (`altair_metricas`), registro de descargas (`al
 - **Pago del médico:** en Plan y pagos reporta monto, moneda, método, referencia, fecha y comprobante (bucket privado `altair-comprobantes`). Soporte aprueba o rechaza; al aprobar se actualiza el plan.
 - **Equipo de soporte** (`/app/#/admin/equipo`): invitar por enlace de un solo uso (48 h, `/app/#/equipo/<token>`), permisos por persona (pagos, verificación, solicitudes, planes, acceso clínico, equipo), desactivar o quitar (cierra sus sesiones). La cuenta principal no se puede modificar. Bitácora de soporte (`altair_admin_bitacora`) con cada acción.
 - **Seguridad:** cada función de soporte exige su permiso en el servidor (`altair_admin_puede`). Cierre por inactividad: 15 min en soporte, 30 min en el consultorio.
+- **Perfil:** `altair_perfiles` (nombre, saludo, foto JPEG de 256 px) y `altair_guardar_perfil`. Menú de cuenta arriba a la derecha; saludo según la hora en el escritorio y el centro de control.
+- **Guía interna:** `/guia` (noindex), con funciones, situaciones por resolver, récipe y lista para el abogado.
+- **Pruebas:** se hacen contra la base real con cuentas `prueba.*@pruebas.altairhealth.dgp-link.com` y se borran al terminar. Nunca dejar datos de prueba.
 - Migración: `supabase/migraciones/20261130_altair_equipo_admin.sql`. Prueba de punta a punta: 31 de 31.
 
 ## Pruebas (scratchpad de la sesión, no en el repositorio)

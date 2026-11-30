@@ -116,6 +116,34 @@
     return 'registro?paso=2';
   }
 
+  /* ---------- Perfil: nombre, saludo y foto ---------- */
+  function perfil() { return (cuenta && cuenta.perfil) || {}; }
+  function nombreVisible() { var m = miembro(); return perfil().nombre || (m && m.nombre) || (cuenta.admin_info && cuenta.admin_info.nombre) || String(cuenta.correo || '').split('@')[0]; }
+  function nombreSaludo() {
+    var p = perfil(); if (p.saludo) return p.saludo;
+    var w = nombreVisible().split(/\s+/); return /^dra?\.?$/i.test(w[0]) && w[1] ? w[0] + ' ' + w[1] : w[0];
+  }
+  function sinNombre() { var p = perfil(), m = miembro(); return !p.nombre && !p.saludo && !(m && m.nombre) && !(cuenta.admin_info && cuenta.admin_info.nombre); }
+  function saludoHora() { var h = Number(new Date().toLocaleString('en-US', { timeZone: 'America/Caracas', hour: 'numeric', hour12: false })) % 24; return h < 5 ? 'Buenas noches' : h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches'; }
+  function rolTxt() { var m = miembro(); return m ? (m.rol === 'medico' ? 'Médico' : 'Asistente') : 'Soporte Altair'; }
+  function avatar(foto, nombre, clase) { return '<span class="avatar' + (clase ? ' ' + clase : '') + (foto ? ' con-foto' : '') + '"' + (foto ? ' style="background-image:url(' + foto + ')"' : '') + ' aria-hidden="true">' + (foto ? '' : esc(iniciales(nombre) || 'A')) + '</span>'; }
+  function miAvatar(clase) { return avatar(perfil().foto, nombreVisible(), clase); }
+  function menuCuenta(movil) {
+    var n = nombreVisible();
+    return '<div class="menu-cuenta' + (movil ? ' movil' : '') + '"><button class="yo" type="button" data-a="menu-cuenta" aria-haspopup="true" aria-expanded="false" aria-label="Menú de tu cuenta">' +
+      (movil ? '' : miAvatar() + '<span class="yo-t"><b>' + esc(n) + '</b><small>' + esc(rolTxt()) + '</small></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>') + (movil ? miAvatar() : '') + '</button>' +
+      '<div class="menu-pop" role="menu"><div class="menu-cab">' + miAvatar('grande') + '<div><b>' + esc(n) + '</b><small>' + esc(cuenta.correo || '') + '</small><span class="piloto libre">' + esc(rolTxt()) + ' · dos pasos</span></div></div>' +
+      '<a role="menuitem" href="#/cuenta">' + ico('usuario') + 'Mi perfil y ajustes</a>' +
+      '<a role="menuitem" href="#/cuenta?s=seguridad">' + ico('candado') + 'Seguridad</a>' +
+      (cuenta.admin ? '<a role="menuitem" href="#/admin">' + ico('escudo') + 'Centro de control</a>' : '') +
+      (cuenta.admin && adminPuede('equipo') ? '<a role="menuitem" href="#/admin/equipo">' + ico('equipo') + 'Equipo de soporte</a>' : '') +
+      '<button role="menuitem" type="button" class="salir" data-a="salir">' + ico('salir') + 'Cerrar sesión</button></div></div>';
+  }
+  function cerrarMenus(salvo) { document.querySelectorAll('.menu-cuenta.abierto').forEach(function (x) { if (x !== salvo) { x.classList.remove('abierto'); x.querySelector('.yo').setAttribute('aria-expanded', 'false'); } }); }
+  document.addEventListener('click', function (ev) { if (!ev.target.closest('.menu-cuenta') || ev.target.closest('.menu-pop a, .menu-pop button')) cerrarMenus(); }, true);
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') { var a = document.querySelector('.menu-cuenta.abierto'); cerrarMenus(); if (a) a.querySelector('.yo').focus(); } });
+  window.addEventListener('hashchange', function () { cerrarMenus(); });
+
   /* ---------- Estructuras ---------- */
   function shell(sec, contenido) {
     var m = miembro(), c = m ? m.consultorio : null;
@@ -131,19 +159,17 @@
     }
     if (esMedico()) links.push(['m/plan', 'reloj', 'Plan y pagos', 'plan']);
     if (cuenta && cuenta.admin) { links.push(['admin', 'escudo', 'Centro de control', 'admin']); if (adminPuede('equipo')) links.push(['admin/equipo', 'equipo', 'Equipo de soporte', 'admin-equipo']); }
-    links.push(['cuenta', 'usuario', 'Mi cuenta', 'cuenta']);
+    links.push(['cuenta', 'usuario', 'Mi perfil', 'cuenta']);
     var lat = '<aside class="lateral" aria-label="Menú"><a class="marca" href="#/">' + logo(true) + '</a>' +
       (c ? '<div class="placa cons-placa"><span class="grabado">' + esc(c.nombre) + '</span><small>' + esc(c.especialidad || '') + '</small></div>' : '') +
       '<nav>' + links.map(function (l) { return '<a href="#/' + l[0] + '"' + (sec === l[3] ? ' aria-current="page"' : '') + '>' + ico(l[1]) + l[2] + '</a>'; }).join('') + '</nav>' +
       '<div class="usuario"><span class="seguro-lat">' + ico('escudo') + 'Sesión protegida</span><span>Dos pasos activos · se cierra sola tras ' + (cuenta.admin && !m ? 15 : 30) + ' min sin uso</span></div></aside>';
-    var nombre = (m && m.nombre) || (cuenta.admin_info && cuenta.admin_info.nombre) || String(cuenta.correo || '').split('@')[0];
-    var rol = m ? (m.rol === 'medico' ? 'Médico' : 'Asistente') : 'Soporte Altair';
+    var nombre = nombreVisible(), rol = rolTxt();
     var barra = '<div class="barra-sup"><div class="barra-ctx"><span class="grabado">' + esc(c ? c.nombre : 'Soporte Altair') + '</span></div>' +
-      '<div class="barra-der"><span class="seguro">' + ico('candado') + 'Conexión cifrada</span><a class="yo" href="#/cuenta" title="Mi cuenta"><span class="avatar">' + esc(iniciales(nombre) || 'A') + '</span><span class="yo-t"><b>' + esc(nombre) + '</b><small>' + esc(rol) + '</small></span></a>' +
-      '<button class="btn-ico" type="button" data-a="salir" aria-label="Cerrar sesión" title="Cerrar sesión">' + ico('salir') + '</button></div></div>';
+      '<div class="barra-der"><span class="seguro">' + ico('candado') + 'Conexión cifrada</span>' + menuCuenta(false) + '</div></div>';
     var inf = links.slice(0, 4); if (links.length > 4) inf = inf.slice(0, 3).concat([['cuenta', 'mas', 'Más', 'mas']]);
     var nav = '<nav class="nav-inf' + (inf.length === 3 ? ' n3' : '') + '" aria-label="Menú">' + inf.map(function (l) { return '<a href="#/' + (l[3] === 'mas' ? 'mas' : l[0]) + '"' + (sec === l[3] ? ' aria-current="page"' : '') + '>' + ico(l[1]) + l[2] + '</a>'; }).join('') + '</nav>';
-    var top = '<div class="top-movil"><a class="marca" href="#/">' + logo() + '</a><a class="yo" href="#/cuenta" aria-label="Mi cuenta"><span class="yo-t"><b>' + esc(nombre.split(' ').slice(0, 2).join(' ')) + '</b><small>' + esc(c ? c.nombre : rol) + '</small></span><span class="avatar">' + esc(iniciales(nombre) || 'A') + '</span></a></div>';
+    var top = '<div class="top-movil"><a class="marca" href="#/">' + logo() + '</a>' + menuCuenta(true) + '</div>';
     var av = c && c.verificacion !== 'verificado' ? '<div style="margin-bottom:18px">' + (c.verificacion === 'rechazado'
       ? nota('anul', '<b>Verificación rechazada.</b> ' + esc(c.nota_verificacion || 'Revisa tus datos profesionales y escríbenos.'))
       : nota('pend', '<b>Verificación profesional pendiente.</b> Mientras soporte revisa tus credenciales puedes configurar todo, pero tu página no se publica.')) + '</div>' : '';
@@ -196,7 +222,7 @@
       if (cuenta.aal !== 'aal2') return { ir: 'dos-pasos' };
       var m = miembro();
       if (permiso === 'admin') { if (!cuenta.admin) return { titulo: 'Sin permiso', html: shell(sec, bloqueo('No tienes permiso para esto', 'Esta sección es solo para soporte de Altair.')) }; }
-      else if (!m) return { ir: destino() };
+      else if (!m && !(cuenta.admin && permiso == null)) return { ir: destino() };
       else if (permiso && !(permiso === 'medico' ? esMedico() : [].concat(permiso).some(puede))) return { titulo: 'Sin permiso', html: shell(sec, bloqueo('No tienes permiso para esto', 'Tu perfil no puede abrir esta sección. Pídele acceso al médico del consultorio.')) };
       return Promise.resolve(fn(m)).then(function (o) { o.html = shell(sec, o.html); return o; });
     });
@@ -435,7 +461,7 @@
         if (puede('pacientes') || puede('agenda') || puede('clinico')) accesos.push(['m/pacientes', 'buscar', 'Buscar paciente', 'Por cédula o nombre']);
 
         var avisoPlan = pl && pl.efectivo !== 'activa' ? '<div style="margin-bottom:16px">' + nota(pl.efectivo === 'pendiente' || pl.efectivo === 'gracia' ? 'pend' : 'anul', '<b>' + esc((ESTADO_PLAN[pl.efectivo] || [pl.efectivo])[0]) + '.</b> <a href="#/m/plan">Ver plan y pagos</a>') + '</div>' : '';
-        return { titulo: 'Escritorio', html: cab('Hola, ' + esc((m.nombre || '').split(' ').slice(0, 2).join(' ')), esc(c.nombre)) + avisoPlan +
+        return { titulo: 'Escritorio', html: cab(saludoHora() + ', ' + esc(nombreSaludo()), esc(c.nombre) + (sinNombre() ? ' · <a href="#/cuenta">Dinos cómo saludarte</a>' : '')) + avisoPlan +
           '<div class="prioridad">' + accesos.map(function (a, i) { return '<a class="accion-grande' + (i ? ' clara' : '') + '" href="#/' + a[0] + '">' + ico(a[1]) + '<span class="ag-t"><b>' + a[2] + '</b><small>' + a[3] + '</small></span><span class="ag-f">' + ico('flecha') + '</span></a>'; }).join('') + '</div>' +
           '<div class="cols">' +
           (npac != null ? '<div class="caja caja-cuerpo"><span class="texto-2 chico">Pacientes activos</span><div style="font-size:34px;font-weight:800" class="num" data-contar="' + (npac || 0) + '">' + (npac || 0) + '</div></div>' : '') +
@@ -448,7 +474,7 @@
   });
   ruta('mas', function () {
     return personal('mas', null, function () {
-      var l = [['m/agenda', 'agenda', 'Agenda', puede('agenda')], ['m/agenda/ajustes', 'reloj', 'Horarios y servicios', puede('agenda')], ['m/pagina', 'enlace', 'Página pública', esMedico()], ['m/documentos', 'docs', 'Documentos', puede('clinico') || puede('cargar') || puede('preparar')], ['m/catalogo', 'docs', 'Catálogo de medicamentos', esMedico()], ['m/consultorio', 'consultorio', 'Consultorio', esMedico()], ['m/plan', 'reloj', 'Plan y pagos', esMedico()], ['m/equipo', 'equipo', 'Equipo', esMedico()], ['m/bitacora', 'bitacora', 'Bitácora', esMedico()], ['admin', 'escudo', 'Centro de control', cuenta.admin], ['cuenta', 'usuario', 'Mi cuenta', true]].filter(function (x) { return x[3]; });
+      var l = [['m/agenda', 'agenda', 'Agenda', puede('agenda')], ['m/agenda/ajustes', 'reloj', 'Horarios y servicios', puede('agenda')], ['m/pagina', 'enlace', 'Página pública', esMedico()], ['m/documentos', 'docs', 'Documentos', puede('clinico') || puede('cargar') || puede('preparar')], ['m/catalogo', 'docs', 'Catálogo de medicamentos', esMedico()], ['m/consultorio', 'consultorio', 'Consultorio', esMedico()], ['m/plan', 'reloj', 'Plan y pagos', esMedico()], ['m/equipo', 'equipo', 'Equipo', esMedico()], ['m/bitacora', 'bitacora', 'Bitácora', esMedico()], ['admin', 'escudo', 'Centro de control', cuenta.admin], ['cuenta', 'usuario', 'Mi perfil y ajustes', true]].filter(function (x) { return x[3]; });
       return { titulo: 'Más', html: cab('Más') + '<ul class="lista caja">' + l.map(function (x) { return '<li><a class="item" href="#/' + x[0] + '"><span class="t">' + x[2] + '</span><span class="d">' + ico('flecha') + '</span></a></li>'; }).join('') + '</ul>' };
     });
   });
@@ -1549,7 +1575,7 @@
     var linea = pts.map(function (q, i) { return (i ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1); }).join('');
     var u = pts[pts.length - 1];
     return '<div class="graf spark" data-spark=\'' + esc(JSON.stringify(l.map(function (x, i) { return [pts[i][0], pts[i][1], diaCorto(x.fecha) + ' · Bs. ' + nTasa(x.v)]; }))) + '\'><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Tasa BCV de los últimos ' + l.length + ' días, de ' + nTasa(vs[0]) + ' a ' + nTasa(vs[vs.length - 1]) + ' bolívares por dólar">' +
-      '<path class="a" d="' + linea + 'L' + u[0] + ' ' + H + 'L' + pts[0][0] + ' ' + H + 'Z"></path><path class="l" d="' + linea + '"></path><line class="cruz" y1="0" y2="' + H + '"></line><circle class="pto" r="4" cx="' + u[0] + '" cy="' + u[1] + '"></circle><rect class="golpe" width="' + W + '" height="' + H + '"></rect></svg><div class="tip-graf" aria-hidden="true"></div></div>';
+      '<path class="a" d="' + linea + 'L' + u[0] + ' ' + H + 'L' + pts[0][0] + ' ' + H + 'Z"></path><path class="l" pathLength="1" d="' + linea + '"></path><line class="cruz" y1="0" y2="' + H + '"></line><circle class="pto" r="4" cx="' + u[0] + '" cy="' + u[1] + '"></circle><rect class="golpe" width="' + W + '" height="' + H + '"></rect></svg><div class="tip-graf" aria-hidden="true"></div></div>';
   }
   function activarGraficas() {
     document.querySelectorAll('[data-graf]').forEach(function (g) {
@@ -1587,13 +1613,13 @@
         var deltaTxt = delta == null ? (act > 0 ? 'Primer mes con ingresos' : 'Sin ingresos todavía') : (delta >= 0 ? '+' : '−') + Math.abs(delta).toFixed(0) + ' % frente a ' + mesTxt((x.ingresos_meses[x.ingresos_meses.length - 2] || {}).mes || '2000-01');
         var pv = x.pagos_por_verificar || [], vf = x.por_verificar || [], vc = x.vencen || [], so = x.solicitudes || [], up = x.ultimos_pagos || [], t = x.tasa;
         var pend = pv.length + vf.length + so.length;
-        var kpis = '<div class="kpis' + (tableroVisto ? '' : ' entra') + '">' + ''; tableroVisto = true; kpis +=
-          kpi(0, 'Ingresos del mes', esc(usd(act)), esc(deltaTxt), '@ingresos', 'oscuro') +
-          kpi(1, 'Ingreso mensual recurrente', esc(usd(x.mrr)), (C.activos || 0) + ' activos × plan', 'admin/planes') +
-          kpi(2, 'Consultorios', (C.activos || 0) + '<small> / ' + (C.total || 0) + '</small>', 'activos · ' + (C.pendientes_pago || 0) + ' esperan primer pago', 'admin/consultorios') +
-          kpi(3, 'Pagos por verificar', String(pv.length), pv.length ? piloto('Revisar hoy', 'pend') : 'Todo al día', '@cola-pagos', pv.length ? 'atencion' : '') +
-          kpi(4, 'Médicos por verificar', String(vf.length), vf.length ? piloto('Credenciales', 'pend') : 'Todo al día', '@cola-medicos', vf.length ? 'atencion' : '') +
-          kpi(5, 'Solicitudes abiertas', String(so.length), so.length ? piloto('Responder', 'pend') : 'Sin pendientes', 'admin/solicitudes', so.length ? 'atencion' : '') + '</div>';
+        var anima = !tableroVisto; var kpis = '<div class="kpis' + (anima ? ' entra' : '') + '">' + ''; tableroVisto = true; kpis +=
+          kpi(0, 'Ingresos del mes', cifra(act, 'usd'), esc(deltaTxt), '@ingresos', 'oscuro') +
+          kpi(1, 'Ingreso mensual recurrente', cifra(x.mrr, 'usd'), (C.activos || 0) + ' activos × plan', 'admin/planes') +
+          kpi(2, 'Consultorios', cifra(C.activos || 0) + '<small> / ' + (C.total || 0) + '</small>', 'activos · ' + (C.pendientes_pago || 0) + ' esperan primer pago', 'admin/consultorios') +
+          kpi(3, 'Pagos por verificar', cifra(pv.length), pv.length ? piloto('Revisar hoy', 'pend') : 'Todo al día', '@cola-pagos', pv.length ? 'atencion' : '') +
+          kpi(4, 'Médicos por verificar', cifra(vf.length), vf.length ? piloto('Credenciales', 'pend') : 'Todo al día', '@cola-medicos', vf.length ? 'atencion' : '') +
+          kpi(5, 'Solicitudes abiertas', cifra(so.length), so.length ? piloto('Responder', 'pend') : 'Sin pendientes', 'admin/solicitudes', so.length ? 'atencion' : '') + '</div>';
         var graf = '<div class="graf-fila"><section class="caja" id="ingresos"><div class="caja-cab"><div><h2>Ingresos</h2><span class="texto-2 chico">Últimos 6 meses, en dólares (los pagos en bolívares a la tasa BCV del día)</span></div></div>' + grafIngresos(x.ingresos_meses || []) + '</section>' +
           '<section class="caja"><div class="caja-cab"><div><h2>Tasa BCV</h2><span class="texto-2 chico">Bolívares por dólar · se actualiza sola cada día</span></div></div><div class="caja-cuerpo">' +
           (t ? '<div class="tasa-v num">Bs. ' + esc(nTasa(t.bs_por_usd)) + '</div><span class="texto-2 chico">Del ' + esc(soloFecha(String(t.fecha))) + '. Plan mensual: <b class="num">Bs. ' + esc(nTasa(15 * Number(t.bs_por_usd))) + '</b></span>' + grafTasa(x.tasas || []) : '<p class="texto-2" style="margin:0">El BCV todavía no respondió hoy.</p>') + '</div></section></div>';
@@ -1613,15 +1639,25 @@
         var U = x.uso || {};
         var uso = '<section class="caja"><div class="caja-cab"><h2>Uso este mes</h2></div><dl class="uso">' + [['Pacientes en total', U.pacientes], ['Consultas', U.consultas_mes], ['Documentos', U.documentos_mes], ['Citas', U.citas_mes]].map(function (u) { return '<div><dt>' + u[0] + '</dt><dd class="num">' + (u[1] || 0) + '</dd></div>'; }).join('') + '</dl></section>';
         var seg = '<div class="seguridad">' + ico('escudo') + '<span>Dos pasos obligatorio</span><span>Datos cifrados en tránsito y en reposo</span><span>Cada consultorio aislado por permisos en el servidor</span><span>Se cierra solo tras 15 min sin uso</span>' + (adminPuede('equipo') ? '<a href="#/admin/equipo">Ver bitácora de soporte</a>' : '') + '</div>';
-        return { titulo: 'Centro de control', html: cab('Centro de control', esc(new Date().toLocaleDateString('es-VE', { timeZone: 'America/Caracas', weekday: 'long', day: 'numeric', month: 'long' })) + ' · ' + (pend ? '<b>' + pend + (pend === 1 ? ' pendiente' : ' pendientes') + '</b>' : 'todo al día'), '<button class="btn sec chico" data-a="refrescar">Actualizar</button>') +
+        return { titulo: 'Centro de control', html: cab(saludoHora() + ', ' + esc(nombreSaludo()), 'Centro de control · ' + esc(new Date().toLocaleDateString('es-VE', { timeZone: 'America/Caracas', weekday: 'long', day: 'numeric', month: 'long' })) + ' · ' + (pend ? '<b>' + pend + (pend === 1 ? ' pendiente' : ' pendientes') + '</b>' : 'todo al día') + (sinNombre() ? ' · <a href="#/cuenta">Dinos cómo saludarte</a>' : ''), '<button class="btn sec chico" data-a="refrescar">' + ico('reloj') + 'Actualizar</button>') +
           pestanasAdmin('control') + kpis + graf +
           '<div class="tab-cols"><div class="pila">' + cajaCola('cola-pagos', 'Pagos por verificar', pv.length, colaPagos) + cajaCola('cola-medicos', 'Médicos por verificar', vf.length, colaMed) + cajaCola('cola-ultimos', 'Últimos pagos', up.length, ultimos) + '</div>' +
           '<div class="pila">' + cajaCola('cola-vence', 'Planes por vencer', vc.length, colaVence) + cajaCola('cola-sol', 'Solicitudes abiertas', so.length, colaSol, so.length ? '<a class="texto-2 chico" href="#/admin/solicitudes">Ver todas</a>' : '') + uso + '</div></div>' + seg,
-          after: activarGraficas };
+          after: function () { activarGraficas(); if (anima) { contarCifras(); var g = document.querySelectorAll('[data-graf], [data-spark]'); g.forEach(function (x) { x.classList.add('anima'); }); } } };
       });
     });
   });
   var tableroVisto = false;
+  function cifra(n, f) { n = Number(n) || 0; return '<span data-n="' + n + '" data-f="' + (f || '') + '">' + (f === 'usd' ? esc(usd(n)) : String(n)) + '</span>'; }
+  /* Las cifras suben desde cero la primera vez que se abre el tablero */
+  function contarCifras() {
+    if (window.Altair.reducido || document.documentElement.classList.contains('quieto')) return;
+    document.querySelectorAll('.kpis [data-n]').forEach(function (el) {
+      var fin = Number(el.dataset.n), f = el.dataset.f, t0 = null; if (!fin) return;
+      function pinta(v) { el.textContent = f === 'usd' ? usd(Math.round(v)) : String(Math.round(v)); }
+      pinta(0); requestAnimationFrame(function paso(t) { if (!t0) t0 = t; var p = Math.min(1, (t - t0) / 900); pinta(fin * (1 - Math.pow(1 - p, 4))); if (p < 1) requestAnimationFrame(paso); else el.textContent = f === 'usd' ? usd(fin) : String(fin); });
+    });
+  }
   ACC['refrescar'] = function () { render(); };
   ACC['saltar'] = function (el) { var t = document.getElementById(el.dataset.t); if (t) { t.scrollIntoView({ behavior: window.Altair.reducido ? 'auto' : 'smooth', block: 'start' }); var h = t.querySelector('h2'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } } };
   ACC['ver-comprobante'] = function (el) {
@@ -1656,7 +1692,7 @@
       return rpc('altair_admin_equipo').then(function (x) {
         var miembros = '<ul class="cola">' + x.miembros.map(function (a) {
           var yo = a.user_id === x.yo;
-          return '<li class="miembro' + (a.activo ? '' : ' inactivo') + '"><span class="avatar" aria-hidden="true">' + esc(iniciales(a.nombre || a.correo)) + '</span><div class="cola-t"><b>' + esc(a.nombre || a.correo) + (yo ? ' <span class="texto-2 chico">(tú)</span>' : '') + '</b><span class="texto-2 chico">' + esc(a.correo) + ' · ' + (a.dos_pasos ? 'dos pasos activos' : 'sin dos pasos todavía') + ' · ' + (a.ultimo_acceso ? 'último acceso ' + esc(fecha(a.ultimo_acceso)) : 'nunca ha entrado') + '</span><div class="permisos-chips">' + permisosChips(a.permisos, a.principal) + '</div></div>' +
+          return '<li class="miembro' + (a.activo ? '' : ' inactivo') + '">' + avatar(a.foto, a.nombre || a.correo) + '<div class="cola-t"><b>' + esc(a.nombre || a.correo) + (yo ? ' <span class="texto-2 chico">(tú)</span>' : '') + '</b><span class="texto-2 chico">' + esc(a.correo) + ' · ' + (a.dos_pasos ? 'dos pasos activos' : 'sin dos pasos todavía') + ' · ' + (a.ultimo_acceso ? 'último acceso ' + esc(fecha(a.ultimo_acceso)) : 'nunca ha entrado') + '</span><div class="permisos-chips">' + permisosChips(a.permisos, a.principal) + '</div></div>' +
             '<div class="cola-acc">' + (a.activo ? '' : piloto('Desactivado', 'anul')) + (a.principal || yo ? '' : '<button class="btn chico sec" data-a="editar-admin" data-u="' + a.user_id + '" data-n="' + esc(a.nombre || a.correo) + '" data-p=\'' + esc(JSON.stringify(a.permisos || {})) + '\'>' + ico('lapiz') + 'Permisos</button>' +
               '<button class="btn chico sec" data-a="activo-admin" data-u="' + a.user_id + '" data-v="' + (a.activo ? '0' : '1') + '" data-n="' + esc(a.nombre || a.correo) + '">' + (a.activo ? 'Desactivar' : 'Reactivar') + '</button><button class="btn chico peligro" data-a="quitar-admin" data-u="' + a.user_id + '" data-n="' + esc(a.nombre || a.correo) + '">Quitar</button>') + '</div></li>';
         }).join('') + '</ul>';
@@ -1731,14 +1767,66 @@
   }
 
   /* ---------- Mi cuenta ---------- */
-  ruta('cuenta', function () {
+  ruta('cuenta', function (qs) {
     return personal('cuenta', null, function () {
-      return { titulo: 'Mi cuenta', html: cab('Mi cuenta') + '<div class="pila"><div class="caja caja-cuerpo"><span class="texto-2 chico">Correo</span><div style="font-weight:600">' + esc(cuenta.correo) + '</div></div>' +
-        '<div class="caja"><div class="caja-cab"><h2>Seguridad</h2></div><div class="caja-cuerpo" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sec" data-a="cambiar-clave">' + ico('candado') + 'Cambiar contraseña</button><button class="btn sec" data-a="salir-todo">' + ico('salir') + 'Cerrar todas mis sesiones</button></div></div>' +
-        (miembro() ? '<div class="caja"><div class="caja-cab"><div><h2>Ayuda</h2><span class="texto-2 chico">Escríbele al equipo de soporte de Altair. Te respondemos aquí y por correo.</span></div></div><div class="caja-cuerpo"><button class="btn sec" data-a="pedir-ayuda">' + ico('enviar') + 'Pedir ayuda</button></div></div>' : '') +
-        '<div><button class="btn fantasma" data-a="salir">' + ico('salir') + 'Cerrar sesión</button></div></div>' };
+      var p = perfil(), m = miembro(), n = nombreVisible(), lim = cuenta.admin && !m ? 15 : 30;
+      fotoNueva = null; fotoQuitar = false;
+      var fila = function (ic, t, s, acc) { return '<li class="ajuste">' + ico(ic) + '<div><b>' + t + '</b><span>' + s + '</span></div>' + (acc || '') + '</li>'; };
+      return { titulo: 'Mi perfil', html: cab('Mi perfil y ajustes', 'Tu nombre, tu foto y la seguridad de tu cuenta.') +
+        '<div class="perfil-grid"><form class="caja perfil-form" data-form="perfil" novalidate>' +
+          '<div class="perfil-portada"><div class="perfil-foto"><span id="prev-foto">' + avatar(p.foto, n, 'xl') + '</span>' +
+            '<label class="foto-cambiar" title="Cambiar foto">' + ico('lapiz') + '<span class="sr">Cambiar foto</span><input type="file" id="in-foto" accept="image/jpeg,image/png,image/webp"></label></div>' +
+            '<div><b class="perfil-nombre" id="prev-nombre">' + esc(n) + '</b><span class="texto-2 chico">' + esc(cuenta.correo || '') + '</span><span class="piloto libre" style="margin-top:8px">' + esc(rolTxt()) + '</span></div></div>' +
+          '<div class="caja-cuerpo rejilla-form">' +
+            '<div class="foto-acc"><label class="btn sec chico" for="in-foto">' + ico('nueva') + (p.foto ? 'Cambiar foto' : 'Subir foto') + '</label>' + (p.foto ? '<button class="btn fantasma chico" type="button" data-a="quitar-foto">Quitar foto</button>' : '') + '<span class="texto-2 chico">JPG o PNG. Se recorta en cuadrado.</span></div>' +
+            '<label class="campo"><span>Nombre completo</span><input name="nombre" maxlength="120" required autocomplete="name" value="' + esc(p.nombre || (m && m.nombre) || (cuenta.admin_info && cuenta.admin_info.nombre) || '') + '" placeholder="Paúl Espina"></label>' +
+            '<label class="campo"><span>¿Cómo quieres que te saludemos?</span><input name="saludo" maxlength="40" value="' + esc(p.saludo || '') + '" placeholder="' + esc(nombreSaludo()) + '"><small class="texto-2">Así te recibimos al entrar: <b id="prev-saludo">' + esc(saludoHora() + ', ' + nombreSaludo()) + '</b></small></label>' +
+            '<div data-err></div><div><button class="btn" type="submit">' + ico('check') + 'Guardar cambios</button></div></div></form>' +
+        '<div class="pila"><section class="caja" id="seguridad"><div class="caja-cab"><h2>Seguridad</h2>' + piloto('Protegida', 'libre') + '</div><ul class="ajustes">' +
+          fila('candado', 'Contraseña', 'Usa una larga que no uses en otro sitio.', '<button class="btn sec chico" data-a="cambiar-clave">Cambiar</button>') +
+          fila('escudo', 'Segundo paso', 'Activo con tu aplicación de códigos.', piloto('Activo', 'libre')) +
+          fila('salir', 'Sesiones abiertas', 'Cierra tu cuenta en todos los equipos donde entraste.', '<button class="btn sec chico" data-a="salir-todo">Cerrar todas</button>') +
+          fila('reloj', 'Cierre automático', 'Tu sesión se cierra sola tras ' + lim + ' minutos sin uso.', '') + '</ul></section>' +
+        '<section class="caja"><div class="caja-cab"><h2>Preferencias</h2></div><div class="caja-cuerpo">' + interruptor('quieto', 'Reducir animaciones', 'Quita los movimientos de la app en este equipo.', quieto()) + '</div></section>' +
+        (m ? '<section class="caja"><div class="caja-cab"><div><h2>Ayuda</h2><span class="texto-2 chico">Escríbele al equipo de soporte de Altair. Te respondemos aquí y por correo.</span></div></div><div class="caja-cuerpo"><button class="btn sec" data-a="pedir-ayuda">' + ico('enviar') + 'Pedir ayuda</button></div></section>' : '') +
+        '<div><button class="btn fantasma" data-a="salir">' + ico('salir') + 'Cerrar sesión</button></div></div></div>',
+        after: function () {
+          if (qs && qs.s === 'seguridad') { var sg = document.getElementById('seguridad'); if (sg) sg.scrollIntoView({ block: 'start' }); }
+          var f = q('form[data-form=perfil]'), ps = document.getElementById('prev-saludo'), pn = document.getElementById('prev-nombre');
+          f.saludo.addEventListener('input', function () { var v = f.saludo.value.trim() || (f.nombre.value.trim().split(/\s+/)[0]) || nombreSaludo(); ps.textContent = saludoHora() + ', ' + v; });
+          f.nombre.addEventListener('input', function () { pn.textContent = f.nombre.value.trim() || nombreVisible(); f.saludo.dispatchEvent(new Event('input')); });
+          document.getElementById('in-foto').addEventListener('change', function (ev) {
+            var file = ev.target.files[0]; if (!file) return;
+            if (!/^image\//.test(file.type)) { avisar('Elige una foto (JPG o PNG).'); return; }
+            if (file.size > 15 * 1024 * 1024) { avisar('La foto pesa más de 15 MB.'); return; }
+            recortarFoto(file).then(function (url) { fotoNueva = url; fotoQuitar = false; document.getElementById('prev-foto').innerHTML = avatar(url, nombreVisible(), 'xl'); avisar('Foto lista. Toca «Guardar cambios».'); }, function () { avisar('No pudimos leer esa foto. Prueba con otra.'); });
+          });
+          var t = q('input[name=quieto]'); if (t) t.addEventListener('change', function () { ponerQuieto(t.checked); avisar(t.checked ? 'Animaciones reducidas' : 'Animaciones activas'); });
+        } };
     });
   });
+  var fotoNueva = null, fotoQuitar = false;
+  /* La foto se recorta en un cuadrado de 256 px y se guarda como JPEG liviano */
+  function recortarFoto(file) {
+    return new Promise(function (ok, mal) {
+      var img = new Image(), u = window.URL.createObjectURL(file);
+      img.onload = function () {
+        var lado = Math.min(img.naturalWidth, img.naturalHeight), c = document.createElement('canvas'); c.width = c.height = 256;
+        var x = c.getContext('2d'); x.imageSmoothingQuality = 'high';
+        x.drawImage(img, (img.naturalWidth - lado) / 2, (img.naturalHeight - lado) / 2, lado, lado, 0, 0, 256, 256);
+        window.URL.revokeObjectURL(u); var d = c.toDataURL('image/jpeg', 0.86); if (d.length > 290000) d = c.toDataURL('image/jpeg', 0.6); ok(d);
+      };
+      img.onerror = function () { window.URL.revokeObjectURL(u); mal(); }; img.src = u;
+    });
+  }
+  ACC['quitar-foto'] = function () { fotoNueva = null; fotoQuitar = true; document.getElementById('prev-foto').innerHTML = avatar(null, nombreVisible(), 'xl'); avisar('Foto quitada. Toca «Guardar cambios».'); };
+  FORMS['perfil'] = function (f, d) {
+    if (!d.nombre) throw new Error('Escribe tu nombre.');
+    return rpc('altair_guardar_perfil', { p_nombre: d.nombre, p_saludo: d.saludo || null, p_foto: fotoNueva, p_quitar_foto: fotoQuitar }).then(function () { avisar('Perfil guardado'); render(); });
+  };
+  function quieto() { try { return localStorage.getItem('altair-quieto') === '1'; } catch (e) { return false; } }
+  function ponerQuieto(on) { document.documentElement.classList.toggle('quieto', on); try { localStorage.setItem('altair-quieto', on ? '1' : '0'); } catch (e) {} }
+  if (quieto()) document.documentElement.classList.add('quieto');
   ACC['cambiar-clave'] = function () {
     dialogo({ titulo: 'Cambiar contraseña', cuerpo: '<label class="campo"><span>Nueva contraseña</span><input type="password" name="clave" minlength="8" required autocomplete="new-password"></label>', confirmar: 'Guardar',
       alAceptar: function (d) { return sb.auth.updateUser({ password: d.clave }).then(falla).then(function () { avisar('Contraseña actualizada'); }); } });
@@ -1750,6 +1838,11 @@
 
   /* ---------- Eventos ---------- */
   ACC['salir'] = function () { salir(); };
+  ACC['menu-cuenta'] = function (el) {
+    var box = el.parentNode, abre = !box.classList.contains('abierto'); cerrarMenus(box);
+    box.classList.toggle('abierto', abre); el.setAttribute('aria-expanded', String(abre));
+    if (abre) { var p = box.querySelector('.menu-pop a'); if (p) setTimeout(function () { p.focus({ preventScroll: true }); }, 60); }
+  };
   ACC['copiar'] = function (el) {
     var i = el.parentNode.querySelector('[data-enlace]'); i.select();
     (navigator.clipboard ? navigator.clipboard.writeText(i.value) : Promise.reject()).then(function () { avisar('Enlace copiado'); }, function () { document.execCommand('copy'); avisar('Enlace copiado'); });

@@ -256,6 +256,19 @@
   /* Preferencia «Reducir animaciones» de cada persona */
   .quieto *, .quieto *::before, .quieto *::after { animation: none !important; transition: none !important; }
   @media (prefers-reduced-motion: reduce) { .graf.anima .barra path, .spark.anima path.l, .spark.anima path.a, #app[aria-busy="true"]::before { animation: none; } .menu-pop, .foto-cambiar { transition: none; } }
+  /* ---------- Récipe, representante y espacio ---------- */
+  .renglon-campos { display: grid; gap: 10px; margin-top: 10px; }
+  @media (min-width: 640px) { .renglon-campos { grid-template-columns: minmax(0, .8fr) minmax(0, 1.6fr) minmax(0, .8fr); } }
+  details.representante { border: 1px solid var(--linea); border-radius: var(--r-ctrl); padding: 12px 14px; background: var(--muro); }
+  details.representante summary { cursor: pointer; font-weight: 700; font-size: 14.5px; list-style: none; display: flex; align-items: center; gap: 6px; }
+  details.representante summary::-webkit-details-marker { display: none; }
+  details.representante summary::before { content: '+'; display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--papel); border: 1px solid var(--linea); font-size: 14px; color: var(--libre); transition: transform var(--t-medio) var(--ease); }
+  details.representante[open] summary::before { transform: rotate(45deg); }
+  .espacio { display: grid; gap: 6px; }
+  .espacio-b { display: block; height: 6px; border-radius: 6px; background: var(--linea-2); overflow: hidden; max-width: 320px; }
+  .espacio-b i { display: block; height: 100%; border-radius: 6px; background: var(--libre); transition: width .6s var(--ease); }
+  .espacio-b.pend i { background: var(--pend-luz); } .espacio-b.anul i { background: var(--anul); }
+  .ayuda-m { display: block; margin-top: 4px; line-height: 1.45; }
 </style>
 </head>
 <body class="app-real">
